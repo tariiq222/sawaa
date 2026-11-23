@@ -87,6 +87,7 @@ scripts/performance/results/
 .kilo/
 .kilocode/
 .opencode/
+.commandcode/
 
 # ─── Browser MCP artifacts ────────────────────────────────────
 .playwright-mcp/
