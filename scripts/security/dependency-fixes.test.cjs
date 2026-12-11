@@ -205,7 +205,7 @@ test('Firebase messaging initializes offline with an explicit non-network creden
   finally { await deleteApp(app); }
 });
 
-test('ExcelJS exports and imports workbooks with its updated CommonJS UUID caller', async () => {
+test('ExcelJS exports workbooks and reads them with both the document and streaming readers', async () => {
   const ExcelJS = rootRequire('exceljs');
   const book = new ExcelJS.Workbook();
   const sheet = book.addWorksheet('سواء');
@@ -215,6 +215,13 @@ test('ExcelJS exports and imports workbooks with its updated CommonJS UUID calle
   const restored = new ExcelJS.Workbook();
   await restored.xlsx.load(bytes);
   assert.equal(restored.getWorksheet('سواء').getCell('A1').value, 'خدمة محجوزة');
+
+  const streamedValues = [];
+  const streamingReader = new ExcelJS.stream.xlsx.WorkbookReader(Readable.from([bytes]));
+  for await (const worksheet of streamingReader) {
+    for await (const row of worksheet) streamedValues.push(row.getCell(1).value);
+  }
+  assert.deepEqual(streamedValues, ['خدمة محجوزة']);
 });
 
 test('updated tsx/esbuild tooling still transforms TSX', async () => {
