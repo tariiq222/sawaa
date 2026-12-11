@@ -744,6 +744,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/client/payments/bookings/{bookingId}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reconcile an owned booking's hosted-checkout card payment with Moyasar */
+        post: operations["ClientPaymentsController_reconcileHostedPayment_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/client/payments/init": {
         parameters: {
             query?: never;
@@ -11882,6 +11899,11 @@ export interface components {
              */
             amount?: number;
             /**
+             * @description Client-generated idempotency key for this refund attempt; retries must reuse it
+             * @example refund-attempt-6f1c2b7e
+             */
+            idempotencyKey?: string;
+            /**
              * @description Reason for the refund
              * @example Service not delivered
              */
@@ -12144,9 +12166,8 @@ export interface components {
             /**
              * @description Payment status reported by Moyasar
              * @example paid
-             * @enum {string}
              */
-            status?: "paid" | "failed" | "refunded" | "authorized" | "captured" | "voided";
+            status?: string;
             /**
              * @description Timestamp when the payment was last updated
              * @example 2026-09-19T18:43:34.000Z
@@ -12272,9 +12293,8 @@ export interface components {
             /**
              * @description Payment status reported by Moyasar
              * @example paid
-             * @enum {string}
              */
-            status?: "paid" | "failed" | "refunded" | "authorized" | "captured" | "voided";
+            status?: string;
             /**
              * @description Webhook event type (nested shape)
              * @example payment_paid
@@ -13772,6 +13792,35 @@ export interface components {
              */
             nameEn: string | null;
         };
+        ReconcileHostedPaymentResponseDto: {
+            /**
+             * Format: uuid
+             * @description Owned booking UUID that was checked
+             * @example 11111111-1111-4111-8111-111111111111
+             */
+            bookingId: string;
+            /**
+             * Format: date-time
+             * @description When this check ran (ISO 8601)
+             * @example 2026-11-24T10:00:00.000Z
+             */
+            checkedAt: string;
+            /**
+             * @description Status of the booking's latest payment, or NONE when it has no payment
+             * @example PENDING
+             */
+            paymentStatus: string;
+            /**
+             * @description True only when this call settled the hosted payment from the Moyasar state
+             * @example false
+             */
+            reconciled: boolean;
+            /**
+             * @description Current booking status (same semantics as the public booking status endpoint)
+             * @example AWAITING_PAYMENT
+             */
+            status: string;
+        };
         RecordLateSessionDto: {
             /**
              * @description Actual net amount in integer halalas
@@ -13870,6 +13919,11 @@ export interface components {
             refreshToken?: string;
         };
         RefundPackagePurchaseDto: {
+            /**
+             * @description Client-generated idempotency key for this refund attempt; retries must reuse it
+             * @example package-refund-6f1c2b7e
+             */
+            idempotencyKey?: string;
             /**
              * @description Reason / note for the manual refund (appended to the purchase notes)
              * @example Client moved abroad
@@ -18799,6 +18853,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Unhandled server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    ClientPaymentsController_reconcileHostedPayment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Owned booking UUID */
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconcileHostedPaymentResponseDto"];
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Action denied by permission policy */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Booking not found or not owned by the client */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {

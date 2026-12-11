@@ -56,11 +56,9 @@
       "fast-uri@<3.1.2": ">=3.1.2",
       "tmp@<0.2.6": ">=0.2.6",
       "@grpc/grpc-js@<1.14.5": ">=1.14.5",
-      "ws@<8.21.0": ">=8.21.0",
       "form-data@<4.0.6": ">=4.0.6",
       "vite": ">=8.0.16",
       "protobufjs@<7.6.1": "7.6.6",
-      "websocket-driver@<0.7.5": ">=0.7.5",
       "brace-expansion": ">=5.0.11",
       "minimatch": "^10",
       "test-exclude@6.0.0": "8.0.0",
@@ -98,7 +96,14 @@
       "source-map-js@<1.2.2": "1.2.2",
       "@modelcontextprotocol/sdk@<1.32.0": "1.32.2",
       "undici@>=7.0.0 <7.30.1": "7.30.1",
-      "joi@<17.13.9": "17.13.9"
+      "joi@<17.13.9": "17.13.9",
+      "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
+      "decode-uri-component@<0.5.1": "0.5.1",
+      "websocket-driver@<0.8.3": "0.8.3",
+      "ws@>=7.0.0 <7.5.14": "7.5.14",
+      "ws@>=8.0.0 <8.23.0": "8.23.0",
+      "effect@>=3.0.0 <3.22.1": "3.22.1",
+      "unzipper@<0.12.4": "0.12.4"
     },
     "onlyBuiltDependencies": [
       "@prisma/client",
@@ -111,7 +116,7 @@
       "@biomejs/biome"
     ],
     "patchedDependencies": {
-      "decode-uri-component@0.2.2": "patches/decode-uri-component@0.2.2.patch",
+      "decode-uri-component@0.5.1": "patches/decode-uri-component@0.5.1.patch",
       "stream-json@1.9.1": "patches/stream-json@1.9.1.patch",
       "braces@3.0.3": "patches/braces@3.0.3.patch"
     }

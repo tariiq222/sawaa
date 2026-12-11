@@ -1,27 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { publicFetch, PublicFetchError } from '@/lib/public-fetch';
+import { reconcileBookingPayment } from '@/features/booking/booking.api';
+import { resolveConfirmPhase, shouldReconcile, type BookingStatusLike, type ConfirmStatusPhase } from '@/features/booking/reconcile-policy';
 import { useT } from '@/features/locale/locale-provider';
 import { SawaaLayout } from '@/themes/sawaa/layout/layout';
 
-interface BookingStatus {
-  bookingId: string;
-  status: string;
-  paymentStatus: string;
-}
-
 type ConfirmState =
   | { phase: 'loading' }
-  | { phase: 'success'; bookingId: string }
-  | { phase: 'deposit_paid'; bookingId: string }
-  | { phase: 'failed'; bookingId: string }
-  | { phase: 'pending'; bookingId: string }
-  | { phase: 'unable_to_verify'; bookingId: string }
+  | { phase: Exclude<ConfirmStatusPhase, 'poll'> | 'pending' | 'unable_to_verify'; bookingId: string }
   | { phase: 'invalid_reference'; bookingId: string | null };
+
+const BOOKING_OUTCOME_TITLES = {
+  expired_paid: 'booking.expiredPaid',
+  cancelled_paid: 'booking.cancelledPaid',
+  no_show: 'booking.confirmNoShow',
+  booking_waiting: 'booking.paidBookingWaiting',
+} as const;
 
 function isTerminalReferenceError(error: unknown): boolean {
   return (
@@ -48,8 +47,17 @@ function ConfirmContent() {
   // when verification is pending or transiently unable to verify.
   const [retryNonce, setRetryNonce] = useState(0);
 
+  // Reconcile calls made for the current booking; caps calls per page visit even
+  // when "check again" restarts the polling effect.
+  const reconcileCalls = useRef(0);
+  const reconcileBookingRef = useRef(bookingId);
+
   useEffect(() => {
     if (!bookingId) return;
+    if (reconcileBookingRef.current !== bookingId) {
+      reconcileBookingRef.current = bookingId;
+      reconcileCalls.current = 0;
+    }
 
     let cancelled = false;
     let timerId: ReturnType<typeof setTimeout> | null = null;
@@ -58,36 +66,45 @@ function ConfirmContent() {
     const maxAttempts = 10;
     const intervalMs = 3000;
 
+    const id = bookingId;
+    let paymentReceived = false;
+
+    function showOutcome(data: BookingStatusLike): boolean {
+      const phase = resolveConfirmPhase(data);
+      if (phase === 'poll') return false;
+      setState({ phase, bookingId: id });
+      if (phase !== 'payment_received') return true;
+      paymentReceived = true;
+      return false;
+    }
+
     async function poll() {
       try {
         activeAbortController = new AbortController();
-        const data = await publicFetch<BookingStatus>(
-          `/public/bookings/${encodeURIComponent(bookingId!)}/status`,
+        const data = await publicFetch<BookingStatusLike>(
+          `/public/bookings/${encodeURIComponent(id)}/status`,
           { cache: 'no-store', signal: activeAbortController.signal },
         );
 
-        if (cancelled) return;
-
-        if (data.status === 'DEPOSIT_PAID') {
-          // Deposit paid: slot is reserved, a balance remains due. Terminal — stop polling.
-          setState({ phase: 'deposit_paid', bookingId: bookingId! });
-          return;
-        }
-
-        if (data.paymentStatus === 'COMPLETED' || data.status === 'CONFIRMED') {
-          setState({ phase: 'success', bookingId: bookingId! });
-          return;
-        }
-
-        if (data.paymentStatus === 'FAILED' || data.status === 'CANCELLED') {
-          setState({ phase: 'failed', bookingId: bookingId! });
-          return;
-        }
+        if (cancelled || showOutcome(data)) return;
 
         // Still pending according to the API — retry up to maxAttempts
         attempts++;
+
+        // Late webhook? On scheduled attempts ask the backend to reconcile with the
+        // gateway and use its answer directly. Any failure means "no new information".
+        if (shouldReconcile(attempts, !paymentReceived, reconcileCalls.current)) {
+          reconcileCalls.current++;
+          try {
+            const reconciled = await reconcileBookingPayment(id, activeAbortController.signal);
+            if (cancelled || (reconciled && showOutcome(reconciled))) return;
+          } catch {
+            if (cancelled) return;
+          }
+        }
+
         if (attempts >= maxAttempts) {
-          setState({ phase: 'pending', bookingId: bookingId! });
+          if (!paymentReceived) setState({ phase: 'pending', bookingId: id });
           return;
         }
         timerId = setTimeout(poll, intervalMs);
@@ -96,7 +113,7 @@ function ConfirmContent() {
 
         // 400/404 reference error is terminal: stop immediately and report invalid reference
         if (isTerminalReferenceError(error)) {
-          setState({ phase: 'invalid_reference', bookingId: bookingId! });
+          setState({ phase: 'invalid_reference', bookingId: id });
           return;
         }
 
@@ -104,7 +121,7 @@ function ConfirmContent() {
         // Retry until maxAttempts, then surface as unable_to_verify so the user can retry
         attempts++;
         if (attempts >= maxAttempts) {
-          setState({ phase: 'unable_to_verify', bookingId: bookingId! });
+          if (!paymentReceived) setState({ phase: 'unable_to_verify', bookingId: id });
           return;
         }
         timerId = setTimeout(poll, intervalMs);
@@ -201,7 +218,25 @@ function ConfirmContent() {
     );
   }
 
-  if (state.phase === 'pending') {
+  if (state.phase === 'expired_paid' || state.phase === 'cancelled_paid' ||
+      state.phase === 'no_show' || state.phase === 'booking_waiting') {
+    return (
+      <div style={{ textAlign: 'center', padding: '3rem' }}>
+        <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1rem' }}>
+          {t(BOOKING_OUTCOME_TITLES[state.phase])}
+        </h1>
+        <p style={{ opacity: 0.7, marginBottom: '2rem' }}>{t('booking.followBookingStatus')}</p>
+        <Link
+          href="/account/bookings"
+          style={{ padding: '0.875rem 2rem', background: 'var(--primary)', color: 'var(--on-primary)', borderRadius: 'var(--radius)', fontWeight: 600, textDecoration: 'none', display: 'inline-block' }}
+        >
+          {t('booking.viewBookings')}
+        </Link>
+      </div>
+    );
+  }
+
+  if (state.phase === 'pending' || state.phase === 'payment_received') {
     return (
       <div style={{ textAlign: 'center', padding: '3rem' }}>
         <div
@@ -213,9 +248,9 @@ function ConfirmContent() {
             <path d="M12 7v5l3 2" />
           </svg>
         </div>
-        <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1rem' }}>{t('booking.paymentProcessing')}</h1>
+        <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1rem' }}>{t(state.phase === 'payment_received' ? 'booking.receivedCheckingBooking' : 'booking.paymentProcessing')}</h1>
         <p style={{ opacity: 0.7, marginBottom: '2rem' }}>
-          {t('booking.paymentProcessingDesc')}
+          {t(state.phase === 'payment_received' ? 'booking.followBookingStatus' : 'booking.paymentProcessingDesc')}
         </p>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
           <button
