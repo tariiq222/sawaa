@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "deploymentScope": "applications",
+  "infrastructureBefore": [
+    {
+      "name": "postgres",
+      "deploymentId": "dep_6WwSoqpt_PJmgQMy",
+      "containerId": "06a23e206d27202d51584a35e0a1cffe0498c7441423ed463f627c73d2d275c8",
+      "imageId": "sha256:2036b2105baf926cb321c812682ee85817bc0c8cdc74921d92b9eb364d3dbea2"
+    },
+    {
+      "name": "redis",
+      "deploymentId": "dep_6WwSoqpt_PJmgQMy",
+      "containerId": "fce52ac888c38c9e95467dbb6cd71bd8133fae9d09a66d4e5e47937c39b6f60a",
+      "imageId": "sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf"
+    },
+    {
+      "name": "minio",
+      "deploymentId": "dep_6WwSoqpt_PJmgQMy",
+      "containerId": "04bb6c6684842687349595849f009030ecae7d58a99d721f501fa4ff5ddc6cb1",
+      "imageId": "sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
+    }
+  ],
+  "environment": "production",
+  "commit": "8eea268371d4c1600c275bc13999647105adde11",
+  "deploymentId": "dep_80BflWikj8VvSUxu",
+  "observedAt": "2026-12-11T16:32:16.168Z",
+  "recordedAt": "2026-12-11T16:35:21.573Z",
+  "status": "verified",
+  "evidenceSha256": "2f83cdc6dbdfcce8aab915341abd42b355fb5008a8c36f7f3536c076df1b01f1",
+  "verificationSource": "operator-attestation",
+  "verifiedBy": "codex",
+  "services": [
+    {
+      "name": "backend",
+      "health": "healthy",
+      "deploymentId": "dep_80BflWikj8VvSUxu",
+      "containerId": "8957ef496ea7dbe4b3cfab75c95245defcd8f057592b62ad9570cf37b8f0cbe1",
+      "imageId": "sha256:7cdee29dc2d78258ec651b73ca264650fb1e2af660287790e23d349bcb60ac43"
+    },
+    {
+      "name": "dashboard",
+      "health": "healthy",
+      "deploymentId": "dep_80BflWikj8VvSUxu",
+      "containerId": "edd4d7d775c13b9ec003165369fc11eecc0bed480bf278ef3ee40ef408896719",
+      "imageId": "sha256:34fc990a030c716245232efd724623ba980702da21abbd472374adbcddbffda5"
+    },
+    {
+      "name": "website",
+      "health": "healthy",
+      "deploymentId": "dep_80BflWikj8VvSUxu",
+      "containerId": "23ba4fc57b311d736ef327e047aa2e94a68361c2530afa9c92f18df76eb854d2",
+      "imageId": "sha256:20b1fb241909bac35168e371eb4af6d1a6c0b8f9930641cc88e05c58e3e70b4b"
+    },
+    {
+      "name": "postgres",
+      "health": "healthy",
+      "deploymentId": "dep_6WwSoqpt_PJmgQMy",
+      "containerId": "06a23e206d27202d51584a35e0a1cffe0498c7441423ed463f627c73d2d275c8",
+      "imageId": "sha256:2036b2105baf926cb321c812682ee85817bc0c8cdc74921d92b9eb364d3dbea2"
+    },
+    {
+      "name": "redis",
+      "health": "healthy",
+      "deploymentId": "dep_6WwSoqpt_PJmgQMy",
+      "containerId": "fce52ac888c38c9e95467dbb6cd71bd8133fae9d09a66d4e5e47937c39b6f60a",
+      "imageId": "sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf"
+    },
+    {
+      "name": "minio",
+      "health": "healthy",
+      "deploymentId": "dep_6WwSoqpt_PJmgQMy",
+      "containerId": "04bb6c6684842687349595849f009030ecae7d58a99d721f501fa4ff5ddc6cb1",
+      "imageId": "sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
+    }
+  ],
+  "checks": [
+    {
+      "name": "backend",
+      "status": 200
+    },
+    {
+      "name": "dashboard",
+      "status": 200
+    },
+    {
+      "name": "website",
+      "status": 200
+    }
+  ]
+}
