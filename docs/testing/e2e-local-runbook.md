@@ -130,3 +130,14 @@ node e2e/local/with-env.mjs <runDir> node e2e/local/verify-package.mjs cancelled
 
 These verification scripts assert real persisted state; they do not drive the UI.
 Retain the native interaction recording as separate evidence.
+
+## دفع الموقع المستضاف عبر Moyasar Sandbox (SW-P04)
+
+شغّل البيئة المعزولة وفعّل مفاتيح Sandbox بالطريقة الموثّقة أعلاه. هذا الاختبار يعمل دون تشغيل مرحّل webhook. اربط الأوامر بمجلد التشغيل الذي طبعه أمر البيئة.
+
+```bash
+node e2e/local/with-env.mjs <runDir> pnpm exec e2e run --config e2e.local-reconcile.config.ts --target website --tag payment-reconcile --output .e2e/sandbox-paid-no-show
+node e2e/local/with-env.mjs <runDir> env SAWAA_E2E_LATE_CAPTURE=1 pnpm exec e2e run --config e2e.local-reconcile.config.ts --target website --tag payment-reconcile --output .e2e/sandbox-late-payment
+```
+
+يستخدم كل تشغيل عميلًا اصطناعيًا مستقلًا. الأول يثبت تأكيد الحجز بعد التسوية، ثم يسجّل عدم الحضور عبر واجهة الموظف ويتحقق من بقاء الدفعة دون طلب استرداد. الثاني يضع الحجز التجريبي في حالة انتهاء المهلة قبل إرسال بطاقة Sandbox. يتحقق من تسجيل دفعة مكتملة واحدة ومراجعة استرداد واحدة، ومن بقاء الحجز منتهيًا والفاتورة ملغاة. تقارير التشغيل المحلية تحفظ الحالات دون بيانات البطاقة أو مفاتيح المزود.
