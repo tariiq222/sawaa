@@ -30,6 +30,8 @@ export function PaymentMethods({ methods, selected, onSelect, dir }: PaymentMeth
   const { t } = useTranslation();
   const reduceMotion = useReduceMotion();
 
+  if (methods.length === 0) return null;
+
   return (
     <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.md} style={styles.tile}>
       {methods.map((key, i) => {

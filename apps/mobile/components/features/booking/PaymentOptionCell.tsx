@@ -37,7 +37,11 @@ export function PaymentOptionCell({
       accessibilityRole="radio"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
-      style={[styles.cell, { flexDirection: dir.row, backgroundColor: c.backgroundColor, borderColor: c.borderColor }]}
+      style={({ pressed }) => [
+        styles.cell,
+        { flexDirection: dir.row, backgroundColor: c.backgroundColor, borderColor: c.borderColor },
+        pressed && { opacity: 0.85 },
+      ]}
     >
       {Icon ? (
         <View style={[styles.icon, { backgroundColor: withAlpha(c.foreground, 0.12) }]}>
