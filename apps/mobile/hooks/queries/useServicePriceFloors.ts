@@ -17,7 +17,9 @@ export function useServicePriceFloors(
   const combine = useCallback((results: UseQueryResult<PractitionerBookingOptions>[]) => {
     const floors: Record<string, ServicePriceFloor> = {};
     results.forEach((result, index) => {
-      const options = result.data?.options ?? [];
+      if (result.isError || result.data?.showPrice === false) return;
+      const options = (result.data?.options ?? []).filter(option =>
+        !result.data?.disabledDeliveryTypes?.includes(option.deliveryType));
       if (options.length === 0) return;
       const cheapest = options.reduce((best, option) => (option.price < best.price ? option : best));
       floors[employeeIds[index]] = { price: cheapest.price, currency: cheapest.currency };

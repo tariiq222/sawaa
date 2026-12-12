@@ -9,7 +9,7 @@ import en from '@/i18n/en.json';
 
 let mockReduceMotion = false;
 const mockEntering: unknown[] = [];
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => mockReduceMotion }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => mockReduceMotion }));
 jest.mock('react-native-reanimated', () => {
   const animation = { duration: () => animation, delay: () => animation, easing: () => animation };
   return { __esModule: true, default: { View: ({ entering, ...props }: { entering?: unknown }) => { mockEntering.push(entering); return require('react').createElement(require('react-native').View, props); } }, FadeInDown: animation, Easing: { out: jest.fn(), cubic: jest.fn() } };

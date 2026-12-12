@@ -59,7 +59,7 @@ jest.mock('@/components/ui/Skeleton', () => {
 });
 const mockRTL = false;
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: mockRTL ? 'ar' : 'en', isRTL: mockRTL, textAlign: mockRTL ? 'right' : 'left', writingDirection: 'ltr' }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/hooks/queries', () => ({
   useClientInvoice: () => ({ data: undefined, isError: false }),

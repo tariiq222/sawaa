@@ -1,17 +1,19 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { CalendarDays } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { FeatureAction, FeatureChip, featureStyles, useFeatureText } from './FeatureTileParts';
+import { JoinVideoCallButton } from '@/components/features/JoinVideoCallButton';
+import { AppButton } from '@/components/ui/AppButton';
+import { STATUS_LABEL_MAP } from '@/lib/status-helpers';
+import { Tile } from '@/components/ui/Tile';
 import { formatDayMonth, formatDayWeekday, formatTimeOfDay } from '@/lib/session-format';
 import { isPortalBookingLive, portalBookingEndInstant, portalBookingInstant } from '@/lib/portal-booking-time';
-import { Glass } from '@/theme/components/Glass';
-import { sawaaRadius, sawaaSpacing, sawaaType, getSawaaRoles, withAlpha } from '@/theme/sawaa/tokens';
+import { getFontName } from '@/theme/fonts';
+import { sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { useTheme } from '@/theme/ThemeProvider';
-import { JoinVideoCallButton } from '@/components/features/JoinVideoCallButton';
 import type { DirState } from '@/hooks/useDir';
 import type { PortalBookingRow } from '@/services/client/portal';
 
@@ -23,40 +25,95 @@ interface UpNextCardProps {
   f700: string;
   /** Clock used to decide whether the session is live; defaults to the current time. */
   now?: number;
+  /** The home query failed: the tile (no data) or a row under it (cached data) explains it and offers a retry. */
+  error?: boolean;
+  /** Cached home data exists; defaults to whether there is a booking. */
+  hasData?: boolean;
+  onRetry?: () => void;
+  retrying?: boolean;
 }
 
-/** "Next appointment" hero: date box, time, details and status; switches to a live state with a join button while the session runs. */
-export function UpNextCard({ loading, booking, dir, f600, f700, now }: UpNextCardProps) {
+/**
+ * Deep-teal "next appointment" feature tile: status chip, start time as the numeral, practitioner,
+ * service, date and delivery type, and one glass button to the appointment. Switches to a live state
+ * with a join button while the session runs, and has a quiet variant when nothing is booked.
+ */
+export function UpNextCard(props: UpNextCardProps) {
+  const hasData = props.hasData ?? props.booking !== null;
+  const tile = <UpNextTile {...props} hasData={hasData} />;
+  if (props.loading || !props.error || !hasData) return tile;
+  return (
+    <View style={styles.stack}>
+      {tile}
+      <LoadErrorRow dir={props.dir} onRetry={props.onRetry} retrying={props.retrying} />
+    </View>
+  );
+}
+
+/** Compact solid row shown under the tile when a refresh failed but cached data is on screen. */
+function LoadErrorRow({ dir, onRetry, retrying }: Pick<UpNextCardProps, 'dir' | 'onRetry' | 'retrying'>) {
+  const { t } = useTranslation();
   const colors = useSawaaColors();
-  const { scheme } = useTheme();
-  const roles = getSawaaRoles(scheme);
-  const action = roles.action;
-  const styles = React.useMemo(() => createStyles(colors, action), [colors, action]);
+  return (
+    <Tile padding={sawaaSpacing.sm} testID="up-next-error-row">
+      <View style={[styles.errorRow, { flexDirection: dir.row }]}>
+        <Text style={[styles.errorText, { color: colors.ink[700], fontFamily: getFontName(dir.locale, '400'), textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
+          {t('home.sectionLoadError')}
+        </Text>
+        {onRetry ? (
+          <AppButton size="sm" variant="soft" label={t('common.retry')} onPress={onRetry}
+            loading={retrying} style={styles.retry} labelStyle={styles.retryText} />
+        ) : null}
+      </View>
+    </Tile>
+  );
+}
+
+function UpNextTile({ loading, booking, dir: dirProp, now, error = false, hasData = false, onRetry }: UpNextCardProps) {
   const router = useRouter();
   const { t } = useTranslation();
-  const ArrowIcon = dir.isRTL ? ChevronLeft : ChevronRight;
+  const text = useFeatureText(dirProp);
+  const { dir, feature } = text;
   const iso = booking ? portalBookingInstant(booking) : null;
 
   if (loading) {
     return (
-      <Glass variant="strong" radius={sawaaRadius.xl} style={[styles.card, styles.loading]}>
-        <ActivityIndicator color={colors.teal[600]} />
-      </Glass>
+      <Tile variant="feature" padding={sawaaSpacing.md} style={[featureStyles.tile, featureStyles.loading]} testID="up-next-loading">
+        <ActivityIndicator color={feature.foreground} />
+      </Tile>
+    );
+  }
+
+  if (error && !hasData) {
+    return (
+      <Tile variant="feature" padding={sawaaSpacing.md} style={featureStyles.tile} testID="up-next-error">
+        <View style={[featureStyles.topRow, { flexDirection: dir.row }]}>
+          <Text style={text.kicker}>{t('home.upcomingAppointment')}</Text>
+        </View>
+        <Text style={text.title}>{t('home.sectionLoadError')}</Text>
+        <View style={featureStyles.spacer} />
+        {onRetry ? <FeatureAction label={t('common.retry')} onPress={onRetry} /> : null}
+      </Tile>
     );
   }
 
   if (!booking || !iso) {
     return (
-      <Glass variant="strong" radius={sawaaRadius.xl} style={[styles.card, styles.empty]}>
-        <Text style={[styles.emptyText, { fontFamily: f600, textAlign: dir.textAlign }]}>{t('home.noUpcoming')}</Text>
-        <Pressable onPress={() => router.push('/(client)/clinics')} accessibilityRole="button" style={styles.emptyCta}>
-          <Text style={[styles.emptyCtaText, { fontFamily: f700 }]}>{t('home.bookNow')}</Text>
-        </Pressable>
-      </Glass>
+      <Tile variant="feature" padding={sawaaSpacing.md} style={featureStyles.tile} testID="up-next-empty">
+        <View style={[featureStyles.topRow, { flexDirection: dir.row }]}>
+          <Text style={text.kicker}>{t('home.upcomingAppointment')}</Text>
+        </View>
+        <View style={[featureStyles.iconDisc, { backgroundColor: withAlpha(feature.foreground, 0.14) }]}>
+          <CalendarDays size={24} color={feature.muted} strokeWidth={1.75} />
+        </View>
+        <Text style={text.title}>{t('home.noUpcoming')}</Text>
+        <Text style={text.meta}>{t('home.noUpcomingHint')}</Text>
+      </Tile>
     );
   }
 
-  const live = isPortalBookingLive(booking, now ?? Date.now());
+  const status = booking.status?.toLowerCase();
+  const live = (status === 'confirmed' || status === 'deposit_paid') && isPortalBookingLive(booking, now ?? Date.now());
   const endIso = portalBookingEndInstant(booking);
   const { weekday } = formatDayWeekday(iso, dir.isRTL)!;
   const { day, month } = formatDayMonth(iso, dir.isRTL)!;
@@ -70,54 +127,28 @@ export function UpNextCard({ loading, booking, dir, f600, f700, now }: UpNextCar
   const deliveryType = booking.deliveryType ?? booking.type;
   const isOnline = deliveryType === 'online';
   const delivery = isOnline ? t('home.online') : deliveryType === 'in_person' ? t('home.inPerson') : '';
-  const detail = [serviceName, employeeName ? t('home.withTherapist', { name: employeeName }) : '', delivery].filter(Boolean).join(' · ');
-  const status = booking.status?.toLowerCase();
-  const statusLabel = status === 'pending' ? t('appointments.pending') : status === 'confirmed' || status === 'deposit_paid' ? t('appointments.confirmed') : '';
-  const pillLabel = live ? t('home.liveNow') : statusLabel;
+  const statusKey = Object.hasOwn(STATUS_LABEL_MAP, status)
+    ? STATUS_LABEL_MAP[status as keyof typeof STATUS_LABEL_MAP] : null;
+  const statusLabel = statusKey ? t(statusKey) : '';
+  const chipLabel = live ? t('home.liveNow') : statusLabel;
   const durationMins = booking.service?.duration
     ?? (endIso ? Math.max(1, Math.round((new Date(endIso).getTime() - new Date(iso).getTime()) / 60_000)) : 60);
-  const mainLine = live ? timeRange : `${weekday} · ${timeRange}`;
+  const whenLine = [live ? null : `${weekday} ${day} ${month}`, delivery].filter(Boolean).join(' · ');
+  const therapist = employeeName ? t('home.withTherapist', { name: employeeName }) : '';
+  const detail = [serviceName, therapist, delivery].filter(Boolean).join(' · ');
+  const a11yLabel = `${t('home.appointmentDetails')}. ${live ? t('home.liveLabel') : t('home.upcomingAppointment')}: ${weekday} ${day} ${month}, ${timeRange}. ${detail}`;
 
   return (
-    <LinearGradient
-      colors={action.gradient}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.card, styles.hero]}
-    >
-      <Pressable
-        onPress={() => router.push(`/(client)/appointment/${booking.id}`)}
-        accessibilityRole="button"
-        accessibilityLabel={`${live ? t('home.liveLabel') : t('home.upcomingAppointment')}: ${weekday} ${day} ${month}, ${timeRange}. ${detail}`}
-        accessibilityHint={t('home.openAppointment')}
-        style={styles.content}
-      >
-        <View style={[styles.labelRow, { flexDirection: dir.row }]}>
-          <Text style={[styles.label, { fontFamily: f600, textAlign: dir.textAlign }]}>{live ? t('home.liveLabel') : t('home.upcomingAppointment')}</Text>
-          {pillLabel ? (
-            <View style={styles.pill}>
-              <Text style={[styles.pillText, { fontFamily: f600 }]}>{pillLabel}</Text>
-            </View>
-          ) : null}
-        </View>
-        <View style={[styles.row, { flexDirection: dir.row }]}>
-          {live ? null : (
-            <View style={styles.dateBox}>
-              <Text style={[styles.dateDay, { fontFamily: f700 }]}>{day}</Text>
-              <Text style={[styles.dateMonth, { fontFamily: f600 }]}>{month}</Text>
-            </View>
-          )}
-          <View style={styles.mid}>
-            <Text style={[styles.time, { fontFamily: f700, textAlign: dir.textAlign }]}>{mainLine}</Text>
-            {detail ? (
-              <Text numberOfLines={2} style={[styles.detail, { fontFamily: f600, textAlign: dir.textAlign }]}>{detail}</Text>
-            ) : null}
-          </View>
-          <View style={styles.go}>
-            <ArrowIcon size={20} color={colors.teal[700]} strokeWidth={2} />
-          </View>
-        </View>
-      </Pressable>
+    <Tile variant="feature" padding={sawaaSpacing.md} style={featureStyles.tile} testID="up-next-feature">
+      <View style={[featureStyles.topRow, { flexDirection: dir.row }]}>
+        <Text style={text.kicker}>{live ? t('home.liveLabel') : t('home.upcomingAppointment')}</Text>
+        {chipLabel ? <FeatureChip status={live ? 'live' : status} label={chipLabel} /> : null}
+      </View>
+      <Text style={text.numeral} numberOfLines={1} adjustsFontSizeToFit>{timeRange}</Text>
+      {employeeName ? <Text style={text.title} numberOfLines={1}>{employeeName}</Text> : null}
+      {serviceName ? <Text style={text.body} numberOfLines={1}>{serviceName}</Text> : null}
+      {whenLine ? <Text style={text.meta} numberOfLines={2}>{whenLine}</Text> : null}
+      <View style={featureStyles.spacer} />
       {live && isOnline ? (
         <JoinVideoCallButton
           url={booking.zoomJoinUrl}
@@ -127,46 +158,23 @@ export function UpNextCard({ loading, booking, dir, f600, f700, now }: UpNextCar
           isRTL={dir.isRTL}
           variant="join"
           fullWidth
+          onFeature
         />
       ) : null}
-    </LinearGradient>
+      <FeatureAction
+        label={t('home.appointmentDetails')}
+        accessibilityLabel={a11yLabel}
+        accessibilityHint={t('home.openAppointment')}
+        onPress={() => router.push(`/(client)/appointment/${booking.id}`)}
+      />
+    </Tile>
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useSawaaColors>, action: ReturnType<typeof getSawaaRoles>['action']) => StyleSheet.create({
-  card: { padding: 16, borderRadius: sawaaRadius.xl, gap: 10 },
-  hero: { overflow: 'hidden' },
-  content: { gap: 10 },
-  labelRow: { alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  pill: { paddingHorizontal: 10, paddingVertical: 2, borderRadius: sawaaRadius.pill, backgroundColor: withAlpha(action.foreground, 0.2) },
-  pillText: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight, color: action.foreground },
-  loading: { alignItems: 'center', justifyContent: 'center', minHeight: 96 },
-  empty: { alignItems: 'center' },
-  emptyText: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, color: colors.ink[700] },
-  emptyCta: { minHeight: 44, justifyContent: 'center' },
-  emptyCtaText: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, color: colors.teal[700] },
-  label: { flex: 1, fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight, color: withAlpha(action.foreground, 0.85) },
-  row: { alignItems: 'center', gap: 12 },
-  dateBox: {
-    width: 56,
-    minHeight: 56,
-    paddingVertical: sawaaSpacing.sm,
-    borderRadius: sawaaRadius.md,
-    backgroundColor: colors.teal[50],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dateDay: { fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight, color: colors.teal[700] },
-  dateMonth: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight, color: colors.teal[700] },
-  mid: { flex: 1, gap: 2 },
-  time: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight, color: action.foreground },
-  detail: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, color: withAlpha(action.foreground, 0.9) },
-  go: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.teal[50],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+const styles = StyleSheet.create({
+  stack: { gap: sawaaSpacing.sm },
+  errorRow: { alignItems: 'center', justifyContent: 'space-between', gap: sawaaSpacing.sm },
+  errorText: { flex: 1, fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
+  retry: { maxWidth: '60%', paddingHorizontal: sawaaSpacing.sm },
+  retryText: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
 });

@@ -5,6 +5,12 @@ jest.mock('@/features/payments/native-payment-capabilities', () => ({ useNativeP
 import React from 'react';
 import { createTestQueryEnvironment } from '@/test-utils/query-wrapper';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
+jest.mock('@/hooks/queries/useBookingOptions', () => ({
+  useBookingOptions: () => ({ data: { options: [
+    { durationOptionId: 'selected', deliveryType: 'ONLINE', durationMins: 60 },
+    { durationOptionId: 'selected', deliveryType: 'IN_PERSON', durationMins: 45 },
+  ] } }),
+}));
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockRetryMethods = jest.fn();
@@ -54,6 +60,7 @@ let mockRouteParams: {
   branchId: string;
   deliveryType: 'in_person';
   scheduledAt: string;
+  durationOptionId?: string;
   chargedPrice?: string;
   currency: string;
   steps?: string;
@@ -82,7 +89,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, options?: import('i18next').TOptions) => require('@/test-utils/translation').translatedTestMessage(key, 'en', options) }),
 }));
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: 'en', isRTL: false, row: 'row', textAlign: 'left', writingDirection: 'ltr' }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('@/hooks/use-redux', () => ({ useAppSelector: (select: (state: { auth: { token: string | null; user: { id: string } | null } }) => unknown) => {
   const signedIn = (globalThis as { __mockSignedIn?: boolean }).__mockSignedIn === true;
   return select({ auth: { token: signedIn ? 'test-token' : null, user: signedIn ? { id: 'client-1' } : null } });
@@ -111,6 +118,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: { getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() },
 }));
+jest.mock('@/services/api', () => ({}));
 jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ theme: { colors: { primaryForeground: '#fff' } } }) }));
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({
   useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light'),
@@ -175,6 +183,13 @@ describe('BookingConfirmScreen direct clinic service', () => {
       branchId: 'branch-1', deliveryType: 'in_person', scheduledAt: '2026-10-01T10:00:00.000Z',
       chargedPrice: '45000', currency: 'SAR',
     };
+  });
+
+  it('includes the selected duration for the right delivery type in review', () => {
+    mockRouteParams.durationOptionId = 'selected';
+    const screen = render(<BookingConfirmScreen />, { wrapper: queries.wrapper });
+    expect(screen.getByText(/45 min/)).toBeTruthy();
+    expect(screen.queryByText(/60 min/)).toBeNull();
   });
 
   it('confirms the clinic context and practitioner price without exposing the hidden service label', () => {

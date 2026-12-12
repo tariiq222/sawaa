@@ -148,3 +148,57 @@ it('keeps a full public program detail reachable', () => {
   const screen=render(<PublicListScreen />);fireEvent.press(screen.getByRole('button',{name:'guest.viewDetails'}));
   expect(mockPush).toHaveBeenCalledWith({pathname:'/public-detail/[kind]/[id]',params:{kind:'program',id:'program-1'}});
 });
+
+describe('standalone discovery tabs', () => {
+  beforeEach(() => {
+    mockFailed = [];
+    mockNoData = false;
+    mockRichLists = true;
+    mockPush.mockClear();
+    mockParams = { clinicId: 'unavailable', serviceId: 'stale' };
+  });
+
+  it.each([false, true])('searches clinics and opens the correct detail stack (client %s)', signedIn => {
+    const { ClinicsTab } = require('@/components/features/directory/DirectoryTabs');
+    const view = render(<ClinicsTab signedIn={signedIn} />);
+    fireEvent.changeText(view.getByTestId('clinic-search'), 'other');
+    expect(view.queryByTestId('clinic-clinic-1')).toBeNull();
+    fireEvent.changeText(view.getByTestId('clinic-search'), 'Clinic');
+    fireEvent.press(view.getByTestId('clinic-clinic-1'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: signedIn ? '/(client)/clinic/[id]' : '/public-clinic/[id]', params: { id: 'clinic-1' } });
+  });
+
+  it.each([false, true])('keeps standalone specialist filters separate from booking steps (client %s)', signedIn => {
+    const { SpecialistsTab } = require('@/components/features/directory/DirectoryTabs');
+    const view = render(<SpecialistsTab signedIn={signedIn} />);
+    expect(view.queryByText('therapists.filters.available')).toBeNull();
+    expect(view.queryByText('therapists.filters.remote')).toBeNull();
+    fireEvent.press(view.getByText('therapists.filters.women'));
+    expect(view.queryByTestId('therapist-employee-1')).toBeNull();
+    fireEvent.press(view.getByText('therapists.filters.all'));
+    fireEvent.press(view.getByTestId('therapist-employee-1'));
+    expect(mockPush).toHaveBeenCalledWith(signedIn
+      ? { pathname: '/(client)/employee/[id]', params: { id: 'sara', steps: '3' } }
+      : { pathname: '/public-detail/[kind]/[id]', params: { kind: 'therapist', id: 'sara' } });
+  });
+
+  it.each([false, true])('keeps package credit private and routes purchases by audience (client %s)', signedIn => {
+    const { PackagesTab } = require('@/components/features/directory/DirectoryTabs');
+    const view = render(<PackagesTab signedIn={signedIn} />);
+    expect(Boolean(view.queryByText('packages.balance'))).toBe(signedIn);
+    fireEvent.press(view.getByText('packages.buy'));
+    expect(mockPush).toHaveBeenCalledWith(signedIn
+      ? { pathname: '/(client)/packages/[id]', params: { id: 'family-1' } }
+      : { pathname: '/public-detail/[kind]/[id]', params: { kind: 'package', id: 'family-1' } });
+  });
+
+  it('retains a failed directory with retry and no false empty result', () => {
+    mockFailed = ['clinics'];
+    mockNoData = true;
+    const { ClinicsTab } = require('@/components/features/directory/DirectoryTabs');
+    const view = render(<ClinicsTab signedIn={false} />);
+    expect(view.queryByText('clinics.empty')).toBeNull();
+    fireEvent.press(view.getByText('common.retry'));
+    expect(mockRefetch.clinics).toHaveBeenCalled();
+  });
+});

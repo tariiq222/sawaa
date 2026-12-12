@@ -4,8 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 
-import { Glass } from '@/theme/components/Glass';
-import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { IconButton } from '@/components/ui/IconButton';
 import { useDir } from '@/hooks/useDir';
 
 export function BackButton({
@@ -13,41 +12,34 @@ export function BackButton({
   style,
   testID,
   accessibilityLabel,
+  live,
 }: {
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
+  /** Real backdrop blur, for headers that content scrolls beneath. */
+  live?: boolean;
 }) {
   const { t } = useTranslation();
-  const colors = useSawaaColors();
   const dir = useDir();
   const Icon = dir.isRTL ? ChevronRight : ChevronLeft;
 
   return (
-    <Glass
-      variant="regular"
-      radius={22}
+    <IconButton
+      live={live}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         onPress();
       }}
-      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? t('a11y.buttonBack')}
       testID={testID}
       style={[styles.button, style]}
-    >
-      <Icon size={22} color={colors.ink[700]} strokeWidth={1.75} />
-    </Glass>
+      icon={(color) => <Icon size={22} color={color} strokeWidth={1.75} />}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'flex-start',
-  },
+  button: { alignSelf: 'flex-start' },
 });

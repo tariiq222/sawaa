@@ -12,6 +12,7 @@ export interface Program {
   id: string;
   ref: number;
   title: string;
+  imageUrl?: string | null;
   nameAr: string;
   nameEn: string | null;
   descriptionAr: string | null;
@@ -81,6 +82,7 @@ function mapProgram(p: Record<string, unknown>): Program {
     id: String(p.id),
     ref: Number(p.ref ?? 0),
     title: String(p.nameAr ?? ''),
+    imageUrl: typeof p.imageUrl === 'string' ? p.imageUrl : null,
     nameAr: String(p.nameAr ?? ''),
     nameEn: (p.nameEn as string | null) ?? null,
     descriptionAr: (p.descriptionAr as string | null) ?? null,

@@ -6,7 +6,7 @@ import { uuid } from 'expo-modules-core';
 import { useBookingCancellationPreview, useCancelBooking } from '@/hooks/queries';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { useTheme } from '@/theme/useTheme';
 import { SecondaryButton } from '@/components/ui/SecondaryButton';
 import { useDir } from '@/hooks/useDir';
@@ -92,7 +92,7 @@ export function BookingCancellation({ bookingId, canCancel, persistedRefund }: {
   if (canCancel && !refund && !outcome && !open) {
     return button('appointments.cancelAppointment', () => setOpen(true));
   }
-  return <Glass variant="base" radius={sawaaRadius.xl} style={styles.card}>
+  return <Tile variant="glass" padding={sawaaSpacing.lg} style={styles.card}>
     <View style={[styles.header, { flexDirection: dir.row }]}>
       <View style={[styles.iconBox, { backgroundColor: withAlpha(open ? theme.colors.error : colors.teal[700], 0.1) }]}>
         {open ? <CalendarX2 size={22} color={theme.colors.error} strokeWidth={1.75} />
@@ -130,15 +130,15 @@ export function BookingCancellation({ bookingId, canCancel, persistedRefund }: {
         <SecondaryButton label={t('cancellation.keepAppointment')} onPress={() => setOpen(false)} disabled={mutation.isPending} />
       </View>
     </View>}
-  </Glass>;
+  </Tile>;
 }
 
 const styles = StyleSheet.create({
-  card: { gap: sawaaSpacing.lg, padding: sawaaSpacing.xl },
+  card: { gap: sawaaSpacing.lg },
   content: { gap: sawaaSpacing.lg },
   refund: { gap: sawaaSpacing.md },
   header: { alignItems: 'center', gap: sawaaSpacing.md },
-  iconBox: { width: 44, height: 44, borderRadius: sawaaRadius.md, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  iconBox: { width: 44, height: 44, borderRadius: sawaaRadius.cell, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   title: { flex: 1, fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
   body: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.subheading.lineHeight },
   caption: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight },

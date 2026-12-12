@@ -19,7 +19,8 @@ import { formatHalalasPrice, formatWeekdayDateTime } from '@/lib/session-format'
 import { resolveEnrollmentNextStep } from '@/services/client/group-sessions';
 import { getFontName } from '@/theme/fonts';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
-import { AquaBackground, sawaaRadius, sawaaSpacing } from '@/theme/sawaa';
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
+import { sawaaRadius, sawaaSpacing } from '@/theme/sawaa';
 
 /**
  * Step 2 of the support-group flow (client route; guests open the public
@@ -86,8 +87,18 @@ export default function GroupConfirmScreen() {
     );
   }
 
+  const footer = group ? (
+    <FloatingCta onHeightChange={setFooterHeight}>
+      {signedIn ? (
+        <PrimaryButton label={t('groups.registerInSession')} onPress={onJoin} disabled={book.isPending || group.isFull} loading={book.isPending} fontFamily={f700} />
+      ) : (
+        <PrimaryButton label={t('booking.signInOrRegisterToContinue')} onPress={signIn} disabled={group.isFull} fontFamily={f700} />
+      )}
+    </FloatingCta>
+  ) : null;
+
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: group ? footerHeight + sawaaSpacing.lg : insets.bottom + sawaaSpacing.lg }]}
         showsVerticalScrollIndicator={false}
@@ -99,7 +110,7 @@ export default function GroupConfirmScreen() {
           onBack={() => (signedIn ? goBackOrHome(router, '/(client)/(tabs)/home') : goBackOrHome(router))}
         />
         {groupQuery.isLoading ? (
-          <Skeleton height={180} radius={sawaaRadius.xl} />
+          <Skeleton height={180} radius={sawaaRadius.tile} />
         ) : groupQuery.isError || !group ? (
           <EmptyState
             icon="cloud-offline-outline"
@@ -112,20 +123,10 @@ export default function GroupConfirmScreen() {
           <InfoRows layout="stacked" rows={rows.filter((row): row is InfoRow => row !== null)} />
         )}
       </ScrollView>
-
-      {group ? (
-        <FloatingCta onHeightChange={setFooterHeight}>
-          {signedIn ? (
-            <PrimaryButton label={t('groups.registerInSession')} onPress={onJoin} disabled={book.isPending || group.isFull} loading={book.isPending} fontFamily={f700} />
-          ) : (
-            <PrimaryButton label={t('booking.signInOrRegisterToContinue')} onPress={signIn} disabled={group.isFull} fontFamily={f700} />
-          )}
-        </FloatingCta>
-      ) : null}
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.xl },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
 });

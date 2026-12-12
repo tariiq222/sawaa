@@ -14,7 +14,7 @@ jest.mock('@/theme/components/Glass', () => ({ Glass: ({ children, ...props }: R
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({ useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light') }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 let mockReduced = true;
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => mockReduced }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => mockReduced }));
 jest.mock('@/hooks/use-redux', () => ({ useAppSelector: () => ({ id: 'client', firstName: 'Test', lastName: 'User', email: 'test@example.com', emailVerified: true }), useAppDispatch: () => jest.fn() }));
 jest.mock('@/stores/slices/auth-slice', () => ({ logout: jest.fn(), setUser: jest.fn() }));
 jest.mock('@/services/auth', () => ({ authService: { getProfile: jest.fn(), logout: jest.fn() } }));
@@ -25,7 +25,7 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 jest.mock('@/hooks/queries/usePushPreference', () => ({ usePushPreference: () => ({ query: { data: { enabled: true, permitted: true }, isPending: false, isError: false, refetch: jest.fn() }, mutation: { mutateAsync: jest.fn(), isPending: false } }) }));
 jest.mock('@/hooks/queries/useClientProfile', () => ({ useUpdateClientProfile: () => ({ mutateAsync: jest.fn() }) }));
 import i18n from '@/i18n';
-import ClientProfile from '../../app/(client)/(tabs)/account';
+import ClientProfile from '../../app/(client)/account';
 import EmployeeProfile from '../../app/(employee)/(tabs)/profile';
 import Notifications from '../../app/(client)/notifications';
 

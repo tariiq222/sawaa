@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database';
+import { directoryPrice, directoryServiceSelect, publicAssignmentSelect } from './directory-prices';
 import { normalizePublicImageUrl } from './public-image-url';
 
 export interface PublicEmployeeItem {
@@ -83,8 +84,8 @@ export class ListPublicEmployeesHandler {
         _count: { _all: true },
       }),
       this.prisma.employeeService.findMany({
-        where: { employeeId: { in: ids } },
-        select: { employeeId: true, serviceId: true },
+        where: { employeeId: { in: ids }, isActive: true },
+        select: publicAssignmentSelect,
       }),
       this.prisma.employeeBranch.findMany({
         where: { employeeId: { in: ids } },
@@ -114,11 +115,10 @@ export class ListPublicEmployeesHandler {
                   ],
                 }
               : { id: { in: serviceIds }, isActive: true, isHidden: false, archivedAt: null, OR: [{ categoryId: null }, { category: { isActive: true } }] },
-            select: { id: true, price: true, isHidden: true },
+            select: directoryServiceSelect(employeeServiceLinks),
           })
         : [];
-    const activeServiceIds = new Set(services.map((s) => s.id));
-    const priceByServiceId = new Map(services.filter((s) => !s.isHidden).map((s) => [s.id, Number.parseFloat(String(s.price))]));
+    const serviceById = new Map(services.map(service => [service.id, service]));
 
     const linkedBranchIds = [...new Set(employeeBranchLinks.map((l) => l.branchId))];
     const activeBranches =
@@ -129,15 +129,6 @@ export class ListPublicEmployeesHandler {
           })
         : [];
     const activeBranchIds = new Set(activeBranches.map((b) => b.id));
-
-    // Group prices by employee
-    const pricesByEmployee = new Map<string, number[]>();
-    for (const link of employeeServiceLinks) {
-      const price = priceByServiceId.get(link.serviceId);
-      if (price === undefined) continue;
-      if (!pricesByEmployee.has(link.employeeId)) pricesByEmployee.set(link.employeeId, []);
-      pricesByEmployee.get(link.employeeId)!.push(price);
-    }
 
     const byEmployee = new Map(
       ratings.map((r) => [r.employeeId, { avg: r._avg.score ?? null, count: r._count._all }]),
@@ -150,9 +141,15 @@ export class ListPublicEmployeesHandler {
       availableDaysByEmployee.get(a.employeeId)!.add(a.dayOfWeek);
     }
 
+    const minimumByEmployee = new Map<string, number>();
     const servicesByEmployee = new Map<string, string[]>();
     for (const link of employeeServiceLinks) {
-      if (!activeServiceIds.has(link.serviceId)) continue;
+      const service = serviceById.get(link.serviceId);
+      if (!service) continue;
+      const price = directoryPrice(link, service);
+      if (price !== null && price < (minimumByEmployee.get(link.employeeId) ?? Infinity)) {
+        minimumByEmployee.set(link.employeeId, price);
+      }
       if (!servicesByEmployee.has(link.employeeId)) servicesByEmployee.set(link.employeeId, []);
       servicesByEmployee.get(link.employeeId)!.push(link.serviceId);
     }
@@ -165,7 +162,6 @@ export class ListPublicEmployeesHandler {
 
     return Promise.all(rows.map(async (r) => {
       const stat = byEmployee.get(r.id);
-      const prices = pricesByEmployee.get(r.id) ?? [];
       const serviceIds = servicesByEmployee.get(r.id) ?? [];
       const branchIds = branchesByEmployee.get(r.id) ?? [];
       // Split the display name into first + last so legacy consumers that read
@@ -184,7 +180,7 @@ export class ListPublicEmployeesHandler {
         gender: r.gender ?? null,
         ratingAverage: stat?.avg ?? null,
         ratingCount: stat?.count ?? 0,
-        minServicePrice: prices.length > 0 ? Math.min(...prices) : null,
+        minServicePrice: minimumByEmployee.get(r.id) ?? null,
         isAvailableToday: availableToday.has(r.id),
         serviceIds,
         branchIds,

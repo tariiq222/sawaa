@@ -6,7 +6,7 @@ jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light' }) }))
 jest.mock('@/theme/ThemeProvider', () => require('@/theme/useTheme'));
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({ useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light') }));
 jest.mock('@/theme/components/Glass', () => ({ Glass: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => require('react').createElement(require('react-native').Pressable, props, children) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true, useReducedTransparency: () => false }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn() }));
 jest.mock('react-native-reanimated', () => { const animation = { delay: () => animation, duration: () => animation, easing: () => animation }; return { __esModule: true, default: { View: require('react-native').View }, FadeInDown: animation, Easing: { out: () => undefined, cubic: undefined } }; });
@@ -26,7 +26,7 @@ it('translates payment choices independently of RTL and exposes the selected rad
   await act(async () => { await i18n.changeLanguage('en'); });
   const select = jest.fn();
   const screen = render(<PaymentMethods methods={['apple_pay', 'bank_transfer']} selected="bank_transfer" onSelect={select} dir={dir} />);
-  expect(screen.getByRole('radio', { name: 'Bank transfer' })).toHaveProp('accessibilityState', { selected: true });
+  expect(screen.getByRole('radio', { name: 'Bank transfer' })).toHaveProp('accessibilityState', { selected: true, checked: true });
   expect(screen.getByText('Pay with one touch')).toBeTruthy();
   fireEvent.press(screen.getByRole('radio', { name: 'Apple Pay' }));
   expect(select).toHaveBeenCalledWith('apple_pay');

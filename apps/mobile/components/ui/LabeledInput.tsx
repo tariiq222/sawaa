@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View } from 'react-native';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { getSawaaRoles, sawaaTokens } from '@/theme/sawaa/tokens';
+import { getGlassRecipe, getSawaaRoles, sawaaRadius, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
+import { useReducedTransparency } from '@/hooks/useA11y';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { useTheme } from '@/theme/useTheme';
 import type { DirState } from '@/hooks/useDir';
@@ -31,13 +32,16 @@ export function LabeledInput({ label, value, onChangeText, error, disabled, inpu
   const { theme, scheme } = useTheme();
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
+  const reduceTransparency = useReducedTransparency();
+  const inset = getGlassRecipe('inset', scheme);
   const editable = !disabled && nativeEditable !== false && readOnly !== true;
   const direction = { textAlign: dir.textAlign, writingDirection: dir.writingDirection };
   const fontFamily = getFontName(dir.locale);
   return <View style={styles.field}>
     {label ? <Text style={[styles.label, direction, { color: colors.ink[900], fontFamily: getFontName(dir.locale, '700') }]}>{label}</Text> : null}
-    <View style={[styles.input, { backgroundColor: colors.glass.opaqueBg, flexDirection: dir.row,
-      borderColor: error ? theme.colors.error : focused ? getSawaaRoles(scheme).focus : colors.teal[200] }]}>
+    <View style={[styles.input, { backgroundColor: reduceTransparency ? inset.opaque : inset.fill, flexDirection: dir.row,
+      borderColor: error ? theme.colors.error : focused ? getSawaaRoles(scheme).selection.fill : withAlpha(colors.ink[900], 0.14),
+      borderWidth: focused || error ? 2 : 1 }]}>
       <TextInput {...inputProps} value={value} onChangeText={onChangeText} editable={editable} readOnly={!editable}
         accessibilityLabel={inputProps.accessibilityLabel ?? label}
         placeholderTextColor={inputProps.placeholderTextColor ?? colors.ink[500]}
@@ -60,9 +64,9 @@ export function LabeledInput({ label, value, onChangeText, error, disabled, inpu
 }
 const styles = StyleSheet.create({
   field: { gap: 8 },
-  label: { fontSize: 14, lineHeight: 20 },
-  input: { minHeight: 56, paddingHorizontal: 16, alignItems: 'center', borderRadius: sawaaTokens.radius.lg, borderWidth: 1 },
+  label: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
+  input: { minHeight: 56, paddingHorizontal: 16, alignItems: 'center', borderRadius: sawaaRadius.md },
   inputText: { flex: 1, minWidth: 0, minHeight: 54, fontSize: 16, paddingVertical: 12 },
   eyeBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  error: { fontSize: 12, lineHeight: 18 },
+  error: { fontSize: sawaaType.caption.fontSize, lineHeight: 18 },
 });

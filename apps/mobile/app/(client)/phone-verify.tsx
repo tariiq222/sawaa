@@ -6,6 +6,8 @@ import { clientProfileKeys } from '@/hooks/queries/useClientProfile';
 import { SettingsScaffold } from '@/components/features/settings/SettingsScaffold';
 import { LabeledInput } from '@/components/ui/LabeledInput';
 import { AppButton } from '@/components/ui/AppButton';
+import { Tile } from '@/components/ui/Tile';
+import { sawaaSpacing } from '@/theme/sawaa/tokens';
 import { ThemedText } from '@/theme/components/ThemedText';
 import { useTheme } from '@/theme/useTheme';
 import { useDir } from '@/hooks/useDir';
@@ -19,6 +21,8 @@ import {
   isSessionCurrent,
   persistSessionTokensAtEpoch,
 } from '@/services/native-session-state';
+
+const tileStyle = { gap: sawaaSpacing.md, marginBottom: sawaaSpacing.bento };
 
 /**
  * Changing the phone number requires an SMS code sent to the NEW number.
@@ -115,21 +119,25 @@ export default function PhoneVerifyScreen() {
   };
   return <SettingsScaffold title={t('profile.phone.title')} keyboardSafe>
     {step === 'enter' && <>
+      <Tile variant="glass" padding={sawaaSpacing.lg} style={tileStyle}>
       <ThemedText variant="body">{t('profile.phone.intro')}</ThemedText>
       <LabeledInput label={t('profile.phone.newPhoneLabel')} value={phone} onChangeText={value => { setPhone(value); setError(''); }}
         dir={dir} keyboardType="phone-pad" textContentType="telephoneNumber" autoComplete="tel"
         autoCorrect={false} editable={!pending}
         inputStyle={{ writingDirection: 'ltr', textAlign: 'left' }} />
+      </Tile>
       <AppButton label={t('profile.phone.sendCode')} onPress={() => { void send(); }}
         loading={pending} disabled={pending || retrySeconds > 0} />
     </>}
     {step === 'code' && <>
+      <Tile variant="glass" padding={sawaaSpacing.lg} style={tileStyle}>
       <ThemedText variant="body">{t('profile.phone.codeSentTo', { phone: maskedPhone })}</ThemedText>
       <LabeledInput label={t('profile.phone.codeLabel')} dir={dir} value={code}
         onChangeText={value => { setCode(value.replace(/[^0-9]/g, '').slice(0, 6)); setError(''); }}
         keyboardType="number-pad" maxLength={6} textContentType="oneTimeCode" autoComplete="sms-otp"
         editable={!pending && !expired}
         inputStyle={{ writingDirection: 'ltr', textAlign: 'center', fontSize: 26, letterSpacing: 8 }} />
+      </Tile>
       {expired && <ThemedText accessibilityRole="alert">{t('profile.phone.expiredCode')}</ThemedText>}
       <AppButton label={t('profile.phone.confirm')} onPress={() => { void confirm(); }} loading={pending}
         disabled={pending || expired || code.length !== 6} />

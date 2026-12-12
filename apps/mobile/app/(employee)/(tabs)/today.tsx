@@ -6,14 +6,12 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glass } from '@/theme/components/Glass';
-import {
-  AquaBackground,
-  sawaaRadius,
-  sawaaSpacing,
-  sawaaType,
-} from '@/theme/sawaa';
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { AquaBackground } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useTabScrollRef } from '@/hooks/useTabScrollRef';
+import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
+import { HomeBentoHeading } from '@/components/features/home/HomeBentoHeading';
+import { Tile } from '@/components/ui/Tile';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmployeeAppointmentCard } from '@/components/features/employee/EmployeeAppointmentCard';
@@ -29,6 +27,8 @@ export default function TodayScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
+  const scrollRef = useTabScrollRef();
   const dir = useDir();
   const reduceMotion = useReduceMotion();
   const user = useAppSelector((s) => s.auth.user);
@@ -45,6 +45,9 @@ export default function TodayScreen() {
 
   const remaining = bookings.filter((b) => b.status === 'confirmed').length;
   const completed = bookings.filter((b) => b.status === 'completed').length;
+
+  // The next session to run: the first confirmed one of the day.
+  const featuredId = bookings.find((b) => b.status === 'confirmed')?.id;
 
   const stats: { label: string; value: number }[] = [
     { label: t('doctor.totalToday'), value: bookings.length },
@@ -68,6 +71,7 @@ export default function TodayScreen() {
     >
       <EmployeeAppointmentCard
         booking={item}
+        featured={item.id === featuredId}
         onPress={() => router.push(`/(employee)/appointment/${item.id}`)}
       />
     </Animated.View>
@@ -90,7 +94,7 @@ export default function TodayScreen() {
         style={[styles.statsRow, { flexDirection: dir.row }]}
       >
         {stats.map((s) => (
-          <Glass key={s.label} variant="base" radius={sawaaRadius.lg} padding={sawaaSpacing.md} style={styles.statCard}>
+          <Tile key={s.label} padding={sawaaSpacing.md} style={styles.statCard}>
             {loading ? (
               <Skeleton width={36} height={24} radius={sawaaRadius.xs} style={styles.statSkeleton} />
             ) : (
@@ -101,12 +105,12 @@ export default function TodayScreen() {
             <Text style={[styles.statLabel, { fontFamily: f600, writingDirection: dir.writingDirection }]}>
               {s.label}
             </Text>
-          </Glass>
+          </Tile>
         ))}
       </Animated.View>
 
       <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(200).duration(600).easing(Easing.out(Easing.cubic))}>
-        <SectionHeader title={t('doctor.todaySchedule')} />
+        <HomeBentoHeading title={t('doctor.todaySchedule')} />
       </Animated.View>
     </View>
   );
@@ -114,7 +118,7 @@ export default function TodayScreen() {
   const ListEmpty = loading ? (
     <View style={styles.skeletonList}>
       {[0, 1, 2].map((i) => (
-        <Skeleton key={i} height={76} radius={sawaaRadius.lg} />
+        <Skeleton key={i} height={76} radius={sawaaRadius.tile} />
       ))}
     </View>
   ) : loadFailed ? (
@@ -137,15 +141,16 @@ export default function TodayScreen() {
   return (
     <AquaBackground>
       <FlatList
+        ref={scrollRef}
         data={loading ? [] : bookings}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         refreshControl={
           <RefreshControl refreshing={todayQuery.isRefetching} onRefresh={onRefresh} tintColor={colors.teal[600]} />
         }
-        contentContainerStyle={[styles.list, { paddingTop: insets.top + sawaaSpacing.sm }]}
+        contentContainerStyle={[styles.list, { paddingTop: insets.top + sawaaSpacing.sm, paddingBottom: tabBarInset }]}
         showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={() => <View style={{ height: sawaaSpacing.md }} />}
+        ItemSeparatorComponent={() => <View style={{ height: sawaaSpacing.bento }} />}
         ListHeaderComponent={ListHeader}
         ListEmptyComponent={ListEmpty}
       />
@@ -154,8 +159,8 @@ export default function TodayScreen() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  list: { paddingHorizontal: sawaaSpacing.lg, paddingBottom: 140 },
-  headerWrap: { gap: sawaaSpacing.lg, marginBottom: sawaaSpacing.md },
+  list: { paddingHorizontal: sawaaSpacing.lg },
+  headerWrap: { gap: sawaaSpacing.bento, marginBottom: sawaaSpacing.bento },
   greetingBlock: { marginTop: sawaaSpacing.xs },
   dateLabel: {
     fontSize: sawaaType.body.fontSize,
@@ -163,11 +168,11 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
     color: colors.ink[700],
   },
   greeting: {
-    fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight,
+    fontSize: sawaaType.screenTitle.fontSize, lineHeight: sawaaType.screenTitle.lineHeight,
     color: colors.ink[900],
     marginTop: sawaaSpacing.xs,
   },
-  statsRow: { gap: sawaaSpacing.sm },
+  statsRow: { gap: sawaaSpacing.bento },
   statCard: { flex: 1, minWidth: 0 },
   statValue: {
     fontSize: sawaaType.heading.fontSize,
@@ -182,5 +187,5 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
     textAlign: 'center',
     marginTop: sawaaSpacing.xs,
   },
-  skeletonList: { gap: sawaaSpacing.md },
+  skeletonList: { gap: sawaaSpacing.bento },
 });

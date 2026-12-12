@@ -5,9 +5,8 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Glass } from '@/theme/components/Glass';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
-import { sawaaRadius, sawaaSpacing, sawaaType, getSawaaRoles } from '@/theme/sawaa/tokens';
+import { sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { useTheme } from '@/theme/useTheme';
 
 export interface InfoRow {
   icon: LucideIcon;
@@ -19,11 +18,9 @@ export interface InfoRow {
 export function InfoRows({ rows, layout = 'inline' }: { rows: InfoRow[]; layout?: 'inline' | 'stacked' }) {
   const colors = useSawaaColors();
   const dir = useDir();
-  const { scheme } = useTheme();
   const stacked = layout === 'stacked';
-  const roles = getSawaaRoles(scheme);
   return (
-    <Glass variant="base" radius={stacked ? sawaaRadius.xl : sawaaRadius.lg}>
+    <Glass recipe="frost" radius={sawaaRadius.tile} padding={0}>
       {rows.map((row, index) => {
         const Icon = row.icon;
         return (
@@ -33,7 +30,7 @@ export function InfoRows({ rows, layout = 'inline' }: { rows: InfoRow[]; layout?
               styles.row,
               stacked && styles.stackedRow,
               { flexDirection: dir.row },
-              index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: stacked ? roles.surfaceHigh : colors.ink[400] },
+              index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: withAlpha(colors.ink[900], 0.1) },
             ]}
           >
             {stacked ? (
@@ -65,7 +62,7 @@ const styles = StyleSheet.create({
   label: { flex: 1, minWidth: 0, maxWidth: '42%', fontSize: sawaaType.body.fontSize },
   value: { flex: 1, minWidth: 0, flexShrink: 1, fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   stackedRow: { padding: sawaaSpacing.lg, minHeight: 72 },
-  iconBox: { width: 40, height: 40, borderRadius: sawaaRadius.sm, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  iconBox: { width: 40, height: 40, borderRadius: sawaaRadius.cell, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   textBlock: { flex: 1, minWidth: 0, gap: sawaaSpacing.xs },
   stackedLabel: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight },
   stackedValue: { fontSize: sawaaType.body.fontSize + 1, lineHeight: sawaaType.subheading.lineHeight },

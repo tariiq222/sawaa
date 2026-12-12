@@ -5,7 +5,6 @@ import { Calendar, Clock, Briefcase, Video } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/theme/components/ThemedText';
-import { ThemedCard } from '@/theme/components/ThemedCard';
 import { useTheme } from '@/theme/useTheme';
 import { useDir } from '@/hooks/useDir';
 import { useBooking, useEmployeeBooking } from '@/hooks/queries';
@@ -14,7 +13,9 @@ import type { ClientBookingRow } from '@/services/client/bookings';
 import type { Booking } from '@/types/models';
 import { hasZoomMeetingAccess } from '@/types/booking-enums';
 import { AquaBackground } from '@/theme/sawaa';
-import { getSawaaRoles } from '@/theme/sawaa/tokens';
+import { BlurTarget, BlurTargetProvider } from '@/theme/sawaa/BlurTargetContext';
+import { getSawaaRoles, sawaaSpacing } from '@/theme/sawaa/tokens';
+import { Tile } from '@/components/ui/Tile';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { getFontName } from '@/theme/fonts';
 import { FloatingCta } from '@/components/ui/FloatingCta';
@@ -112,10 +113,14 @@ export function VideoCallScreen({ role }: VideoCallScreenProps) {
     ? t('videoCall.opensBefore')
     : joinState === 'open' ? t('videoCall.openNow') : null;
   const showJoin = Boolean(view?.canShowZoom);
-  const action = getSawaaRoles(scheme).action;
+  const roles = getSawaaRoles(scheme);
+  const action = roles.action;
+  const feature = roles.feature;
 
   return (
     <AquaBackground style={styles.container}>
+      <BlurTargetProvider>
+      <BlurTarget style={styles.target}>
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
@@ -130,16 +135,16 @@ export function VideoCallScreen({ role }: VideoCallScreenProps) {
             <ActivityIndicator size="large" color={theme.colors.primary} />
           </View>
         ) : notFound || !view ? (
-          <ThemedCard padding={20}>
+          <Tile variant="glass" padding={sawaaSpacing.xl}>
             <ThemedText variant="body" align="center">
               {t('videoCall.bookingNotFound')}
             </ThemedText>
-          </ThemedCard>
+          </Tile>
         ) : (
           <>
             <View style={styles.hero}>
-              <View style={[styles.iconCircle, { backgroundColor: isOpen ? action.fill : colors.teal[50] }]}>
-                <Video size={40} color={isOpen ? action.foreground : colors.teal[700]} strokeWidth={1.75} />
+              <View style={[styles.iconCircle, { backgroundColor: isOpen ? action.fill : feature.fill }]}>
+                <Video size={40} color={isOpen ? action.foreground : feature.foreground} strokeWidth={1.75} />
               </View>
               <Text accessibilityRole="header" style={[styles.heroTitle, { color: colors.ink[900], fontFamily: getFontName(dir.locale, '700') }]}>
                 {title}
@@ -161,6 +166,7 @@ export function VideoCallScreen({ role }: VideoCallScreenProps) {
           </>
         )}
       </ScrollView>
+      </BlurTarget>
 
       {view && showJoin ? (
         <FloatingCta>
@@ -178,13 +184,15 @@ export function VideoCallScreen({ role }: VideoCallScreenProps) {
           />
         </FloatingCta>
       ) : null}
+      </BlurTargetProvider>
     </AquaBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, direction: 'ltr' },
-  scroll: { flexGrow: 1, paddingHorizontal: 16, gap: 20 },
+  target: { flex: 1 },
+  scroll: { flexGrow: 1, paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.bento },
   loaderWrap: { alignItems: 'center', justifyContent: 'center', paddingTop: 80 },
   hero: { alignItems: 'center', gap: 8, paddingTop: 12 },
   iconCircle: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },

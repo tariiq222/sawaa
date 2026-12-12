@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database';
 import type { PublicEmployeeItem } from './list-public-employees.handler';
+import { directoryPrice, directoryServiceSelect, publicAssignmentSelect } from './directory-prices';
 import { normalizePublicImageUrl } from './public-image-url';
 
 @Injectable()
@@ -42,8 +43,8 @@ export class GetPublicEmployeeHandler {
         _count: { _all: true },
       }),
       this.prisma.employeeService.findMany({
-        where: { employeeId: row.id },
-        select: { serviceId: true },
+        where: { employeeId: row.id, isActive: true },
+        select: publicAssignmentSelect,
       }),
       this.prisma.employeeBranch.findMany({
         where: { employeeId: row.id },
@@ -75,12 +76,20 @@ export class GetPublicEmployeeHandler {
                   ],
                 }
               : { id: { in: linkedServiceIds }, isActive: true, isHidden: false, archivedAt: null, OR: [{ categoryId: null }, { category: { isActive: true } }] },
-            select: { id: true, price: true, isHidden: true },
+            select: directoryServiceSelect(links),
           })
         : [];
-    const activeServiceIds = new Set(services.map((s) => s.id));
-    const serviceIds = links.map((l) => l.serviceId).filter((serviceId) => activeServiceIds.has(serviceId));
-    const prices = services.filter((s) => !s.isHidden).map((s) => Number.parseFloat(String(s.price)));
+    const serviceById = new Map(services.map(service => [service.id, service]));
+
+    const serviceIds: string[] = [];
+    const prices: number[] = [];
+    for (const link of links) {
+      const service = serviceById.get(link.serviceId);
+      if (!service) continue;
+      serviceIds.push(link.serviceId);
+      const price = directoryPrice(link, service);
+      if (price !== null) prices.push(price);
+    }
 
     const activeBranches =
       linkedBranchIds.length > 0

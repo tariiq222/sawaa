@@ -10,11 +10,14 @@ import { DirectoryCard } from './DirectoryCard';
 
 /** Localised display fields of a practitioner, shared by list, clinic and search surfaces. */
 export function therapistDisplay(item: PublicEmployeeItem, isRTL: boolean, unknownName: string) {
-  const name = (isRTL ? item.nameAr : item.nameEn) ?? item.nameEn ?? item.nameAr ?? unknownName;
   const clean = (value: string | null | undefined) => value?.trim().replace(/\s+/g, ' ') || null;
-  const specialty = clean((isRTL ? item.specialtyAr : item.specialty) ?? item.specialty ?? item.specialtyAr);
-  // One line under the name: the job title; the specialty is detailed in the profile's About tab.
-  const subtitle = clean(item.title) ?? specialty;
+  const name = clean(isRTL ? item.nameAr : item.nameEn) ?? clean(item.nameAr) ?? clean(item.nameEn) ?? unknownName;
+  const key = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[\s.،,\u0640]|[\u064B-\u065F]/g, '');
+  const names = [name, item.nameAr, item.nameEn].filter((n): n is string => Boolean(n)).map(key);
+  const distinct = (value: string | null) => value && !names.includes(key(value)) ? value : null;
+  const specialty = distinct(clean(isRTL ? item.specialtyAr : item.specialty))
+    ?? distinct(clean(isRTL ? item.specialty : item.specialtyAr));
+  const subtitle = distinct(clean(item.title)) ?? specialty;
   return { name, specialty, subtitle };
 }
 
@@ -53,7 +56,7 @@ export function TherapistCard({ item, onPress, servicePrice, onViewProfile, comp
         ? { icon: Banknote, text: t('therapists.fromPrice', { price: formatCurrencyAmount(price as number, currency, dir.isRTL) }) }
         : null}
       onPress={onPress}
-      secondaryAction={onViewProfile ? { label: t('therapists.viewProfile'), onPress: onViewProfile } : null}
+      secondaryAction={onViewProfile ? { primaryLabel: t('home.bookNow'), label: t('therapists.viewProfile'), onPress: onViewProfile } : null}
       testID={`therapist-${item.id}`}
     />
   );

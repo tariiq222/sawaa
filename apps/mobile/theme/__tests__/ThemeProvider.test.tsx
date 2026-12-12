@@ -1,10 +1,10 @@
 import React from 'react';
 import { act, render, screen, fireEvent } from '@testing-library/react-native';
-import { ImageBackground, Text, Pressable } from 'react-native';
+import { Text, Pressable, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeProvider, useTheme } from '../ThemeProvider';
 import { useSawaaColors } from '../sawaa/useSawaaColors';
-import { getSawaaColors } from '../sawaa/tokens';
+import { getSawaaColors, getSawaaRoles } from '../sawaa/tokens';
 import { AquaBackground } from '../sawaa/AquaBackground';
 
 let mockSystemScheme = 'light';
@@ -32,43 +32,44 @@ function Counter() {
     <Text testID="count">{count}</Text>
   </Pressable>;
 }
-const App = () => <ThemeProvider language="en"><AquaBackground><Probe /><Counter /></AquaBackground></ThemeProvider>;
+const groundColor = () => StyleSheet.flatten(screen.getByTestId('ground').props.style).backgroundColor;
+const App = () => <ThemeProvider language="en"><AquaBackground testID="ground"><Probe /><Counter /></AquaBackground></ThemeProvider>;
 
 describe('ThemeProvider appearance preferences', () => {
   beforeEach(() => { jest.clearAllMocks(); mockSystemScheme = 'light'; });
   it('requests only the stored dark backdrop after preference hydration without resetting content', async () => {
     let resolve!: (value: string) => void;
     jest.mocked(AsyncStorage.getItem).mockReturnValue(new Promise(r => { resolve = r; }));
-    const view = render(<App />);
+    render(<App />);
     expect(screen.getByTestId('ready').props.children).toBe('false');
-    expect(view.UNSAFE_queryByType(ImageBackground)).toBeNull();
+    expect(screen.queryByTestId('aqua-ambient', { includeHiddenElements: true })).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Increment' }));
     await act(async () => { resolve('dark'); });
     expect(screen.getByTestId('ready').props.children).toBe('true');
-    expect(view.UNSAFE_getByType(ImageBackground).props.source).toEqual(require('../../assets/bg-aqua-dark.png'));
+    expect(groundColor()).toBe(getSawaaRoles('dark').background);
     expect(screen.getByTestId('count').props.children).toBe(1);
   });
   it.each([null, 'invalid'])('becomes ready with the system appearance when stored mode is %s', async storedMode => {
     mockSystemScheme = 'dark';
     jest.mocked(AsyncStorage.getItem).mockResolvedValue(storedMode);
-    const view = render(<App />);
+    render(<App />);
     await act(async () => {});
     expect(screen.getByTestId('ready').props.children).toBe('true');
     expect(screen.getByTestId('scheme').props.children).toBe('dark');
-    expect(view.UNSAFE_getByType(ImageBackground).props.source).toEqual(require('../../assets/bg-aqua-dark.png'));
+    expect(groundColor()).toBe(getSawaaRoles('dark').background);
   });
   it('becomes ready with the system backdrop if preference storage rejects', async () => {
     jest.mocked(AsyncStorage.getItem).mockRejectedValue(new Error('Storage unavailable'));
-    const view = render(<App />);
+    render(<App />);
     await act(async () => {});
     expect(screen.getByTestId('ready').props.children).toBe('true');
     expect(screen.getByTestId('scheme').props.children).toBe('light');
-    expect(view.UNSAFE_getByType(ImageBackground).props.source).toEqual(require('../../assets/bg-aqua.png'));
+    expect(groundColor()).toBe(getSawaaRoles('light').background);
   });
   it('keeps the default context ready for consumers outside the provider', () => {
-    const view = render(<AquaBackground><Probe /></AquaBackground>);
+    render(<AquaBackground testID="ground"><Probe /></AquaBackground>);
     expect(screen.getByTestId('ready').props.children).toBe('true');
-    expect(view.UNSAFE_getByType(ImageBackground).props.source).toEqual(require('../../assets/bg-aqua.png'));
+    expect(groundColor()).toBe(getSawaaRoles('light').background);
   });
   it('hydrates persisted appearance and updates hook colors when toggled', async () => {
     jest.mocked(AsyncStorage.getItem).mockResolvedValue('dark');
@@ -92,6 +93,6 @@ describe('ThemeProvider appearance preferences', () => {
     await act(async () => { resolve('light'); });
     expect(screen.getByTestId('scheme').props.children).toBe('dark');
     expect(screen.getByTestId('ready').props.children).toBe('true');
-    expect(screen.UNSAFE_getByType(ImageBackground).props.source).toEqual(require('../../assets/bg-aqua-dark.png'));
+    expect(groundColor()).toBe(getSawaaRoles('dark').background);
   });
 });

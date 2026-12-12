@@ -12,11 +12,18 @@
 
 Source of truth for the "Mental Health Home" visual language.
 
+> **UPDATE (2026-12-12, owner decision):** the app adopts the **bento + glass**
+> look. Glass is used on key elements through named recipes
+> (`theme/sawaa/glassRecipes.ts`). This supersedes the 2026-09-30 decision
+> "solid cards, glass only on the bottom bar". Sections 1, 2, 4, 5 and 6 below
+> describe the new system; the legacy `variant` / `material` props on
+> `GlassSurface` remain available. The compact home uses native Liquid Glass for supported controls as described in section 6.
+
 ---
 
 ## 1. Principles
 
-1. **Clarity before effects** — content surfaces are opaque and readable in both appearances; the bottom navigation dock alone retains translucent glass.
+1. **Clarity before effects** — glass lives on key elements only (tab bar, floating sheet, header buttons, flow tiles, the primary CTA, chips on photos). Every glass recipe has an opaque fallback and text that reads on it (4.5:1).
 2. **Arabic-first** — RTL is not an afterthought; `writingDirection: 'rtl'` + logical-start alignment.
 3. **Three tiers of everything** — shape, depth, and translucency each have exactly 3 levels. No free-form values.
 4. **Apple-grade motion** — ease-out-quart only; animate `transform` + `opacity` only; no bounce/elastic.
@@ -36,9 +43,23 @@ Consult [`apps/mobile/theme/sawaa/tokens.ts`](theme/sawaa/tokens.ts) for the can
 | `sawaaColors.teal[500]` | Secondary brand accent |
 | `sawaaColors.ink[500]` | Secondary text, inactive icons |
 
-### Background wash (top→bottom)
+### Roles (`getSawaaRoles(scheme)`)
 
-Applied via `AquaBackground` as a quiet, opaque semantic background (`getSawaaRoles(scheme).background`). The former photographic aqua wash is no longer used behind content.
+| Role | Light value | Use |
+|---|---|---|
+| `background` | `#EEF3F2` | Screen ground (dark: `#0a1f1e`) |
+| `action` | fill `#106F66`, foreground `#FFFFFF` | Primary CTA. Dark mode uses ink on mint |
+| `feature` | fill `#105D55`, foreground `#FFFFFF`, muted `#BAECE2` | Deep teal bento tile and the text/icons on it |
+| `selection` | fill `#106F66`, foreground `#FFFFFF` | Selected segment / current choice |
+| `danger`, `destructive` | unchanged | Errors and destructive actions |
+
+### Ground and ambient light
+
+`AquaBackground` paints the flat ground plus three soft radial blobs
+(`ambientBlobs`): `#55CCB0` at 0.29, `#14A89A` at 0.19, `#7CD8C2` at 0.26 (lower
+opacity in dark). They give glass something to refract. They are decorative,
+hidden from assistive tech, and use physical offsets so they do not mirror in RTL.
+The PNG wash is no longer used.
 
 ### Glass layer tokens
 
@@ -73,6 +94,9 @@ Applied via `AquaBackground` as a quiet, opaque semantic background (`getSawaaRo
 | Body | 14 | 400 | 20 | Default body |
 | Caption | 12 | 500 | 16 | Metadata, city names |
 | Micro | 11 | 500–700 | 14 | Tab labels, tiny pills |
+| Tile numeral | 36 | 700 | 40 | Big number in a bento tile (`tileNumeral`) |
+| Screen title | 24 | 700 | 31 | Tab screen title (`screenTitle`) |
+| Flow title | 22 | 700 | 29 | Title inside a booking/flow step (`flowTitle`) |
 
 **Rules**:
 - Arabic numerals only in UI (no `toLocaleString` pre-translation).
@@ -89,6 +113,10 @@ Applied via `AquaBackground` as a quiet, opaque semantic background (`getSawaaRo
 | `sawaaTokens.radius.xl` | `24` | Elevated surfaces (tab bar, hero panels) |
 | `sawaaTokens.radius.md` | `16` | Images/Inputs nested inside cards |
 | `sawaaTokens.radius.pill` | `999` | Fully-rounded capsules |
+| `sawaaTokens.radius.tile` | `28` | Bento tile |
+| `sawaaTokens.radius.bar` | `32` | Floating bar (tab bar, sheet) |
+| `sawaaTokens.radius.cell` | `18` | Cell inside a glass tile |
+| `sawaaTokens.radius.chip` | `16` | Chip on a photo |
 
 Only these values — no ad-hoc numbers.
 
@@ -96,23 +124,49 @@ Only these values — no ad-hoc numbers.
 
 ## 5. Depth (shadow)
 
-Content elevation uses opaque semantic surfaces and restrained borders. The `Glass` component defaults to an opaque surface; **avoid ad-hoc shadow styles**.
+Legacy surfaces (no `recipe`) use opaque semantic surfaces and restrained borders. Native Liquid Glass owns its depth. Fallback recipe surfaces use the light values below on iOS. Android translucent surfaces have no elevation.
+
+| Token | Value | Recipe |
+|---|---|---|
+| `glassShadows.glass` | y 5, blur 20, ink at 0.08 | `frost` |
+| `glassShadows.tinted` | y 5, blur 18, deep teal at 0.12 | `tinted` |
+
+Use `getGlassShadowStyle(name, scheme)`; avoid ad-hoc shadow styles. Spacing adds `bento` (10, gap between tiles) and `flow` (8, gap between flow rows).
 
 ---
 
 ## 6. Glass (translucency)
 
-Glass is reserved for the guest bottom navigation dock (`material="glass"`). Other usages of `Glass` render opaque content surfaces by default. The dock's variants are tuned in `apps/mobile/theme/sawaa/tokens.ts`:
+`GlassSurface` takes a `recipe` and a `live` flag.
 
-| Variant | Typical use |
-|---|---|
-| `clear` | Tiny badges, inputs |
-| `regular` | Dock base lens |
-| `strong` | Reserved for elevated dock material |
+| Recipe | Light fill | Blur | Border | Text | Use |
+|---|---|---|---|---|---|
+| `frost` | white 0.55 | 22 | white 0.75, top highlight 0.9 | ink 900 | Tab bar, floating sheet, header buttons, flow tiles |
+| `tinted` | teal 0.94 | 22 | white 0.6 | white | Primary CTA, current step |
+| `onFeature` | white 0.12 | 16 | white 0.35 | white | Button inside the deep teal tile |
+| `photoChip` | dark (6,28,27) 0.70 | 16 | white 0.28 | white | Chip over a photo |
+| `inset` | white 0.6 | none | white 0.8 | ink 900 | Cell inside a glass tile |
+| `disabled` | ink 0.06 | none | none | ink 500 | Disabled control |
+
+Every recipe has a dark counterpart and an opaque fallback (`getGlassRecipe(name, scheme).opaque`). Tests hold each foreground at 4.5:1 or better on that fallback.
+
+- **Native glass** uses `expo-glass-effect` when both runtime checks pass on iOS and transparency and contrast settings permit it. Floating controls, interactive frost/tinted/on-feature actions and explicitly marked rails use one system layer. Native surfaces skip the custom blur, shine and shadow.
+- **Fallback** uses real backdrop blur for `live` surfaces where available. Quiet content tiles and photo labels keep their static treatment.
+- **Accessibility** uses opaque fills for reduced transparency, a strong border for increased contrast and no interactive glass motion for reduced motion.
+- **Android live blur** needs a blur target. Wrap the screen in `BlurTargetProvider`, put the scrolling content in `<BlurTarget>`, and render live surfaces as siblings outside it. It uses the SDK 31+ method (`dimezisBlurViewSdk31Plus`). With no target, or below Android 12, a live surface uses the denser `raisedFill` instead (frost 0.55 becomes 0.86; `glassRaisedAlpha`).
+
+```tsx
+<BlurTargetProvider>
+  <BlurTarget style={{ flex: 1 }}><ScrollContent /></BlurTarget>
+  <GlassSurface recipe="frost" live radius={sawaaRadius.bar}><TabBarItems /></GlassSurface>
+</BlurTargetProvider>
+```
+
+Legacy `variant` (`clear` / `regular` / `strong`) and `material="glass"` keep working for existing callers; new work uses recipes.
 
 ### 6.1 Press feedback
 
-Handled by `<Glass interactive />`.
+Native pressables use system interaction. On iOS 26 and newer, Home categories and bottom navigation use UIKit UITabBar through the SawaaTabs Expo module. UIKit owns symbol layout, selection, touch feedback and glass. Do not add a second lens or glass background. Android, older iOS versions and builds without the native module use GlassTabStrip, which respects reduced motion and reduced transparency. Home rows enter through a 7 pt translation over 240 ms staggered by 35 ms, without animating glass opacity. Respect Reduce Motion.
 
 ---
 
@@ -152,10 +206,10 @@ Consult `sawaaTokens.spacing`.
 </Glass>
 ```
 
-### 10.2 Floating bar (tab bar, hero panel)
+### 10.2 Floating bar (tab bar, floating sheet)
 
 ```tsx
-<Glass material="glass" variant="regular" radius={sawaaTokens.radius.pill} style={{ bottom: 14 }}>
+<GlassSurface recipe="frost" live radius={sawaaTokens.radius.bar} style={{ bottom: 10 }}>
 ```
 
 ### 10.3 Pill / capsule

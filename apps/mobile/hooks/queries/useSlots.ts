@@ -19,9 +19,9 @@ interface SlotsParams {
 
 type SlotsResponse = Array<{ startTime: string; endTime: string }>;
 
-export function useSlots(params: SlotsParams, options: { enabled?: boolean } = {}) {
+export function slotsQuery(params: SlotsParams, options: { enabled?: boolean } = {}) {
   const enabled = options.enabled !== false && Boolean(params.employeeId && params.branchId && params.date);
-  return useQuery<SlotsResponse>({
+  return {
     meta: { silentError: true },
     queryKey: therapistKeys.slots(params as Record<string, unknown>),
     queryFn: () =>
@@ -36,5 +36,9 @@ export function useSlots(params: SlotsParams, options: { enabled?: boolean } = {
         bookingType: params.bookingType,
       }),
     enabled,
-  });
+  };
+}
+
+export function useSlots(params: SlotsParams, options: { enabled?: boolean } = {}) {
+  return useQuery<SlotsResponse>(slotsQuery(params, options));
 }

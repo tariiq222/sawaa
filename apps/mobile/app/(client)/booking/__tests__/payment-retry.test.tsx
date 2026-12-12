@@ -68,7 +68,7 @@ jest.mock('@/components/ui/BackButton', () => {
   return { BackButton: NativeView };
 });
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: 'en', isRTL: false, row: 'row', textAlign: 'left', alignStart: 'flex-start', writingDirection: 'ltr' }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/constants/config', () => ({ APP_SCHEME: 'sawa' }));
 jest.mock('@/hooks/use-redux', () => ({

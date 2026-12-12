@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Linking, StyleSheet, Text } from 'react-native';
 import { Video } from 'lucide-react-native';
 
-import { getSawaaRoles, sawaaRadius } from '@/theme/sawaa';
+import { GlassSurface } from '@/theme/sawaa/GlassSurface';
+import { getGlassRecipe, getSawaaRoles } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { getFontName } from '@/theme/fonts';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,8 @@ interface Props {
   variant: 'join' | 'start';
   /** Stretch to the container width (stacked layouts) instead of flexing inside a row. */
   fullWidth?: boolean;
+  /** Rendered on the deep-teal feature tile: the unavailable state uses the on-feature glass. */
+  onFeature?: boolean;
 }
 
 export function JoinVideoCallButton({
@@ -31,6 +33,7 @@ export function JoinVideoCallButton({
   isRTL,
   variant,
   fullWidth = false,
+  onFeature = false,
 }: Props) {
   const { theme, scheme } = useTheme();
   const action = getSawaaRoles(scheme).action;
@@ -80,38 +83,33 @@ export function JoinVideoCallButton({
     Linking.openURL(url).catch(() => undefined);
   };
 
+  const recipe = withinWindow ? 'tinted' : onFeature ? 'onFeature' : 'disabled';
+  const foreground = withinWindow ? action.foreground : onFeature ? getGlassRecipe(recipe, scheme).foreground : theme.colors.textMuted;
+
   return (
-    <Pressable
+    <GlassSurface
+      recipe={recipe}
+      radius={BUTTON_HEIGHT / 2}
       onPress={onPress}
       disabled={!withinWindow}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !withinWindow }}
-      style={fullWidth ? styles.btnFull : styles.btn}
+      style={[fullWidth ? styles.btnFull : styles.btn, styles.content]}
     >
-      <LinearGradient
-        colors={withinWindow
-          ? action.gradient
-          : [theme.colors.surfaceHigh, theme.colors.surfaceLow]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.gradient, { borderRadius: sawaaRadius.pill }]}
-      >
-        <Video size={18} color={withinWindow ? action.foreground : theme.colors.textMuted} strokeWidth={1.75} />
-        <Text style={[styles.text, { color: withinWindow ? action.foreground : theme.colors.textMuted, fontFamily: withinWindow ? f700 : f600, fontWeight: withinWindow ? undefined : '600' }]}>
-          {label}
-        </Text>
-      </LinearGradient>
-    </Pressable>
+      <Video size={18} color={foreground} strokeWidth={1.75} />
+      <Text style={[styles.text, { color: foreground, fontFamily: withinWindow ? f700 : f600, fontWeight: withinWindow ? undefined : '600' }]}>
+        {label}
+      </Text>
+    </GlassSurface>
   );
 }
+
+const BUTTON_HEIGHT = 56;
 
 const styles = StyleSheet.create({
   btn: { flex: 1.4 },
   btnFull: { alignSelf: 'stretch' },
-  gradient: {
-    height: 56,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-  },
+  content: { height: BUTTON_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   text: { fontSize: 15 },
 });

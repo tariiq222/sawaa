@@ -1,5 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { useTabScrollRef } from '@/hooks/useTabScrollRef';
+import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
 import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -27,6 +29,8 @@ export default function AppointmentsScreen() {
   const colors = useSawaaColors();
   const styles = useMemo(() => createAppointmentsStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
+  const scrollRef = useTabScrollRef();
   const dir = useDir();
   const { t } = useTranslation();
   const reduceMotion = useReduceMotion();
@@ -45,7 +49,7 @@ export default function AppointmentsScreen() {
     refetch();
   };
 
-  const renderItem = useCallback(({ item: b }: { item: ClientBookingRow; index: number }) => (
+  const renderItem = useCallback(({ item: b, index }: { item: ClientBookingRow; index: number }) => (
     <Animated.View
       entering={reduceMotion ? undefined : FadeInDown.duration(500).easing(Easing.out(Easing.cubic))}
       style={styles.cardWrap}
@@ -53,12 +57,13 @@ export default function AppointmentsScreen() {
       <AppointmentRowCard
         booking={b}
         showJoin={tab === 'upcoming'}
+        featured={tab === 'upcoming' && page === 1 && index === 0}
         onPress={() => router.push(`/(client)/appointment/${b.id}`)}
       />
     </Animated.View>
   // `colors` is listed so rows re-render when the palette changes (guarded by dark-screen-colors.test).
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [colors, styles, reduceMotion, router, tab]);
+  ), [colors, styles, reduceMotion, router, tab, page]);
 
   const emptyTitle = tab === 'upcoming'
     ? t('appointments.noUpcoming')
@@ -87,7 +92,7 @@ export default function AppointmentsScreen() {
       return (
         <View style={styles.skeletonWrap}>
           {[0, 1, 2].map((i) => (
-            <Skeleton key={`appt-skeleton-${i}`} height={96} radius={sawaaRadius.lg} />
+            <Skeleton key={`appt-skeleton-${i}`} height={96} radius={sawaaRadius.tile} />
           ))}
         </View>
       );
@@ -110,7 +115,7 @@ export default function AppointmentsScreen() {
         title={emptyTitle}
         description={t('appointments.noAppointmentsHint')}
         actionLabel={t('appointments.bookNew')}
-        onAction={() => router.push('/(client)/clinics')}
+        onAction={() => router.navigate('/(client)/(tabs)/clinics-tab')}
       />
     );
   }, [styles, emptyTitle, isError, isLoading, refetch, router, t]);
@@ -118,10 +123,11 @@ export default function AppointmentsScreen() {
   return (
     <AquaBackground>
       <FlatList
+        ref={scrollRef}
         data={items}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.xl, paddingBottom: 140 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.sm, paddingBottom: tabBarInset }]}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={ListHeader}
         ListEmptyComponent={ListEmpty}
