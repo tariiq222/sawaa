@@ -117,6 +117,7 @@ export default function PublicListScreen() {
       return (
         <ClinicCard
           clinic={item.clinic}
+          photoIndex={Math.max((clinics.data ?? []).findIndex((entry) => entry.id === item.clinic.id), 0)}
           onPress={() => router.push({ pathname: isGuest ? '/public-clinic/[id]' : '/(client)/clinic/[id]', params: { id: item.clinic.id } })}
         />
       );

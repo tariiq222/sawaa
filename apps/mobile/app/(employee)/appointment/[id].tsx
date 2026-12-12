@@ -15,17 +15,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 
-import {
-  AquaBackground,
-  PrimaryButton,
-  sawaaRadius,
-  sawaaSpacing,
-} from '@/theme/sawaa';
+import { AquaBackground, PrimaryButton } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { FloatingCta } from '@/components/ui/FloatingCta';
 import { InfoRows, type InfoRow } from '@/components/ui/InfoRows';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { BackButton } from '@/components/ui/BackButton';
+import { EmployeeAppointmentFeatureTile } from '@/components/features/employee/EmployeeAppointmentFeatureTile';
 import { AppointmentClientCard } from '@/components/features/employee/AppointmentClientCard';
 import { OutlineButton } from '@/components/features/employee/OutlineButton';
 import { getAppointmentDurationMins, getServiceName } from '@/lib/employee-schedule';
@@ -88,7 +85,7 @@ export default function DoctorAppointmentDetailScreen() {
         <View style={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.md }]}>
           <BackButton onPress={handleBack} style={{ alignSelf: dir.alignStart }} accessibilityLabel={t('common.back')} />
           <Skeleton width="55%" height={24} radius={sawaaRadius.sm} style={styles.loaderTitle} />
-          <Skeleton height={160} radius={sawaaRadius.xl} />
+          <Skeleton height={160} radius={sawaaRadius.tile} />
           <Skeleton height={52} radius={sawaaRadius.pill} style={styles.loaderAction} />
         </View>
       </AquaBackground>
@@ -260,6 +257,28 @@ export default function DoctorAppointmentDetailScreen() {
       >
         <ScreenHeader title={t('appointments.details')} onBack={handleBack} />
 
+        <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(60).duration(600).easing(Easing.out(Easing.cubic))}>
+          <EmployeeAppointmentFeatureTile
+            statusLabel={t(getStatusLabel(booking.status))}
+            timeLabel={booking.startTime}
+            dateLabel={dateLabel}
+            clientName={clientName}
+            metaLine={[serviceName, t(isOnline ? 'doctor.deliveryOnline' : 'doctor.deliveryInPerson'), durationMins !== null ? t('doctor.durationMinutes', { count: durationMins }) : null].filter(Boolean).join(' · ')}
+            action={canShowZoom && meetingStart ? (
+              <JoinVideoCallButton
+                url={meetingStart.startUrl}
+                scheduledAt={meetingStart.scheduledAt}
+                durationMins={meetingStart.durationMins}
+                status={meetingStart.meetingStatus}
+                isRTL={dir.isRTL}
+                variant="start"
+                fullWidth
+                onFeature
+              />
+            ) : undefined}
+          />
+        </Animated.View>
+
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(600).easing(Easing.out(Easing.cubic))}>
           <AppointmentClientCard
             name={clientName}
@@ -274,18 +293,7 @@ export default function DoctorAppointmentDetailScreen() {
           <InfoRows rows={infoRows} />
         </Animated.View>
 
-        {canShowZoom && meetingStart ? (
-          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(600).easing(Easing.out(Easing.cubic))}>
-            <JoinVideoCallButton
-              url={meetingStart.startUrl}
-              scheduledAt={meetingStart.scheduledAt}
-              durationMins={meetingStart.durationMins}
-              status={meetingStart.meetingStatus}
-              isRTL={dir.isRTL}
-              variant="start"
-            />
-          </Animated.View>
-        ) : canShowZoom && booking.zoomLink ? (
+        {!(canShowZoom && meetingStart) && canShowZoom && booking.zoomLink ? (
           <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(600).easing(Easing.out(Easing.cubic))}>
             <PrimaryButton
               label={t('doctor.startMeeting')}

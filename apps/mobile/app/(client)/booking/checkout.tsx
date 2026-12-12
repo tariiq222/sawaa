@@ -10,7 +10,8 @@ import { getFontName } from '@/theme/fonts';
 import { useBranding, useGroupSession } from '@/hooks/queries';
 import { type ClientInvoice } from '@/services/client/payments';
 import { formatHalalas } from '@/lib/money';
-import { AquaBackground, PrimaryButton, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
+import { AquaBackground, PrimaryButton, sawaaType } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
 import { Glass } from '@/theme/components/Glass';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { goBackOrHome } from '@/lib/navigation';
@@ -145,7 +146,7 @@ export default function ExistingBookingCheckoutScreen() {
 
         {checkout.isRefreshing && !checkout.booking ? <ActivityIndicator color={colors.teal[600]} /> : null}
 
-        <Glass variant="strong" radius={sawaaRadius.xl} style={styles.card}>
+        <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.lg} style={styles.card}>
           <Text style={[styles.label, { fontFamily: f400, textAlign: dir.textAlign }]}>
             {t(isGroup ? 'checkout.program' : 'checkout.service')}
           </Text>
@@ -215,10 +216,10 @@ export default function ExistingBookingCheckoutScreen() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.lg },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
   title: { color: colors.ink[900], fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight, textAlign: 'center' },
   body: { color: colors.ink[500], fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, textAlign: 'center' },
-  card: { padding: sawaaSpacing.lg, gap: sawaaSpacing.xs },
+  card: { gap: sawaaSpacing.xs },
   label: { color: colors.ink[500], fontSize: sawaaType.micro.fontSize, lineHeight: sawaaType.micro.lineHeight, textAlign: 'right' },
   value: { color: colors.ink[900], fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, textAlign: 'right' },
   amountBlock: { marginTop: sawaaSpacing.md, gap: sawaaSpacing.xs },

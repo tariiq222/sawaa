@@ -8,7 +8,7 @@ import { LocalizedHorizontalScroll } from '@/components/ui/LocalizedHorizontalSc
 import { DateBox } from '@/components/ui/DateBox';
 import { Pill } from '@/components/ui/Pill';
 import { Thumb } from '@/components/ui/Thumb';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import type { DirState } from '@/hooks/useDir';
@@ -42,11 +42,9 @@ export function HomeGroupsSlider({ dir, f400, f700 }: HomeGroupsSliderProps) {
         const when = time ?? t('groups.dateTba');
         const price = formatHalalasPrice(group.price, dir.isRTL, t('home.sar'));
         return (
-          <Glass
+          <Tile
             key={group.id}
-            variant="strong"
-            radius={sawaaRadius.lg}
-            accessibilityRole="button"
+            padding={sawaaSpacing.md}
             accessibilityLabel={name}
             onPress={() => router.push(signedIn
               ? { pathname: '/(client)/groups/[id]', params: { id: group.id } }
@@ -69,7 +67,7 @@ export function HomeGroupsSlider({ dir, f400, f700 }: HomeGroupsSliderProps) {
             <View style={{ alignSelf: dir.isRTL ? 'flex-end' : 'flex-start' }}>
               <Pill tone={group.isFull ? 'muted' : 'brand'} label={group.isFull ? t('groups.full') : t('groups.spotsLeft', { count: group.spotsLeft })} />
             </View>
-          </Glass>
+          </Tile>
         );
       })}
     </LocalizedHorizontalScroll>
@@ -78,7 +76,7 @@ export function HomeGroupsSlider({ dir, f400, f700 }: HomeGroupsSliderProps) {
 
 const styles = StyleSheet.create({
   list: { gap: 12, paddingHorizontal: 2 },
-  card: { width: CARD_W, minHeight: 200, padding: sawaaSpacing.md, gap: sawaaSpacing.sm, justifyContent: 'space-between' },
+  card: { width: CARD_W, minHeight: 200, gap: sawaaSpacing.sm, justifyContent: 'space-between' },
   top: { alignItems: 'center', gap: sawaaSpacing.sm },
   name: { flex: 1, minWidth: 0, fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   description: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },

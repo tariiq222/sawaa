@@ -7,17 +7,13 @@ import { useTranslation } from 'react-i18next';
 import { CalendarDays, Mail, Phone } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glass } from '@/theme/components/Glass';
-import {
-  AquaBackground,
-  sawaaRadius,
-  sawaaSpacing,
-  sawaaType,
-} from '@/theme/sawaa';
+import { AquaBackground } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { Tile } from '@/components/ui/Tile';
+import { HomeBentoHeading } from '@/components/features/home/HomeBentoHeading';
+import { InitialsDisc } from '@/components/features/directory/InitialsDisc';
 import { Pill } from '@/components/ui/Pill';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-import { Thumb } from '@/components/ui/Thumb';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -55,9 +51,9 @@ export default function DoctorClientRecordScreen() {
         <View style={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.md }]}>
           <ScreenHeader title={t('doctor.clientRecord')} onBack={handleBack} />
           <Skeleton width="50%" height={24} radius={sawaaRadius.sm} style={styles.loaderBlock} />
-          <Skeleton height={104} radius={sawaaRadius.xl} style={styles.loaderBlock} />
+          <Skeleton height={104} radius={sawaaRadius.tile} style={styles.loaderBlock} />
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} height={68} radius={sawaaRadius.lg} style={styles.loaderRow} />
+            <Skeleton key={i} height={68} radius={sawaaRadius.tile} style={styles.loaderRow} />
           ))}
         </View>
       </AquaBackground>
@@ -97,9 +93,9 @@ export default function DoctorClientRecordScreen() {
         <ScreenHeader title={t('doctor.clientRecord')} onBack={handleBack} />
 
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(600).easing(Easing.out(Easing.cubic))}>
-          <Glass variant="base" radius={sawaaRadius.xl} padding={sawaaSpacing.lg}>
+          <Tile padding={sawaaSpacing.lg}>
             <View style={[styles.profileRow, { flexDirection: dir.row }]}>
-              <Thumb uri={client.avatarUrl} width={64} height={64} radius={sawaaRadius.pill} />
+              <InitialsDisc uri={client.avatarUrl} name={fullName} size={64} />
               <View style={styles.profileMid}>
                 <Text style={[styles.profileName, textStyle, { fontFamily: f700 }]}>
                   {fullName}
@@ -127,11 +123,11 @@ export default function DoctorClientRecordScreen() {
                 ))}
               </View>
             ) : null}
-          </Glass>
+          </Tile>
         </Animated.View>
 
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(600).easing(Easing.out(Easing.cubic))}>
-          <SectionHeader title={t('doctor.visitHistory')} />
+          <HomeBentoHeading title={t('doctor.visitHistory')} />
         </Animated.View>
 
         {visits.length === 0 ? (
@@ -147,13 +143,12 @@ export default function DoctorClientRecordScreen() {
                   key={v.id}
                   entering={reduceMotion ? undefined : FadeInDown.delay(240 + Math.min(index, 6) * 70).duration(600).easing(Easing.out(Easing.cubic))}
                 >
-                  <Glass variant="base" radius={sawaaRadius.lg}>
-                    <Pressable
-                      onPress={() => router.push(`/(employee)/appointment/${v.id}`)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${dateLabel} ${timeLabel} ${t(getStatusLabel(v.status))}`}
-                      style={({ pressed }) => [styles.visitRow, { flexDirection: dir.row, opacity: pressed ? 0.7 : 1 }]}
-                    >
+                  <Tile
+                    padding={sawaaSpacing.md}
+                    onPress={() => router.push(`/(employee)/appointment/${v.id}`)}
+                    accessibilityLabel={`${dateLabel} ${timeLabel} ${t(getStatusLabel(v.status))}`}
+                  >
+                    <View style={[styles.visitRow, { flexDirection: dir.row }]}>
                       <View style={[styles.visitIcon, { backgroundColor: colors.teal[100] }]}>
                         <CalendarDays size={22} strokeWidth={1.75} color={colors.teal[700]} />
                       </View>
@@ -166,8 +161,8 @@ export default function DoctorClientRecordScreen() {
                         </Text>
                       </View>
                       <StatusPill status={v.status} label={t(getStatusLabel(v.status))} />
-                    </Pressable>
-                  </Glass>
+                    </View>
+                  </Tile>
                 </Animated.View>
               );
             })}
@@ -179,7 +174,7 @@ export default function DoctorClientRecordScreen() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  scroll: { flexGrow: 1, paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.lg },
+  scroll: { flexGrow: 1, paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.bento },
   loaderBlock: { marginBottom: sawaaSpacing.md },
   loaderRow: { marginBottom: sawaaSpacing.sm },
   profileRow: { alignItems: 'center', gap: sawaaSpacing.lg },
@@ -201,9 +196,9 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
     minWidth: 0, flexShrink: 1,
     color: colors.ink[900],
   },
-  visitList: { gap: sawaaSpacing.sm },
-  visitRow: { flexWrap: 'wrap', alignItems: 'center', gap: sawaaSpacing.md, padding: sawaaSpacing.md, minHeight: 68 },
-  visitIcon: { width: 44, height: 44, borderRadius: sawaaRadius.md, alignItems: 'center', justifyContent: 'center' },
+  visitList: { gap: sawaaSpacing.bento },
+  visitRow: { flexWrap: 'wrap', alignItems: 'center', gap: sawaaSpacing.md, minHeight: 56 },
+  visitIcon: { width: 44, height: 44, borderRadius: sawaaRadius.cell, alignItems: 'center', justifyContent: 'center' },
   visitMid: { flexGrow: 1, flexBasis: 120, minWidth: 0, flexShrink: 1, gap: 2 },
   visitTitle: {
     fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight,

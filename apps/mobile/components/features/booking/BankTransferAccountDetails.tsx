@@ -1,15 +1,15 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { BankTransferAccount } from '@sawaa/shared';
 
-import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { InfoRows } from '@/components/ui/InfoRows';
 import { Landmark, Hash, UserRound, Wallet, CreditCard, Check } from 'lucide-react-native';
 import { Glass } from '@/theme/components/Glass';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
+import { useBookingCell } from './useBookingCell';
 
 interface BankTransferAccountDetailsProps {
   accounts: BankTransferAccount[];
@@ -24,11 +24,10 @@ export function BankTransferAccountDetails({
   onSelectAccount,
   amountLabel,
 }: BankTransferAccountDetailsProps) {
-  const colors = useSawaaColors();
   const { t } = useTranslation();
   const dir = useDir();
   const f500 = getFontName(dir.locale, '500');
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const cellColors = useBookingCell();
   const selected = accounts.find((account) => account.id === selectedAccountId) ?? accounts[0];
   if (!selected) return null;
 
@@ -43,26 +42,27 @@ export function BankTransferAccountDetails({
   return (
     <View style={styles.container}>
       {accounts.length > 1 ? (
-        <View style={[styles.accountPicker, { flexDirection: dir.row }]}>
-          {accounts.map((account) => (
-            <Pressable
-              key={account.id}
-              onPress={() => onSelectAccount(account.id)}
-              accessibilityRole="radio"
-              accessibilityLabel={account.label}
-              accessibilityState={{ selected: selected.id === account.id }}
-            >
-              <Glass
-                variant={selected.id === account.id ? 'strong' : 'regular'}
-                radius={sawaaRadius.pill}
-                style={[styles.accountChip, { flexDirection: dir.row }]}
+        <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.md} style={styles.accountPicker}>
+          {accounts.map((account) => {
+            const isSelected = selected.id === account.id;
+            const c = cellColors({ selected: isSelected });
+            return (
+              <Pressable
+                key={account.id}
+                onPress={() => onSelectAccount(account.id)}
+                accessibilityRole="radio"
+                accessibilityLabel={account.label}
+                accessibilityState={{ selected: isSelected }}
+                style={[styles.accountCell, { flexDirection: dir.row, backgroundColor: c.backgroundColor, borderColor: c.borderColor }]}
               >
-                <Text style={[styles.accountChipText, { fontFamily: f500 }]}>{account.label}</Text>
-                {selected.id === account.id ? <View testID="bank-account-selected-check" accessible={false}><Check size={18} color={colors.teal[700]} /></View> : null}
-              </Glass>
-            </Pressable>
-          ))}
-        </View>
+                <Text style={[styles.accountCellText, { fontFamily: f500, color: c.foreground, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
+                  {account.label}
+                </Text>
+                {isSelected ? <View testID="bank-account-selected-check" accessible={false}><Check size={18} color={c.foreground} /></View> : null}
+              </Pressable>
+            );
+          })}
+        </Glass>
       ) : null}
 
       <InfoRows rows={details} layout="stacked" />
@@ -70,9 +70,18 @@ export function BankTransferAccountDetails({
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  container: { gap: sawaaSpacing.md },
-  accountPicker: { flexWrap: 'wrap', gap: sawaaSpacing.sm },
-  accountChip: { minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: sawaaSpacing.sm, paddingHorizontal: sawaaSpacing.md, paddingVertical: sawaaSpacing.sm, borderRadius: sawaaRadius.pill },
-  accountChipText: { color: colors.ink[700], fontSize: sawaaType.caption.fontSize, textAlign: 'center' },
+const styles = StyleSheet.create({
+  container: { gap: sawaaSpacing.flow },
+  accountPicker: { gap: sawaaSpacing.flow },
+  accountCell: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: sawaaSpacing.sm,
+    paddingHorizontal: sawaaSpacing.md,
+    paddingVertical: sawaaSpacing.sm,
+    borderRadius: sawaaRadius.cell,
+    borderWidth: 1,
+  },
+  accountCellText: { flex: 1, minWidth: 0, fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
 });

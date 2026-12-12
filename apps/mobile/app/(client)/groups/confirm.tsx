@@ -99,7 +99,7 @@ export default function GroupConfirmScreen() {
           onBack={() => (signedIn ? goBackOrHome(router, '/(client)/(tabs)/home') : goBackOrHome(router))}
         />
         {groupQuery.isLoading ? (
-          <Skeleton height={180} radius={sawaaRadius.xl} />
+          <Skeleton height={180} radius={sawaaRadius.tile} />
         ) : groupQuery.isError || !group ? (
           <EmptyState
             icon="cloud-offline-outline"
@@ -127,5 +127,5 @@ export default function GroupConfirmScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.xl },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
 });

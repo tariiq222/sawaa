@@ -1,9 +1,8 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
-import { getSawaaColors, getSawaaRoles } from '@/theme/sawaa/tokens';
+import { getGlassRecipe, getSawaaColors } from '@/theme/sawaa/tokens';
 import { PackageBookingAction } from '../PackageBookingAction';
 import { PackagePaymentStatus } from '../PackagePaymentStatus';
-import { LinearGradient } from 'expo-linear-gradient';
 
 jest.mock('@/theme/sawaa', () => jest.requireActual('@/theme/sawaa/tokens'));
 
@@ -25,13 +24,11 @@ it('updates payment copy on appearance changes without remounting', () => {
   expect(view.getByText('packages.paymentPendingDescription')).toHaveStyle({ color: getSawaaColors('dark').ink[500] });
 });
 
-it.each(['light', 'dark'] as const)('pairs an opaque action label with action fill in %s mode and preserves disabled behavior', (scheme) => {
+it.each(['light', 'dark'] as const)('pairs the tinted-glass action label with its recipe foreground in %s mode and preserves disabled behavior', (scheme) => {
   mockScheme = scheme;
   const onPress = jest.fn();
   const view = render(<PackageBookingAction enabled pending={false} onPress={onPress} fontFamily="System" />);
-  const action = getSawaaRoles(scheme).action;
-  expect(view.UNSAFE_getByType(LinearGradient).props.colors).toEqual(action.gradient);
-  expect(view.getByText('packages.confirmBooking')).toHaveStyle({ color: action.foreground });
+  expect(view.getByText('packages.confirmBooking')).toHaveStyle({ color: getGlassRecipe('tinted', scheme).foreground });
   fireEvent.press(view.getByRole('button'));
   expect(onPress).toHaveBeenCalledTimes(1);
   view.rerender(<PackageBookingAction enabled pending onPress={onPress} fontFamily="System" />);

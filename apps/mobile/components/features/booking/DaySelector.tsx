@@ -4,10 +4,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 
-import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { useTheme } from '@/theme/useTheme';
 import type { DirState } from '@/hooks/useDir';
+import { useBookingCell } from './useBookingCell';
 
 interface DaySelectorProps {
   days: Date[];
@@ -20,11 +20,10 @@ interface DaySelectorProps {
   f700: string;
 }
 
-/** Horizontal strip of 60pt day buttons; the selected day uses the `selection` role. */
+/** Horizontal strip of day cells (`inset` glass); the selected day uses the `selection` role. */
 export function DaySelector({ days, dayIdx, availabilityByDate, onSelect, dir, f500, f700 }: DaySelectorProps) {
   const colors = useSawaaColors();
-  const { scheme } = useTheme();
-  const roles = getSawaaRoles(scheme);
+  const cellColors = useBookingCell();
   const selectedDay = days[dayIdx ?? 0];
   const locale = dir.isRTL ? 'ar-SA' : 'en-US';
   const monthLabel = selectedDay ? new Intl.DateTimeFormat(locale, { calendar: 'gregory', month: 'short', year: 'numeric' }).format(selectedDay) : '';
@@ -43,6 +42,7 @@ export function DaySelector({ days, dayIdx, availabilityByDate, onSelect, dir, f
           const isActive = i === dayIdx;
           const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           const canSelect = availabilityByDate === undefined || availabilityByDate?.[dateKey] === true;
+          const c = cellColors({ selected: isActive, disabled: !canSelect });
           const dayLabel = new Intl.DateTimeFormat(locale, { calendar: 'gregory', weekday: 'short' }).format(d);
           const fullDateLabel = new Intl.DateTimeFormat(locale, { calendar: 'gregory', dateStyle: 'full' }).format(d);
           return (
@@ -59,20 +59,16 @@ export function DaySelector({ days, dayIdx, availabilityByDate, onSelect, dir, f
               accessibilityState={{ selected: isActive, disabled: !canSelect }}
               style={[
                 styles.dayCell,
-                {
-                  backgroundColor: isActive ? roles.selection.fill : roles.surface,
-                  borderColor: isActive ? roles.selection.fill : roles.surfaceHigh,
-                  opacity: canSelect ? 1 : 0.4,
-                },
+                { backgroundColor: c.backgroundColor, borderColor: c.borderColor },
               ]}
             >
-              <Text style={[styles.dayName, { fontFamily: f500, color: isActive ? roles.selection.foreground : colors.ink[700] }]}>
+              <Text style={[styles.dayName, { fontFamily: f500, color: c.foreground }]}>
                 {dayLabel}
               </Text>
-              <Text style={[styles.dayNum, { fontFamily: f700, color: isActive ? roles.selection.foreground : colors.ink[900] }]}>
+              <Text style={[styles.dayNum, { fontFamily: f700, color: c.foreground }]}>
                 {dir.isRTL ? d.getDate().toLocaleString('ar-SA') : d.getDate()}
               </Text>
-              {isActive ? <Check size={14} color={roles.selection.foreground} /> : null}
+              {isActive ? <Check size={14} color={c.foreground} /> : null}
             </Pressable>
           );
         })}
@@ -87,13 +83,13 @@ const styles = StyleSheet.create({
   daysRow: { gap: sawaaSpacing.sm },
   dayCell: {
     width: 60,
-    minHeight: 72,
-    paddingVertical: sawaaSpacing.md,
-    borderRadius: sawaaRadius.md,
+    minHeight: 56,
+    paddingVertical: sawaaSpacing.sm,
+    borderRadius: sawaaRadius.cell,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dayName: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.caption.lineHeight, textAlign: 'center' },
-  dayNum: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight, marginTop: sawaaSpacing.xs, textAlign: 'center' },
+  dayNum: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight, textAlign: 'center' },
 });

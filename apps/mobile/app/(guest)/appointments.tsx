@@ -6,11 +6,12 @@ import { BellRing, CalendarDays, CalendarPlus, CalendarX2, type LucideIcon } fro
 
 import { AccountScaffold } from '@/components/features/account/AccountScaffold';
 import { AppButton } from '@/components/ui/AppButton';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { ThemedText } from '@/theme/components/ThemedText';
 import { useDir } from '@/hooks/useDir';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
+import { useTheme } from '@/theme/useTheme';
 
 const BENEFITS: { key: string; icon: LucideIcon }[] = [
   { key: 'guest.benefitBook', icon: CalendarPlus },
@@ -24,18 +25,19 @@ export default function GuestAppointmentsScreen() {
   const { t } = useTranslation();
   const dir = useDir();
   const colors = useSawaaColors();
+  const roles = getSawaaRoles(useTheme().scheme);
   return (
     <AccountScaffold title={t('tabs.myAppointments')}>
-      <Glass variant="strong" radius={sawaaRadius.lg} style={styles.card}>
-        <View style={[styles.hero, { backgroundColor: colors.teal[50] }]}>
-          <CalendarDays size={36} color={colors.teal[700]} strokeWidth={1.6} />
+      <Tile padding={sawaaSpacing.lg} style={styles.card}>
+        <View style={[styles.hero, { backgroundColor: roles.surfaceLow }]}>
+          <CalendarDays size={36} color={roles.selection.fill} strokeWidth={1.6} />
         </View>
         <ThemedText variant="subheading" style={styles.center}>{t('guest.appointmentsTitle')}</ThemedText>
         <ThemedText variant="body" color={colors.ink[700]} style={styles.center}>{t('guest.appointmentsIntro')}</ThemedText>
         <View style={styles.benefits}>
           {BENEFITS.map(({ key, icon: Icon }) => (
             <View key={key} style={[styles.benefit, { flexDirection: dir.row }]}>
-              <Icon size={20} color={colors.teal[700]} />
+              <Icon size={20} color={roles.selection.fill} />
               <ThemedText variant="body" style={styles.benefitText}>{t(key)}</ThemedText>
             </View>
           ))}
@@ -44,14 +46,14 @@ export default function GuestAppointmentsScreen() {
           onPress={() => router.push({ pathname: '/(auth)/login', params: { redirect: '/(client)/(tabs)/appointments' } })} />
         <AppButton label={t('home.bookNow')} variant="ghost" size="sm"
           onPress={() => router.push({ pathname: '/public-list/[kind]', params: { kind: 'clinics' } })} />
-      </Glass>
+      </Tile>
     </AccountScaffold>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: sawaaSpacing.lg, gap: sawaaSpacing.md, alignItems: 'stretch' },
-  hero: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  card: { gap: sawaaSpacing.md, alignItems: 'stretch' },
+  hero: { width: 72, height: 72, borderRadius: sawaaRadius.tile, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   center: { textAlign: 'center' },
   benefits: { gap: sawaaSpacing.sm, marginVertical: sawaaSpacing.xs },
   benefit: { alignItems: 'center', gap: sawaaSpacing.sm },

@@ -92,8 +92,8 @@ describe('public appointment discovery', () => {
     expect(screen.getByText('employeeProfile.clinics')).toBeTruthy();
     const clinic = within(screen.getByTestId('employee-clinic-clinic-42'));
     expect(clinic.getByText('Clinic')).toBeTruthy();
-    expect(clinic.getByRole('button', { name: 'Service' })).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: 'Service' }));
+    expect(clinic.getByRole('radio', { name: 'Service' })).toBeTruthy();
+    fireEvent.press(screen.getByRole('radio', { name: 'Service' }));
     fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/public-booking/[serviceId]',
@@ -104,7 +104,7 @@ describe('public appointment discovery', () => {
   it('carries clinic and selected service context into guest booking', () => {
     mockKind = 'therapist'; mockId = 'employee-1'; mockClinicId = 'clinic-42'; mockServiceId = 'service-1';
     const screen = render(<PublicDetailScreen />);
-    fireEvent.press(screen.getByRole('button', { name: 'Service' }));
+    fireEvent.press(screen.getByRole('radio', { name: 'Service' }));
     fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/public-booking/[serviceId]',
@@ -127,7 +127,7 @@ describe('public appointment discovery', () => {
     const screen = render(<PublicDetailScreen />);
     expect(within(screen.getByTestId('employee-clinic-clinic-42')).getAllByText('Clinic')).toHaveLength(1);
     expect(screen.queryByText('Service')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: 'Clinic' }));
+    fireEvent.press(screen.getByRole('radio', { name: 'Clinic' }));
     fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/public-booking/[serviceId]',
@@ -142,7 +142,7 @@ describe('public appointment discovery', () => {
     expect(screen.getAllByText('employeeProfile.services')).toHaveLength(1); // the tab only
     expect(screen.queryByText('employeeProfile.clinics')).toBeNull();
     expect(screen.getByText('Assessments')).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: 'Service' }));
+    fireEvent.press(screen.getByRole('radio', { name: 'Service' }));
     fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/public-booking/[serviceId]',
@@ -153,7 +153,7 @@ describe('public appointment discovery', () => {
   it('keeps an invalid scoped clinic link empty', () => {
     mockKind = 'therapist'; mockId = 'employee-1'; mockClinicId = 'missing';
     const screen = render(<PublicDetailScreen />);
-    expect(screen.queryByRole('button', { name: 'Service' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'Service' })).toBeNull();
     expect(screen.getByText('employeeProfile.noServices')).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
   });
@@ -180,7 +180,7 @@ describe('public appointment discovery', () => {
       { id: 'opt-b', nameAr: 'ب', nameEn: 'Option B', price: { finalPrice: 50000 } },
     ] };
     const screen = render(<PublicDetailScreen />);
-    fireEvent.press(screen.getByRole('button', { name: 'Option B' }));
+    fireEvent.press(screen.getByRole('radio', { name: 'Option B' }));
     fireEvent.press(screen.getByRole('button', { name: 'common.continue' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/public-packages/confirm',

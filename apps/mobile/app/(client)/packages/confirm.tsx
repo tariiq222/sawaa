@@ -156,6 +156,6 @@ export default function PackageConfirmScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.lg },
+  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
   message: { textAlign: 'center', marginTop: sawaaSpacing['3xl'] },
 });

@@ -6,7 +6,7 @@ jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light' }) }))
 jest.mock('@/theme/ThemeProvider', () => require('@/theme/useTheme'));
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({ useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light') }));
 jest.mock('@/theme/components/Glass', () => ({ Glass: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => require('react').createElement(require('react-native').Pressable, props, children) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true, useReducedTransparency: () => false }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn() }));
 jest.mock('react-native-reanimated', () => { const animation = { delay: () => animation, duration: () => animation, easing: () => animation }; return { __esModule: true, default: { View: require('react-native').View }, FadeInDown: animation, Easing: { out: () => undefined, cubic: undefined } }; });

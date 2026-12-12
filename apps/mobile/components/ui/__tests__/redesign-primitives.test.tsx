@@ -3,7 +3,9 @@ import { Image, Text } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { Clock, User } from 'lucide-react-native';
 
-jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light' }) }));
+jest.mock('@/theme/useTheme', () => ({
+  useTheme: () => ({ scheme: 'light', theme: { colors: { surface: '#F7F9FB', textPrimary: '#191C1E' } } }),
+}));
 jest.mock('@/hooks/useDir', () => ({
   useDir: () => ({ locale: 'ar', isRTL: true, row: 'row-reverse', textAlign: 'right', alignStart: 'flex-end' }),
 }));
@@ -27,7 +29,7 @@ import { SectionHeader } from '../SectionHeader';
 import { Thumb } from '../Thumb';
 
 describe('redesign primitives', () => {
-  it('ScreenHeader centres a header-role title and forwards back presses', () => {
+  it('ScreenHeader shows a header-role title and forwards back presses', () => {
     const onBack = jest.fn();
     const screen = render(<ScreenHeader title="الأخصائيون" onBack={onBack} />);
     expect(screen.getByRole('header')).toHaveTextContent('الأخصائيون');

@@ -1,21 +1,18 @@
 import { useState, useMemo, useRef } from 'react';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { View, FlatList, Pressable, TextInput, StyleSheet, Text } from 'react-native';
+import { View, FlatList, TextInput, StyleSheet, Text } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { Glass } from '@/theme/components/Glass';
-import {
-  AquaBackground,
-  sawaaRadius,
-  sawaaSpacing,
-  sawaaType,
-} from '@/theme/sawaa';
+import { AquaBackground } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
 import { Pill } from '@/components/ui/Pill';
-import { Thumb } from '@/components/ui/Thumb';
+import { Tile } from '@/components/ui/Tile';
+import { InitialsDisc } from '@/components/features/directory/InitialsDisc';
 import { AppButton } from '@/components/ui/AppButton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -36,7 +33,7 @@ function ClientRowSkeleton() {
   const colors = useSawaaColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   return (
-    <Glass variant="base" radius={sawaaRadius.lg} padding={sawaaSpacing.lg}>
+    <Tile padding={sawaaSpacing.lg}>
       <View style={styles.skeletonRow}>
         <Skeleton width={52} height={52} radius={sawaaRadius.pill} />
         <View style={styles.skeletonLines}>
@@ -44,7 +41,7 @@ function ClientRowSkeleton() {
           <Skeleton width="35%" height={11} radius={sawaaRadius.xs} />
         </View>
       </View>
-    </Glass>
+    </Tile>
   );
 }
 
@@ -53,6 +50,7 @@ export default function ClientsScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const dir = useDir();
   const reduceMotion = useReduceMotion();
   const f400 = getFontName(dir.locale, '400');
@@ -93,7 +91,7 @@ export default function ClientsScreen() {
 
   return (
     <AquaBackground>
-      <View style={[styles.container, { paddingTop: insets.top + sawaaSpacing.lg }]}>
+      <View style={[styles.container, { paddingTop: insets.top + sawaaSpacing.sm }]}>
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(600).easing(Easing.out(Easing.cubic))}>
           <Text accessibilityRole="header" style={[styles.title, { fontFamily: f700, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
             {t('employee.clients')}
@@ -101,7 +99,7 @@ export default function ClientsScreen() {
         </Animated.View>
 
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(600).easing(Easing.out(Easing.cubic))}>
-          <Glass variant="base" radius={sawaaRadius.pill} style={styles.searchCard}>
+          <Tile padding={0} style={styles.searchCard}>
             <View style={[styles.searchRow, { flexDirection: dir.row }]}>
               <Search size={18} strokeWidth={1.5} color={colors.ink[500]} />
               <TextInput
@@ -117,7 +115,7 @@ export default function ClientsScreen() {
                 ]}
               />
             </View>
-          </Glass>
+          </Tile>
         </Animated.View>
 
         {retainedReadError && (
@@ -136,15 +134,15 @@ export default function ClientsScreen() {
           <FlatList
             data={displayedClients}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.list}
+            contentContainerStyle={[styles.list, { paddingBottom: tabBarInset }]}
             showsVerticalScrollIndicator={false}
-            ItemSeparatorComponent={() => <View style={{ height: sawaaSpacing.sm }} />}
+            ItemSeparatorComponent={() => <View style={{ height: sawaaSpacing.bento }} />}
             renderItem={({ item, index }) => (
               <Animated.View
                 entering={reduceMotion ? undefined : FadeInDown.delay(180 + Math.min(index, 6) * 60).duration(600).easing(Easing.out(Easing.cubic))}
               >
-                <Pressable
-                  accessibilityRole="button"
+                <Tile
+                  padding={sawaaSpacing.lg}
                   accessibilityLabel={item.name}
                   onPress={() => router.push({
                     pathname: '/(employee)/client/[id]',
@@ -152,32 +150,29 @@ export default function ClientsScreen() {
                       id: item.id,
                     },
                   })}
-                  style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
                 >
-                  <Glass variant="base" radius={sawaaRadius.lg} padding={sawaaSpacing.lg}>
-                    <View style={[styles.clientRow, { flexDirection: dir.row }]}>
-                      <Thumb uri={item.avatarUrl} width={52} height={52} radius={sawaaRadius.pill} />
-                      <View style={styles.clientMid}>
-                        <Text
-                          style={[styles.clientName, { fontFamily: f700, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}
-                        >
-                          {item.name}
+                  <View style={[styles.clientRow, { flexDirection: dir.row }]}>
+                    <InitialsDisc uri={item.avatarUrl} name={item.name} size={52} />
+                    <View style={styles.clientMid}>
+                      <Text
+                        style={[styles.clientName, { fontFamily: f700, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}
+                      >
+                        {item.name}
+                      </Text>
+                      {item.lastVisit !== null && (
+                        <Text style={[styles.clientMeta, { fontFamily: f400, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
+                          {t('doctor.lastVisit')}:{' '}
+                          {new Date(item.lastVisit).toLocaleDateString(
+                            dir.isRTL ? 'ar-SA' : 'en-US',
+                            { month: 'short', day: 'numeric' },
+                          )}
                         </Text>
-                        {item.lastVisit !== null && (
-                          <Text style={[styles.clientMeta, { fontFamily: f400, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
-                            {t('doctor.lastVisit')}:{' '}
-                            {new Date(item.lastVisit).toLocaleDateString(
-                              dir.isRTL ? 'ar-SA' : 'en-US',
-                              { month: 'short', day: 'numeric' },
-                            )}
-                          </Text>
-                        )}
-                      </View>
-                      {item.visitCount > 0 && <Pill label={`${item.visitCount} ${t('doctor.visits')}`} />}
-                      <Chevron size={20} color={colors.ink[500]} strokeWidth={1.75} />
+                      )}
                     </View>
-                  </Glass>
-                </Pressable>
+                    {item.visitCount > 0 && <Pill label={`${item.visitCount} ${t('doctor.visits')}`} />}
+                    <Chevron size={20} color={colors.ink[500]} strokeWidth={1.75} />
+                  </View>
+                </Tile>
               </Animated.View>
             )}
             ListEmptyComponent={
@@ -200,11 +195,11 @@ export default function ClientsScreen() {
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
   container: { flex: 1, paddingHorizontal: sawaaSpacing.lg },
   title: {
-    fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight,
+    fontSize: sawaaType.screenTitle.fontSize, lineHeight: sawaaType.screenTitle.lineHeight,
     color: colors.ink[900],
-    marginBottom: sawaaSpacing.lg,
+    marginBottom: sawaaSpacing.bento,
   },
-  searchCard: { marginBottom: sawaaSpacing.lg },
+  searchCard: { marginBottom: sawaaSpacing.bento, borderRadius: sawaaRadius.pill },
   searchRow: {
     alignItems: 'center',
     gap: sawaaSpacing.sm,
@@ -217,7 +212,7 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
     color: colors.ink[900],
     padding: 0,
   },
-  list: { paddingBottom: 100 },
+  list: {},
   clientRow: { alignItems: 'center', gap: sawaaSpacing.md },
   clientMid: { flex: 1, minWidth: 0, flexShrink: 1, gap: sawaaSpacing.xs },
   clientName: {
@@ -232,5 +227,5 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: sawaaSpacing.md },
   skeletonLines: { flex: 1, gap: sawaaSpacing.sm },
   retryNotice: { gap: sawaaSpacing.xs, marginBottom: sawaaSpacing.sm },
-  skeletonList: { gap: sawaaSpacing.sm },
+  skeletonList: { gap: sawaaSpacing.bento },
 });

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
+import { sawaaSpacing } from '@/theme/sawaa/tokens';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
@@ -15,24 +17,29 @@ import { useHome, useMobileHomeCards, useClinics, useGroupSessions, usePackageFa
 import { HomeSectionState } from '@/components/features/home/HomeSectionState';
 import { HomeAssessmentServices } from '@/components/features/home/HomeAssessmentServices';
 import { HomeCardsCarousel } from '@/components/features/home/HomeCardsCarousel';
-import { FeaturedClinics } from '@/components/features/home/FeaturedClinics';
+import { HomeServicesGrid } from '@/components/features/home/HomeServicesGrid';
+import { HomeFeatureRow } from '@/components/features/home/HomeFeatureRow';
+import { HomeNewAppointmentTile } from '@/components/features/home/HomeNewAppointmentTile';
+import { HomeBentoHeading } from '@/components/features/home/HomeBentoHeading';
+import { GuestHomeTile } from '@/components/features/guest/GuestHomeTile';
 import { HomePackagesSlider } from '@/components/features/home/HomePackagesSlider';
 import { HomeGroupsSlider } from '@/components/features/home/HomeGroupsSlider';
 import { PackageBalanceCard } from '@/components/features/home/PackageBalanceCard';
-import { SectionHeader } from '@/components/ui/SectionHeader';
 import { HomeTopBar } from '@/components/features/home/HomeTopBar';
 import { TherapistsRow } from '@/components/features/home/TherapistsRow';
 import { UpNextCard } from '@/components/features/home/UpNextCard';
-import { localeOf } from '@/lib/session-format';
 import { isPortalBookingLive, nextPortalBooking, portalBookingEndInstant, portalBookingInstant } from '@/lib/portal-booking-time';
 import { useReduceMotion } from '@/hooks/useA11y';
 import { useClientEmailPrompt } from '@/hooks/useClientEmailPrompt';
 
 const HOME_THERAPISTS_LIMIT = 6;
+const GUEST_NEW_APPOINTMENT: Href = '/public-list/clinics';
+const CLIENT_NEW_APPOINTMENT: Href = '/(client)/clinics';
 
 export default function HomeScreen() {
   const colors = useSawaaColors();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const dir = useDir();
   const { t } = useTranslation();
   const reduceMotion = useReduceMotion();
@@ -44,9 +51,6 @@ export default function HomeScreen() {
   const f600 = getFontName(dir.locale, '600');
   const f700 = getFontName(dir.locale, '700');
   const firstName = user?.firstName?.trim() ?? '';
-  const today = new Date().toLocaleDateString(localeOf(dir.isRTL), {
-    weekday: 'long', day: 'numeric', month: 'long', ...(dir.isRTL ? { calendar: 'gregory' } : {}),
-  });
 
   const hour = new Date().getHours();
   const greeting = hour >= 5 && hour < 12 ? t('home.greetingMorning') : t('home.greetingEvening');
@@ -105,50 +109,62 @@ export default function HomeScreen() {
   return (
     <AquaBackground>
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 8, paddingBottom: isClient ? 140 : insets.bottom + 120 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 8, paddingBottom: tabBarInset }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.teal[600]} />}
       >
         <HomeTopBar
           f600={f600}
           isClient={isClient}
-          dateLabel={today}
           greeting={firstName ? `${greeting}${dir.isRTL ? '،' : ','} ${firstName}` : greeting}
         />
 
-        {isClient ? (
-          <Animated.View entering={fade(60)}>
-            <HomeSectionState loading={loading} error={homeQuery.isError} hasData={Boolean(homeQuery.data)} onRetry={() => { void homeQuery.refetch(); }}><UpNextCard loading={false} booking={nextBooking} now={now} dir={dir} f600={f600} f700={f700} /></HomeSectionState>
-          </Animated.View>
-        ) : null}
+        <Animated.View entering={fade(60)}>
+          <HomeFeatureRow>
+            {isClient ? (
+              <UpNextCard
+                loading={loading}
+                error={homeQuery.isError}
+                hasData={Boolean(homeQuery.data)}
+                onRetry={() => { void homeQuery.refetch(); }}
+                booking={nextBooking}
+                now={now}
+                dir={dir}
+                f600={f600}
+                f700={f700}
+              />
+            ) : (
+              <GuestHomeTile onSignIn={() => router.push('/(auth)/login')} />
+            )}
+          </HomeFeatureRow>
+        </Animated.View>
 
-        <HomeSectionState loading={mobileHomeCardsQuery.isLoading} error={mobileHomeCardsQuery.isError} hasData={Boolean(mobileHomeCardsQuery.data?.length)} onRetry={() => { void mobileHomeCardsQuery.refetch(); }}><HomeCardsCarousel cards={mobileHomeCardsQuery.data ?? []} signedIn={isClient} /></HomeSectionState>
-        {isClient ? <PackageBalanceCard /> : null}
+        <HomeNewAppointmentTile onPress={() => router.push(isClient ? CLIENT_NEW_APPOINTMENT : GUEST_NEW_APPOINTMENT)} />
+
+        <HomeSectionState loading={clinicsQuery.isLoading} error={clinicsQuery.isError} hasData={Boolean(clinicsQuery.data?.length)} onRetry={() => { void clinicsQuery.refetch(); }}>
+          <HomeServicesGrid />
+        </HomeSectionState>
 
         <HomeSectionState loading={therapistsQuery.isLoading} error={therapistsQuery.isError} hasData={Boolean(therapistsQuery.data?.length)} onRetry={() => { void therapistsQuery.refetch(); }}>
           <View style={styles.section}>
-            <SectionHeader title={t('guest.therapists')} actionLabel={t('home.seeAllCount', { count: therapistsQuery.data?.length ?? 0 })} onActionPress={() => router.push(therapistsHref)} />
+            <HomeBentoHeading title={t('guest.therapists')} actionLabel={t('home.seeAllCount', { count: therapistsQuery.data?.length ?? 0 })} onActionPress={() => router.push(therapistsHref)} />
             <TherapistsRow therapists={(therapistsQuery.data ?? []).slice(0, HOME_THERAPISTS_LIMIT)} dir={dir} f400={f400} f600={f600} f700={f700} />
           </View>
         </HomeSectionState>
 
-        <HomeSectionState loading={clinicsQuery.isLoading} error={clinicsQuery.isError} hasData={Boolean(clinicsQuery.data?.length)} onRetry={() => { void clinicsQuery.refetch(); }}>
-          <View style={styles.section}>
-            <SectionHeader title={t('clinics.title')} />
-            <FeaturedClinics dir={dir} f600={f600} f700={f700} />
-          </View>
-        </HomeSectionState>
+        <HomeSectionState loading={mobileHomeCardsQuery.isLoading} error={mobileHomeCardsQuery.isError} hasData={Boolean(mobileHomeCardsQuery.data?.length)} onRetry={() => { void mobileHomeCardsQuery.refetch(); }}><HomeCardsCarousel cards={mobileHomeCardsQuery.data ?? []} signedIn={isClient} /></HomeSectionState>
+        {isClient ? <PackageBalanceCard /> : null}
 
         <HomeSectionState loading={packageFamiliesQuery.isLoading} error={packageFamiliesQuery.isError} hasData={Boolean(packageFamiliesQuery.data?.length)} onRetry={() => { void packageFamiliesQuery.refetch(); }}>
           <View style={styles.section}>
-            <SectionHeader title={t('packages.title')} />
+            <HomeBentoHeading title={t('packages.title')} />
             <HomePackagesSlider dir={dir} f400={f400} f700={f700} />
           </View>
         </HomeSectionState>
 
         <HomeSectionState loading={groupsQuery.isLoading} error={groupsQuery.isError} hasData={Boolean(groupsQuery.data?.length)} onRetry={() => { void groupsQuery.refetch(); }}>
           <View style={styles.section}>
-            <SectionHeader title={t('groups.title')} />
+            <HomeBentoHeading title={t('groups.title')} />
             <HomeGroupsSlider dir={dir} f400={f400} f700={f700} />
           </View>
         </HomeSectionState>
@@ -160,6 +176,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, gap: 20 },
-  section: { gap: 12 },
+  scroll: { paddingHorizontal: 16, gap: sawaaSpacing.bento },
+  section: { gap: 6 },
 });

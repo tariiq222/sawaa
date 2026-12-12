@@ -45,5 +45,5 @@ export function SettingsScaffold({
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingHorizontal: sawaaSpacing.lg },
-  header: { marginBottom: sawaaSpacing.xl },
+  header: { marginBottom: sawaaSpacing.lg },
 });

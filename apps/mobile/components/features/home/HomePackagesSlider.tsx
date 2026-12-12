@@ -8,7 +8,7 @@ import { LocalizedHorizontalScroll } from '@/components/ui/LocalizedHorizontalSc
 import { Pill } from '@/components/ui/Pill';
 import { Thumb } from '@/components/ui/Thumb';
 import { packageHighlights } from '@/components/features/packages/packageHighlights';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import type { DirState } from '@/hooks/useDir';
@@ -45,11 +45,9 @@ export function HomePackagesSlider({ dir, f400, f700 }: HomePackagesSliderProps)
         const highlights = packageHighlights(family, dir.isRTL, t);
         const highlight = family.options.length > 1 ? highlights[1] : highlights[0];
         return (
-          <Glass
+          <Tile
             key={family.id}
-            variant="strong"
-            radius={sawaaRadius.lg}
-            accessibilityRole="button"
+            padding={sawaaSpacing.md}
             accessibilityLabel={name}
             onPress={() => router.push(signedIn
               ? { pathname: '/(client)/packages/[id]', params: { id: family.id } }
@@ -76,7 +74,7 @@ export function HomePackagesSlider({ dir, f400, f700 }: HomePackagesSliderProps)
                 <Pill tone="muted" label={highlight} />
               </View>
             ) : null}
-          </Glass>
+          </Tile>
         );
       })}
     </LocalizedHorizontalScroll>
@@ -85,7 +83,7 @@ export function HomePackagesSlider({ dir, f400, f700 }: HomePackagesSliderProps)
 
 const styles = StyleSheet.create({
   list: { gap: 12, paddingHorizontal: 2 },
-  card: { width: CARD_W, minHeight: 200, padding: sawaaSpacing.md, gap: sawaaSpacing.sm, justifyContent: 'space-between' },
+  card: { width: CARD_W, minHeight: 200, gap: sawaaSpacing.sm, justifyContent: 'space-between' },
   top: { alignItems: 'center', gap: sawaaSpacing.sm },
   name: { flex: 1, minWidth: 0, fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   priceBlock: { gap: 0 },
