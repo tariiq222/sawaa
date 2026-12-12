@@ -46,7 +46,8 @@ function paintsSharedBackground(source: string): boolean {
     source.includes('<SettingsScaffold') ||
     source.includes('<AccountScaffold') ||
     source.includes('<AuthFormScaffold') ||
-    source.includes('<VideoCallScreen');
+    source.includes('<VideoCallScreen') ||
+    source.includes('<BookingScreenFrame');
 }
 
 describe('route color migration safeguards', () => {

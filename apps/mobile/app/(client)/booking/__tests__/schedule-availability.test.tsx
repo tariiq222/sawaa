@@ -35,6 +35,7 @@ jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/lib/navigation', () => ({ goBackOrHome: jest.fn() }));
 jest.mock('@/components/features/booking/BookingStepHeader', () => ({ BookingStepHeader: () => null }));
 jest.mock('@/components/features/booking/BookingCta', () => ({ BookingCta: () => null }));
+jest.mock('@/components/features/booking/BookingPractitionerTile', () => ({ BookingPractitionerTile: () => null }));
 jest.mock('@/components/features/booking/DaySelector', () => {
   const { Text } = require('react-native') as typeof import('react-native');
   return { DaySelector: ({ dayIdx, availabilityByDate }: { dayIdx: number | null; availabilityByDate: Record<string, boolean> | null }) =>

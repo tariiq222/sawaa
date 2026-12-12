@@ -38,6 +38,8 @@ const rgba = (rgb: Rgb, alpha: number) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${
 const WHITE: Rgb = [255, 255, 255];
 const INK: Rgb = [10, 42, 42];
 const MINT: Rgb = [85, 204, 176];
+/** Brighter mint for the dark scheme, so the primary action stays vivid over the dark ground. */
+const MINT_BRIGHT: Rgb = [124, 216, 194];
 const PHOTO: Rgb = [6, 28, 27];
 const DARK_GLASS: Rgb = [12, 36, 36];
 const DARK_RAISED: Rgb = [17, 48, 47];
@@ -94,8 +96,8 @@ const darkRecipes: Record<GlassRecipeName, GlassRecipe> = {
     foreground: '#E8F4F2', shadow: 'glass',
   },
   tinted: {
-    fill: rgba(MINT, 0.72), raisedFill: rgba(MINT, glassRaisedAlpha.tinted), opaque: '#55CCB0',
-    blur: 22, border: rgba(WHITE, 0.3), opaqueBorder: '#7CD8C2', highlight: rgba(WHITE, 0.4),
+    fill: rgba(MINT_BRIGHT, 0.92), raisedFill: rgba(MINT_BRIGHT, 0.97), opaque: '#7CD8C2',
+    blur: 22, border: rgba(WHITE, 0.45), opaqueBorder: '#A5E6D5', highlight: rgba(WHITE, 0.6),
     foreground: INK_TEXT, shadow: 'tinted',
   },
   onFeature: {

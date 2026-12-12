@@ -32,7 +32,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/hooks/useDir', () => ({
   useDir: () => ({ locale: mockIsRTL ? 'ar' : 'en', isRTL: mockIsRTL, row: 'row', textAlign: 'left', writingDirection: 'ltr' }),
 }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true, useReducedTransparency: () => false, useIncreasedContrast: () => false }));
 jest.mock('@/hooks/use-redux', () => ({ useAppSelector: () => true }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/lib/navigation', () => ({ goBackOrHome: jest.fn() }));
@@ -59,6 +59,7 @@ jest.mock('@/components/ui/Skeleton', () => ({ Skeleton: () => null }));
 jest.mock('@/components/features/booking/BookingStepHeader', () => ({
   BookingStepHeader: (props: unknown) => { mockHeaderProps = props; return null; },
 }));
+jest.mock('@/components/features/booking/BookingPractitionerTile', () => ({ BookingPractitionerTile: () => null }));
 jest.mock('@/components/features/booking/DaySelector', () => ({ DaySelector: () => null }));
 jest.mock('@/components/features/booking/TimeSlotsGrid', () => ({ TimeSlotsGrid: () => null }));
 jest.mock('@/components/features/booking/BookingCta', () => {
