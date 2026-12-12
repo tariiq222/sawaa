@@ -7,8 +7,11 @@ import * as Haptics from 'expo-haptics';
 import { Star } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AquaBackground, PrimaryButton, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
-import { Glass } from '@/theme/components/Glass';
+import { PrimaryButton, getGlassRecipe, getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
+import { GlassSurface } from '@/theme/sawaa/GlassSurface';
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
+import { Tile } from '@/components/ui/Tile';
+import { useTheme } from '@/theme/useTheme';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FloatingCta } from '@/components/ui/FloatingCta';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -22,6 +25,9 @@ import { formatWeekdayDateTime } from '@/lib/session-format';
 
 export default function RateScreen() {
   const colors = useSawaaColors();
+  const { scheme } = useTheme();
+  const selection = getSawaaRoles(scheme).selection;
+  const frostText = getGlassRecipe('frost', scheme).foreground;
   const { bookingId } = useLocalSearchParams<{ bookingId: string }>();
   const { t } = useTranslation();
   const router = useRouter();
@@ -88,8 +94,14 @@ export default function RateScreen() {
     ? t('appointments.ratingAlreadySubmitted')
     : t('appointments.rateSubmit');
 
+  const footer = (
+    <FloatingCta onHeightChange={setFooterHeight}>
+      <PrimaryButton label={submitLabel} onPress={submit} disabled={submitDisabled} loading={submitting} fontFamily={f700} />
+    </FloatingCta>
+  );
+
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: footerHeight + sawaaSpacing.lg }]}
         showsVerticalScrollIndicator={false}
@@ -99,7 +111,7 @@ export default function RateScreen() {
 
         {/* Therapist — real booking data, or a retryable load error */}
         {isLoading ? (
-          <Skeleton height={76} radius={sawaaRadius.lg} />
+          <Skeleton height={76} radius={sawaaRadius.tile} />
         ) : isError ? (
           <EmptyState
             icon="alert-circle-outline"
@@ -109,7 +121,7 @@ export default function RateScreen() {
             tone="danger"
           />
         ) : (
-          <Glass variant="base" radius={sawaaRadius.lg} style={styles.therapistCard}>
+          <Tile variant="glass" padding={sawaaSpacing.lg}>
             <View style={[styles.therapistRow, { flexDirection: dir.row }]}>
               <Thumb uri={booking?.employee?.avatarUrl} width={56} height={56} accessibilityLabel={displayName} />
               <View style={styles.therapistMid}>
@@ -123,11 +135,11 @@ export default function RateScreen() {
                 ) : null}
               </View>
             </View>
-          </Glass>
+          </Tile>
         )}
 
-        <View style={styles.ratingBlock}>
-          <Text accessibilityRole="header" style={[styles.question, { color: colors.ink[900], fontFamily: f700 }]}>
+        <Tile variant="glass" padding={sawaaSpacing.lg} style={styles.ratingBlock}>
+          <Text accessibilityRole="header" style={[styles.question, { color: frostText, fontFamily: f700 }]}>
             {t('appointments.rateQuestion')}
           </Text>
           <View style={[styles.stars, { flexDirection: dir.row }]}>
@@ -147,24 +159,24 @@ export default function RateScreen() {
                 >
                   <Star
                     size={40}
-                    color={filled ? colors.accent.amber : colors.ink[400]}
-                    fill={filled ? colors.accent.amber : 'transparent'}
+                    color={filled ? selection.fill : colors.ink[400]}
+                    fill={filled ? selection.fill : 'transparent'}
                     strokeWidth={1.75}
                   />
                 </Pressable>
               );
             })}
           </View>
-          <Text style={[styles.ratingLabel, { color: colors.teal[700], fontFamily: f600 }]}>
+          <Text style={[styles.ratingLabel, { color: frostText, fontFamily: f600 }]}>
             {rating > 0 ? t(`appointments.rateLabel${rating}`) : ' '}
           </Text>
-        </View>
+        </Tile>
 
-        <View style={styles.notes}>
-          <Text style={[styles.notesLabel, { color: colors.ink[900], fontFamily: f600, textAlign: dir.textAlign }]}>
+        <Tile variant="glass" padding={sawaaSpacing.lg} style={styles.notes}>
+          <Text style={[styles.notesLabel, { color: frostText, fontFamily: f600, textAlign: dir.textAlign }]}>
             {t('appointments.rateNotesLabel')}
           </Text>
-          <Glass variant="base" radius={sawaaRadius.lg} style={styles.noteCard}>
+          <GlassSurface recipe="inset" radius={sawaaRadius.cell} padding={sawaaSpacing.md}>
             <TextInput
               value={note}
               onChangeText={setNote}
@@ -178,23 +190,18 @@ export default function RateScreen() {
                 { fontFamily: f400, textAlign: dir.textAlign, writingDirection: dir.writingDirection, color: colors.ink[900] },
               ]}
             />
-          </Glass>
-          <Text style={[styles.publicNote, { color: colors.ink[500], fontFamily: f400, textAlign: dir.textAlign }]}>
+          </GlassSurface>
+          <Text style={[styles.publicNote, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>
             {t('appointments.ratePublicNote')}
           </Text>
-        </View>
+        </Tile>
       </ScrollView>
-
-      <FloatingCta onHeightChange={setFooterHeight}>
-        <PrimaryButton label={submitLabel} onPress={submit} disabled={submitDisabled} loading={submitting} fontFamily={f700} />
-      </FloatingCta>
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.xl },
-  therapistCard: { padding: sawaaSpacing.lg },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.bento },
   therapistRow: { alignItems: 'center', gap: sawaaSpacing.md },
   therapistMid: { flex: 1, minWidth: 0, gap: 2 },
   therapistName: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
@@ -207,6 +214,5 @@ const styles = StyleSheet.create({
   notes: { gap: sawaaSpacing.sm },
   notesLabel: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   publicNote: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
-  noteCard: { padding: sawaaSpacing.lg },
   noteInput: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, minHeight: 80, textAlignVertical: 'top' },
 });

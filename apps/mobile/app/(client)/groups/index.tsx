@@ -40,7 +40,7 @@ export default function GroupsScreen() {
     if (groupsQuery.isLoading) {
       return (
         <View style={styles.skeletons}>
-          {[0, 1, 2].map((i) => <Skeleton key={`group-skeleton-${i}`} height={150} radius={sawaaRadius.lg} />)}
+          {[0, 1, 2].map((i) => <Skeleton key={`group-skeleton-${i}`} height={150} radius={sawaaRadius.tile} />)}
         </View>
       );
     }
@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
   list: { flexGrow: 1, paddingHorizontal: sawaaSpacing.lg },
   header: { gap: sawaaSpacing.md, marginBottom: sawaaSpacing.xl },
   intro: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
-  separator: { height: sawaaSpacing.md },
-  skeletons: { gap: sawaaSpacing.md },
+  separator: { height: sawaaSpacing.bento },
+  skeletons: { gap: sawaaSpacing.bento },
 });

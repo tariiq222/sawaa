@@ -14,10 +14,11 @@ interface DirectorySearchProps {
   placeholder: string;
   accessibilityLabel: string;
   testID?: string;
+  autoFocus?: boolean;
 }
 
 /** Capsule search field used by the therapist and clinic directories. */
-export function DirectorySearch({ value, onChangeText, placeholder, accessibilityLabel, testID }: DirectorySearchProps) {
+export function DirectorySearch({ value, onChangeText, placeholder, accessibilityLabel, testID, autoFocus }: DirectorySearchProps) {
   const colors = useSawaaColors();
   const dir = useDir();
   return (
@@ -25,6 +26,7 @@ export function DirectorySearch({ value, onChangeText, placeholder, accessibilit
       <View style={[styles.row, { flexDirection: dir.row }]}>
         <Search size={20} color={colors.ink[500]} strokeWidth={1.75} />
         <TextInput
+          autoFocus={autoFocus}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}

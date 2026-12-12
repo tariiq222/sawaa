@@ -10,7 +10,7 @@ import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { summarizePackageBalance } from '@/lib/package-balance';
 
-/** Informational only: points a signed-in client with remaining package credit to their balance. */
+/** Informational only: points a signed-in client with remaining package credit to their balance (`inset` glass). */
 export function PackageCreditHint() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -21,7 +21,7 @@ export function PackageCreditHint() {
   if (!balance || balance.remaining <= 0) return null;
 
   return (
-    <Glass radius={sawaaRadius.lg} style={styles.card}>
+    <Glass recipe="inset" radius={sawaaRadius.cell} style={styles.card}>
       <View style={[styles.row, { flexDirection: dir.row }]}>
         <Text style={[styles.text, { color: colors.ink[700], fontFamily: getFontName(dir.locale, '400'), textAlign: dir.textAlign }]}>
           {t('booking.packageCreditHint')}

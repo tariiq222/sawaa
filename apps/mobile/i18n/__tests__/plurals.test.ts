@@ -17,4 +17,17 @@ describe('Arabic plural rules', () => {
   ])('renders clinics.therapistsCount for count %i', (count, expected) => {
     expect(i18n.t('clinics.therapistsCount', { count, lng: 'ar' })).toBe(expected);
   });
+
+  it.each([
+    [0, 'لا توجد خدمات'], [1, 'خدمة واحدة'], [2, 'خدمتان'],
+    [5, '5 خدمات'], [11, '11 خدمة'], [100, '100 خدمة'],
+  ])('renders clinics.servicesCount for count %i', (count, expected) => {
+    expect(i18n.t('clinics.servicesCount', { count, lng: 'ar' })).toBe(expected);
+  });
+});
+
+it.each([
+  [1, 'جلسة واحدة'], [2, 'جلستان'], [5, '5 جلسات'], [11, '11 جلسة'],
+])('uses the correct session unit in package summaries for %i', (count, expected) => {
+  expect(i18n.t('packages.sessionCount', { count, lng: 'ar' })).toBe(expected);
 });

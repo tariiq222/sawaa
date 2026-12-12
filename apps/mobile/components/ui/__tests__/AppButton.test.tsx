@@ -1,14 +1,23 @@
 import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet, Text, View } from 'react-native';
-import { getSawaaColors, getSawaaRoles } from '@/theme/sawaa/tokens';
+import { getGlassRecipe, getSawaaColors, getSawaaRoles } from '@/theme/sawaa/tokens';
 import { AppButton } from '../AppButton';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
 import { SecondaryButton } from '../SecondaryButton';
 import { ThemedButton } from '@/theme/components/ThemedButton';
 import { OutlineButton } from '@/components/features/employee/OutlineButton';
 let mockScheme: 'light' | 'dark' = 'light';
-jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: mockScheme }) }));
+// Exercise the non-Liquid-Glass rendering path. Native iOS is covered by GlassSurface.recipe.
+jest.mock('expo-glass-effect', () => ({ isGlassEffectAPIAvailable: () => false, isLiquidGlassAvailable: () => false }));
+jest.mock('@/theme/useTheme', () => ({
+  useTheme: () => ({ scheme: mockScheme, theme: { colors: { surface: '#F7F9FB', textPrimary: '#191C1E' } } }),
+}));
+jest.mock('@/hooks/useA11y', () => ({
+  useReducedTransparency: () => false,
+  useIncreasedContrast: () => false,
+  useReduceMotion: () => false,
+}));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: require('react-native').View }));
 
 it('blocks action while busy, then enables it when ready', () => {
@@ -63,28 +72,44 @@ function luminance(channels: number[]): number {
   return channels.map(channel => channel / 255).map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
     .reduce((total, channel, index) => total + channel * [0.2126, 0.7152, 0.0722][index], 0);
 }
-it.each([['light', false], ['light', true], ['dark', false], ['dark', true]] as const)(
-  'keeps enabled primary contrast readable (%s, pressed=%s)', (scheme, pressed) => {
+it.each(['light', 'dark'] as const)('keeps the tinted primary label readable on its glass fill (%s)', (scheme) => {
   mockScheme = scheme;
   const view = render(<AppButton label="Readable" onPress={jest.fn()} />);
-  const control = view.UNSAFE_root.findAll((node: { props: { style?: unknown } }) => typeof node.props.style === 'function')[0];
-  const opacity = StyleSheet.flatten(control.props.style({ pressed })).opacity ?? 1;
   const foreground = rgb(StyleSheet.flatten(view.getByText('Readable').props.style).color);
-  const gradient = view.UNSAFE_getAllByType(View).find(node => Array.isArray(node.props.colors))!;
-  const sheen = view.UNSAFE_getAllByType(View).find(node => node.props.pointerEvents === 'none')!;
-  const sheenColor = StyleSheet.flatten(sheen.props.style).backgroundColor;
-  const sheenAlpha = Number(sheenColor.match(/[\d.]+/g)![3]);
+  const recipe = getGlassRecipe('tinted', scheme);
+  expect(StyleSheet.flatten(view.getByText('Readable').props.style).color).toBe(recipe.foreground);
   const roles = getSawaaRoles(scheme);
   for (const destination of [roles.background, roles.surface]) {
-    const backdrop = rgb(destination);
-    for (const endpoint of gradient.props.colors as string[]) {
-      const fillWithSheen = blend(rgb(sheenColor), sheenAlpha, rgb(endpoint));
-      const visibleFill = blend(fillWithSheen, opacity, backdrop);
-      const visibleText = blend(foreground, opacity, backdrop);
-      const a = luminance(visibleFill), b = luminance(visibleText);
-      expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
-    }
+    const fill = rgb(recipe.fill);
+    const alpha = Number(recipe.fill.match(/[\d.]+/g)![3]);
+    const visibleFill = blend(fill, alpha, rgb(destination));
+    const a = luminance(visibleFill), b = luminance(foreground);
+    expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
   }
+});
+it('draws the primary button as a 56pt static tinted glass pill', () => {
+  mockScheme = 'light';
+  const view = render(<PrimaryButton label="Continue" onPress={jest.fn()} testID="primary" />);
+  const style = StyleSheet.flatten(view.getByTestId('primary').props.style);
+  expect(style.minHeight).toBe(56);
+  expect(style.borderRadius).toBeGreaterThanOrEqual(28);
+  const fills = view.UNSAFE_getAllByType(View).map(node => StyleSheet.flatten(node.props.style)?.backgroundColor);
+  expect(fills).toContain(getGlassRecipe('tinted', 'light').fill);
+});
+it('uses the disabled recipe for a disabled primary button', () => {
+  mockScheme = 'light';
+  const view = render(<PrimaryButton label="Continue" disabled onPress={jest.fn()} />);
+  const fills = view.UNSAFE_getAllByType(View).map(node => StyleSheet.flatten(node.props.style)?.backgroundColor);
+  expect(fills).toContain(getGlassRecipe('disabled', 'light').fill);
+  expect(view.getByRole('button', { name: 'Continue' })).toBeDisabled();
+});
+it('renders the secondary button as brand-teal text without a border or fill', () => {
+  mockScheme = 'light';
+  const view = render(<SecondaryButton label="Cancel" onPress={jest.fn()} testID="secondary" />);
+  const style = StyleSheet.flatten(view.getByTestId('secondary').props.style);
+  expect(style.borderWidth).toBeUndefined();
+  expect(style.backgroundColor).toBeUndefined();
+  expect(StyleSheet.flatten(view.getByText('Cancel').props.style).color).toBe(getSawaaColors('light').teal[900]);
 });
 
 // Darkest actual light Aqua pixel is RGB(49,151,175) at (852,1).

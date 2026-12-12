@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AquaBackground } from '@/theme/sawaa';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
@@ -52,12 +53,12 @@ export default function NotFoundScreen() {
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: sawaaSpacing['2xl'],
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
+    gap: sawaaSpacing.lg,
   },
-  title: { fontSize: 22, color: colors.ink[900] },
-  body: { fontSize: 15, color: colors.ink[700], lineHeight: 24 },
+  title: { fontSize: sawaaType.flowTitle.fontSize, lineHeight: sawaaType.flowTitle.lineHeight, color: colors.ink[900] },
+  body: { fontSize: sawaaType.body.fontSize, color: colors.ink[700], lineHeight: sawaaType.body.lineHeight },
   action: { alignSelf: 'stretch', marginTop: 8 },
 });

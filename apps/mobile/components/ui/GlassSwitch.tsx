@@ -6,7 +6,7 @@ import { useTheme } from '@/theme/useTheme';
 /**
  * The single on/off switch used across the app. It keeps the native control
  * (platform gesture, haptics and accessibility) but takes its four colours from
- * the `switch` role, so an off switch stays visible on every surface and in both
+ * the `switch` role (the on track is the `selection` fill), so an off switch stays visible on every surface and in both
  * appearances instead of inheriting an invisible track.
  */
 export function GlassSwitch({
@@ -29,7 +29,7 @@ export function GlassSwitch({
       onValueChange={onValueChange}
       disabled={disabled}
       accessibilityLabel={accessibilityLabel}
-      trackColor={{ false: palette.trackOff, true: palette.trackOn }}
+      trackColor={{ false: palette.trackOff, true: theme.colors.primarySelection }}
       thumbColor={value ? palette.thumbOn : palette.thumbOff}
       ios_backgroundColor={palette.trackOff}
     />

@@ -38,6 +38,15 @@ describe('GetPractitionerBookingOptionsHandler', () => {
     ).rejects.toThrow(NotFoundException);
   });
 
+  it('passes through admin display settings without stripping the quote', async () => {
+    mockPrisma.employeeService.findUnique.mockResolvedValue({ id: 'l', isActive: true });
+    mockPrisma.service.findUnique.mockResolvedValue({ ...VISIBLE_SERVICE, hidePriceOnBooking: true, hideDurationOnBooking: true });
+    mockPrisma.serviceBookingConfig.findMany.mockResolvedValue([{ deliveryType: 'ONLINE', durationMins: 30, price: 5000 }]);
+    mockPrisma.serviceDurationOption.findMany.mockResolvedValue([]);
+    const result = await handler.execute({ serviceId: 'svc', employeeId: 'employee' });
+    expect(result).toMatchObject({ showPrice: false, showDuration: false, options: [{ price: 5000, durationMins: 30 }] });
+  });
+
   it('returns empty options when link is inactive', async () => {
     mockPrisma.employeeService.findUnique.mockResolvedValue({
       id: 'link-1', isActive: false, disabledDeliveryTypes: [], useCustomPricing: false, serviceId: 'svc-1',

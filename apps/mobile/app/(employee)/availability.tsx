@@ -6,14 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { Glass } from '@/theme/components/Glass';
-import {
-  AquaBackground,
-  PrimaryButton,
-  sawaaRadius,
-  sawaaSpacing,
-  sawaaType,
-} from '@/theme/sawaa';
+import { AquaBackground, PrimaryButton } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { Tile } from '@/components/ui/Tile';
+import { useBookingCell } from '@/components/features/booking/useBookingCell';
 import { FloatingCta } from '@/components/ui/FloatingCta';
 import { goBackOrHome } from '@/lib/navigation';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -43,6 +39,8 @@ export default function AvailabilityScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const cellColors = useBookingCell();
+  const cell = cellColors({});
   const dir = useDir();
   const reduceMotion = useReduceMotion();
   const f400 = getFontName(dir.locale, '400');
@@ -109,7 +107,7 @@ export default function AvailabilityScreen() {
         {loading ? (
           <View style={styles.skeletonList}>
             {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-              <Skeleton key={i} height={60} radius={sawaaRadius.lg} />
+              <Skeleton key={i} height={60} radius={sawaaRadius.tile} />
             ))}
           </View>
         ) : availability.isError ? (
@@ -122,7 +120,7 @@ export default function AvailabilityScreen() {
                 key={day.dayOfWeek}
                 entering={reduceMotion ? undefined : FadeInDown.delay(120 + index * 60).duration(600).easing(Easing.out(Easing.cubic))}
               >
-                <Glass variant="base" radius={sawaaRadius.lg} padding={sawaaSpacing.lg}>
+                <Tile variant="glass" padding={sawaaSpacing.lg}>
                   <View style={[styles.dayRow, { flexDirection: dir.row }]}>
                     <Text
                       style={[styles.dayLabel, { fontFamily: f700, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}
@@ -140,12 +138,12 @@ export default function AvailabilityScreen() {
                     <View style={styles.windows}>
                       {day.windows.filter((window) => window.isActive !== false).map((window) => (
                         <View key={`${window.startTime}-${window.endTime}`} style={[styles.windowRow, { flexDirection: dir.row }]}>
-                          <View style={[styles.timeBox, { borderColor: colors.teal[700] }]}>
-                            <Text style={[styles.timeText, { fontFamily: f600, writingDirection: 'ltr' }]}>{window.startTime}</Text>
+                          <View style={[styles.timeBox, { backgroundColor: cell.backgroundColor, borderColor: cell.borderColor }]}>
+                            <Text style={[styles.timeText, { fontFamily: f600, color: cell.foreground, writingDirection: 'ltr' }]}>{window.startTime}</Text>
                           </View>
                           <Text style={[styles.toText, { fontFamily: f400 }]}>{t('availability.to')}</Text>
-                          <View style={[styles.timeBox, { borderColor: colors.teal[700] }]}>
-                            <Text style={[styles.timeText, { fontFamily: f600, writingDirection: 'ltr' }]}>{window.endTime}</Text>
+                          <View style={[styles.timeBox, { backgroundColor: cell.backgroundColor, borderColor: cell.borderColor }]}>
+                            <Text style={[styles.timeText, { fontFamily: f600, color: cell.foreground, writingDirection: 'ltr' }]}>{window.endTime}</Text>
                           </View>
                         </View>
                       ))}
@@ -155,7 +153,7 @@ export default function AvailabilityScreen() {
                       {t('doctor.dayOff')}
                     </Text>
                   )}
-                </Glass>
+                </Tile>
               </Animated.View>
             ))}
           </View>
@@ -178,13 +176,13 @@ export default function AvailabilityScreen() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.lg },
+  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.bento },
   subtitle: {
     fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight,
     color: colors.ink[700],
   },
-  skeletonList: { gap: sawaaSpacing.sm },
-  dayList: { gap: sawaaSpacing.sm },
+  skeletonList: { gap: sawaaSpacing.bento },
+  dayList: { gap: sawaaSpacing.bento },
   dayRow: { alignItems: 'center', justifyContent: 'space-between', gap: sawaaSpacing.md, minHeight: 44 },
   dayLabel: {
     flex: 1,
@@ -196,7 +194,7 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
   timeBox: {
     minWidth: 84,
     minHeight: 44,
-    borderRadius: sawaaRadius.md,
+    borderRadius: sawaaRadius.cell,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -204,7 +202,6 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
   },
   timeText: {
     fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight,
-    color: colors.teal[700],
   },
   toText: {
     fontSize: sawaaType.body.fontSize,

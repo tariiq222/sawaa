@@ -8,7 +8,6 @@ import * as Haptics from 'expo-haptics';
 import { Building2, Calendar, ChevronLeft, ChevronRight, Clock, Stethoscope, UserRound, Video } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import {
-  AquaBackground,
   PrimaryButton,
   sawaaRadius,
   sawaaSpacing,
@@ -20,6 +19,7 @@ import { BookingPaymentActions } from '@/components/features/booking/BookingPaym
 import { PackageCreditHint } from '@/components/features/booking/PackageCreditHint';
 import { useInlineApplePay } from '@/features/booking/use-inline-apple-pay';
 import { FloatingCta } from '@/components/ui/FloatingCta';
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
 import { BookingStepHeader } from '@/components/features/booking/BookingStepHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -32,6 +32,7 @@ import { useCatalogDepartments, useClinics, usePublicCatalog, useTherapists } fr
 import { therapistDisplay } from '@/components/features/directory/TherapistCard';
 import { resolveConfirmCatalogSelection, resolveConfirmPrice } from '@/features/booking/confirm-catalog';
 import { formatConfirmDate, formatConfirmTime } from '@/features/booking/confirm-format';
+import { useBookingOptions } from '@/hooks/queries/useBookingOptions';
 import { useBookingPayment } from '@/features/booking/use-booking-payment';
 import { getFontName } from '@/theme/fonts';
 import { formatCurrencyAmount } from '@/lib/currency-display';
@@ -92,6 +93,15 @@ export default function BookingConfirmScreen() {
   );
   const selectedDeliveryType = deliveryType ?? 'in_person';
   const isOnline = selectedDeliveryType === 'online';
+  // Show the duration from the same practitioner quote, including after guest sign-in.
+  const quote = useBookingOptions(durationOptionId ? serviceId : undefined, employeeId);
+  const duration = durationOptionId && !quote.isError ? quote.data?.options.find(option =>
+    option.durationOptionId === durationOptionId && option.deliveryType === (isOnline ? 'ONLINE' : 'IN_PERSON')
+  )?.durationMins : undefined;
+  const visitLabel = t(isOnline ? 'booking.online' : 'booking.inPerson');
+  const visitDescription = duration
+    ? [visitLabel, t('booking.minutes', { count: dir.isRTL ? duration.toLocaleString('ar-SA') : String(duration) })].join(' · ')
+    : visitLabel;
   // Prefer the practitioner's charged price (integer halalas) selected in the
   // previous step — this is the price the backend will actually invoice.
   const { subtotal, total } = resolveConfirmPrice(service, directClinic, chargedPrice);
@@ -150,30 +160,46 @@ export default function BookingConfirmScreen() {
     ...(serviceName ? [{ icon: Stethoscope, label: t('booking.service'), value: serviceName }] : []),
     ...(clinicName && !directClinic ? [{ icon: Building2, label: t('booking.clinic'), value: clinicName }] : []),
     ...(specialistName ? [{ icon: UserRound, label: t('booking.specialist'), value: specialistName }] : []),
-    { icon: isOnline ? Video : Building2, label: t('booking.visitType'), value: t(isOnline ? 'booking.online' : 'booking.inPerson') },
+    { icon: isOnline ? Video : Building2, label: t('booking.visitType'), value: visitDescription },
     { icon: Calendar, label: t('booking.date'), value: scheduledDate ? formatConfirmDate(scheduledDate, dir.isRTL) : '—' },
     { icon: Clock, label: t('booking.time'), value: scheduledDate ? formatConfirmTime(scheduledDate, dir.isRTL) : '—' },
   ];
   const localizedText = { textAlign: dir.textAlign, writingDirection: dir.writingDirection } as const;
+  const footer = !signedIn ? (
+    <FloatingCta onHeightChange={setFooterHeight}>
+      <PrimaryButton
+        label={t('booking.signInOrRegisterToContinue')}
+        onPress={signIn}
+        disabled={!canReview}
+        fontFamily={f700}
+      />
+      <View style={[styles.hint, { flexDirection: dir.row }]}>
+        <GoIcon size={14} color={colors.ink[500]} strokeWidth={1.75} />
+        <Text style={[styles.hintText, { fontFamily: f400 }, localizedText]}>
+          {t('booking.paymentOpensAfterSignIn')}
+        </Text>
+      </View>
+    </FloatingCta>
+  ) : null;
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.md, paddingBottom: signedIn ? insets.bottom + sawaaSpacing.lg : footerHeight + sawaaSpacing.lg }]}
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500).easing(Easing.out(Easing.cubic))}>
-          <BookingStepHeader {...bookingStep('confirm', steps)} title={t('booking.confirmBooking')} onBack={() => goBackOrHome(router, signedIn ? '/(client)/(tabs)/home' : '/(guest)/home')} />
+          <BookingStepHeader {...bookingStep('confirm', steps)} phase="confirm" title={t('booking.confirmBooking')} onBack={() => goBackOrHome(router, signedIn ? '/(client)/(tabs)/home' : '/(guest)/home')} />
         </Animated.View>
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(120).duration(600).easing(Easing.out(Easing.cubic))}>
           {loading ? (
-            <Glass radius={sawaaRadius.lg}>
+            <Glass recipe="frost" radius={sawaaRadius.tile}>
               <View style={styles.skeletonBlock}>
                 <Skeleton height={16} width="60%" />
                 <Skeleton height={16} width="40%" />
               </View>
             </Glass>
           ) : error ? (
-            <Glass radius={sawaaRadius.lg}>
+            <Glass recipe="frost" radius={sawaaRadius.tile}>
               <EmptyState
                 icon="cloud-offline-outline"
                 tone="danger"
@@ -187,43 +213,27 @@ export default function BookingConfirmScreen() {
           )}
         </Animated.View>
         {!loading && !error && service ? (
-          <View style={[styles.totalRow, { flexDirection: dir.row }]}>
-            <Text style={[styles.priceLabelBold, { fontFamily: f600 }, localizedText]}>
-              {t('booking.total')}
-            </Text>
-            <Text style={[styles.priceTotal, { fontFamily: f700 }]}>
-              {subtotal == null ? '—' : formatMoney(total)}
-            </Text>
-          </View>
+          <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.lg}>
+            <View style={[styles.totalRow, { flexDirection: dir.row }]}>
+              <Text style={[styles.priceLabelBold, { fontFamily: f600 }, localizedText]}>
+                {t('booking.total')}
+              </Text>
+              <Text style={[styles.priceTotal, { fontFamily: f700 }]}>
+                {subtotal == null ? '—' : formatMoney(total)}
+              </Text>
+            </View>
+          </Glass>
         ) : null}
         {signedIn && canReview ? <PackageCreditHint /> : null}
         {signedIn && canReview ? <BookingPaymentActions payment={payment} apple={apple} /> : null}
       </ScrollView>
-
-      {!signedIn ? <FloatingCta onHeightChange={setFooterHeight}>
-        <PrimaryButton
-          label={t('booking.signInOrRegisterToContinue')}
-          onPress={signIn}
-          disabled={!canReview}
-          fontFamily={f700}
-        />
-        {!signedIn ? (
-          <View style={[styles.hint, { flexDirection: dir.row }]}>
-            <GoIcon size={14} color={colors.ink[500]} strokeWidth={1.75} />
-            <Text style={[styles.hintText, { fontFamily: f400 }, localizedText]}>
-              {t('booking.paymentOpensAfterSignIn')}
-            </Text>
-          </View>
-        ) : null}
-      </FloatingCta> : null}
-
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.md },
-  totalRow: { flexWrap: 'wrap', gap: sawaaSpacing.md, justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: sawaaSpacing.xs },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
+  totalRow: { flexWrap: 'wrap', gap: sawaaSpacing.md, justifyContent: 'space-between', alignItems: 'center' },
   priceLabelBold: {
     fontSize: sawaaType.body.fontSize,
     lineHeight: sawaaType.body.lineHeight,

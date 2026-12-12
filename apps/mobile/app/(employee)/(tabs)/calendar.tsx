@@ -7,13 +7,12 @@ import { Clock } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
-import {
-  AquaBackground,
-  sawaaRadius,
-  sawaaSpacing,
-  sawaaType,
-} from '@/theme/sawaa';
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { AquaBackground } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useTabScrollRef } from '@/hooks/useTabScrollRef';
+import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
+import { HomeBentoHeading } from '@/components/features/home/HomeBentoHeading';
+import { Tile } from '@/components/ui/Tile';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmployeeAppointmentCard } from '@/components/features/employee/EmployeeAppointmentCard';
@@ -30,6 +29,8 @@ export default function CalendarScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
+  const scrollRef = useTabScrollRef();
   const dir = useDir();
   const reduceMotion = useReduceMotion();
   const f700 = getFontName(dir.locale, '700');
@@ -56,15 +57,17 @@ export default function CalendarScreen() {
       </Animated.View>
 
       <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(600).easing(Easing.out(Easing.cubic))}>
-        <WeekStrip
-          selectedKey={selectedDate}
-          onSelect={setSelectedDate}
-          onShiftWeek={(direction) => setSelectedDate((key) => shiftDateKey(key, direction * 7))}
-        />
+        <Tile variant="glass" padding={sawaaSpacing.md}>
+          <WeekStrip
+            selectedKey={selectedDate}
+            onSelect={setSelectedDate}
+            onShiftWeek={(direction) => setSelectedDate((key) => shiftDateKey(key, direction * 7))}
+          />
+        </Tile>
       </Animated.View>
 
       <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(600).easing(Easing.out(Easing.cubic))}>
-        <SectionHeader title={dayTitle} />
+        <HomeBentoHeading title={dayTitle} />
       </Animated.View>
     </View>
   );
@@ -72,12 +75,13 @@ export default function CalendarScreen() {
   return (
     <AquaBackground>
       <FlatList
+        ref={scrollRef}
         data={isLoading || isError ? [] : dayBookings}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[styles.list, { paddingTop: insets.top + sawaaSpacing.lg }]}
+        contentContainerStyle={[styles.list, { paddingTop: insets.top + sawaaSpacing.sm, paddingBottom: tabBarInset }]}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
-        ItemSeparatorComponent={() => <View style={{ height: sawaaSpacing.sm }} />}
+        ItemSeparatorComponent={() => <View style={{ height: sawaaSpacing.bento }} />}
         renderItem={({ item, index }) => (
           <Animated.View
             entering={reduceMotion ? undefined : FadeInDown.delay(240 + Math.min(index, 6) * 70).duration(600).easing(Easing.out(Easing.cubic))}
@@ -93,7 +97,7 @@ export default function CalendarScreen() {
           isLoading ? (
             <View style={styles.skeletonList}>
               {[0, 1, 2].map((i) => (
-                <Skeleton key={i} height={76} radius={sawaaRadius.lg} />
+                <Skeleton key={i} height={76} radius={sawaaRadius.tile} />
               ))}
             </View>
           ) : isError ? (
@@ -126,12 +130,12 @@ export default function CalendarScreen() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  list: { paddingHorizontal: sawaaSpacing.lg, paddingBottom: 140 },
-  header: { gap: sawaaSpacing.lg, marginBottom: sawaaSpacing.md },
+  list: { paddingHorizontal: sawaaSpacing.lg },
+  header: { gap: sawaaSpacing.bento, marginBottom: sawaaSpacing.bento },
   title: {
-    fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight,
+    fontSize: sawaaType.screenTitle.fontSize, lineHeight: sawaaType.screenTitle.lineHeight,
     color: colors.ink[900],
   },
-  skeletonList: { gap: sawaaSpacing.sm },
+  skeletonList: { gap: sawaaSpacing.bento },
   cta: { marginTop: sawaaSpacing.xl },
 });

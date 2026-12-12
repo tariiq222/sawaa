@@ -50,7 +50,7 @@ describe('BranchDetailScreen', () => {
 
   it('renders the branch details and hours ordered by weekday', () => {
     const screen = render(<BranchDetailScreen />);
-    expect(screen.getAllByText('Main Branch').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Main Branch')).toHaveLength(1);
     expect(screen.getByText('Riyadh')).toBeTruthy();
     expect(screen.getByText('Al Nakheel')).toBeTruthy();
     expect(screen.getByText('branches.main')).toBeTruthy();

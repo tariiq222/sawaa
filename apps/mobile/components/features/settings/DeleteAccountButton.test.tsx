@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 import { authService } from '@/services/auth';
@@ -7,7 +7,7 @@ import { DeleteAccountButton } from './DeleteAccountButton';
 
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => false }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => false }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/services/auth', () => ({ authService: { requestAccountDeletion: jest.fn() } }));
 jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ theme: require('@/theme/tokens').buildTheme(null, mockScheme), scheme: mockScheme, isRTL: true, language: 'ar' }) }));
@@ -130,9 +130,8 @@ it.each(['light', 'dark'] as const)('keeps destructive labels readable in %s app
   mockScheme = scheme;
   const screen = openSheet();
   const labelColor = StyleSheet.flatten(screen.getByText('profile.deleteAccountAction').props.style).color;
-  const fill = confirmButton(screen).findAllByType(View)
-    .map((node: { props: { style?: StyleProp<ViewStyle> } }) => StyleSheet.flatten(node.props.style)?.backgroundColor)
-    .find((color: unknown): color is string => typeof color === 'string');
+  // The danger button is a solid Pressable, so the fill sits on the button itself.
+  const fill = StyleSheet.flatten(confirmButton(screen).props.style)?.backgroundColor;
   expect(fill).toBeDefined();
   expect(contrast(labelColor, fill as string)).toBeGreaterThanOrEqual(4.5);
 });

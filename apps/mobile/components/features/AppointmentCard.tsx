@@ -1,14 +1,15 @@
 import React from 'react';
-import { View, Pressable, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Building2, Video } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ThemedText } from '@/theme/components/ThemedText';
 import { StatusPill } from '@/components/ui/StatusPill';
+import { Tile } from '@/components/ui/Tile';
 import { useTheme } from '@/theme/useTheme';
 import { formatHalalas } from '@/lib/money';
 import type { Booking } from '@/types/models';
-import { withAlpha } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaSpacing, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 const TYPE_ICON = {
@@ -34,7 +35,8 @@ interface AppointmentCardProps {
 
 export function AppointmentCard({ booking, onPress }: AppointmentCardProps) {
   const { t } = useTranslation();
-  const { theme, isRTL } = useTheme();
+  const { theme, isRTL, scheme } = useTheme();
+  const divider = getSawaaRoles(scheme).surfaceHigh;
   const Icon = TYPE_ICON[booking.type];
   const palette = useSawaaColors();
   const color = typeColors(palette)[booking.type];
@@ -57,16 +59,7 @@ export function AppointmentCard({ booking, onPress }: AppointmentCardProps) {
   });
 
   return (
-    <Pressable
-      onPress={() => onPress(booking.id)}
-      style={({ pressed }) => [
-        styles.card,
-        {
-          backgroundColor: theme.colors.white,
-          transform: [{ scale: pressed ? 0.98 : 1 }],
-        },
-      ]}
-    >
+    <Tile padding={sawaaSpacing.md} style={styles.card} onPress={() => onPress(booking.id)}>
       <View style={styles.row}>
         <View
           style={[styles.iconCircle, { backgroundColor: withAlpha(color, 0.08) }]}
@@ -86,7 +79,7 @@ export function AppointmentCard({ booking, onPress }: AppointmentCardProps) {
           label={statusLabels[booking.status] ?? booking.status}
         />
       </View>
-      <View style={[styles.footer, { borderTopColor: theme.colors.surfaceLow }]}>
+      <View style={[styles.footer, { borderTopColor: divider }]}>
         <ThemedText variant="caption" color={theme.colors.textSecondary}>
           {formattedDate} • {booking.startTime}
         </ThemedText>
@@ -94,16 +87,12 @@ export function AppointmentCard({ booking, onPress }: AppointmentCardProps) {
           {formatHalalas(booking.totalAmount, { locale: isRTL ? 'ar-SA' : 'en-US' })} {t('home.sar')}
         </ThemedText>
       </View>
-    </Pressable>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 12,
-    padding: 16,
-    gap: 12,
-  },
+  card: { gap: sawaaSpacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   iconCircle: {
     width: 40,

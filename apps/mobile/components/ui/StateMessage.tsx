@@ -6,8 +6,9 @@ import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { SecondaryButton } from './SecondaryButton';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
-import { sawaaSpacing, withAlpha } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { useTheme } from '@/theme/useTheme';
 
 export type StateTone = 'error' | 'offline' | 'neutral';
 
@@ -39,11 +40,13 @@ const DESCRIPTION_MAX_WIDTH = 290;
 export function StateMessage({ icon: Icon, tone, title, description, primaryAction, secondaryAction }: StateMessageProps) {
   const colors = useSawaaColors();
   const { locale, writingDirection } = useDir();
+  const { scheme } = useTheme();
+  const roles = getSawaaRoles(scheme);
 
   const palette = {
     error: { bg: withAlpha(colors.accent.coral, 0.18), glyph: colors.accent.coral },
     offline: { bg: withAlpha(colors.accent.amber, 0.22), glyph: colors.ink[900] },
-    neutral: { bg: colors.teal[50], glyph: colors.teal[700] },
+    neutral: { bg: withAlpha(roles.action.fill, 0.28), glyph: roles.selection.fill },
   }[tone];
 
   return (
@@ -78,7 +81,7 @@ const styles = StyleSheet.create({
   root: { alignItems: 'center', paddingVertical: sawaaSpacing['3xl'], paddingHorizontal: sawaaSpacing.lg },
   message: { alignItems: 'center', gap: 12 },
   circle: { width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: 'center', justifyContent: 'center' },
-  title: { marginTop: 8, fontSize: 22, lineHeight: 30, fontWeight: '700', textAlign: 'center' },
-  description: { fontSize: 15, lineHeight: 24, textAlign: 'center', maxWidth: DESCRIPTION_MAX_WIDTH },
+  title: { marginTop: 8, fontSize: sawaaType.flowTitle.fontSize, lineHeight: sawaaType.flowTitle.lineHeight, fontWeight: '700', textAlign: 'center' },
+  description: { fontSize: sawaaType.body.fontSize + 1, lineHeight: 24, textAlign: 'center', maxWidth: DESCRIPTION_MAX_WIDTH },
   action: { alignSelf: 'stretch', marginTop: 20 },
 });

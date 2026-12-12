@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { quotedService } from '../../../../../test/fixtures/directory-price.fixture';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../../../../infrastructure/database';
 import { GetPublicEmployeeHandler } from './get-public-employee.handler';
@@ -59,8 +60,8 @@ describe('GetPublicEmployeeHandler', () => {
     });
     prisma.rating.aggregate.mockResolvedValue({ _avg: { score: 4.5 }, _count: { _all: 3 } });
     prisma.employeeService.findMany.mockResolvedValue([
-      { serviceId: 'active-service' },
-      { serviceId: 'stale-service' },
+      { id: 'assignment', disabledDeliveryTypes: [], useCustomPricing: false, serviceId: 'active-service' },
+      { id: 'assignment', disabledDeliveryTypes: [], useCustomPricing: false, serviceId: 'stale-service' },
     ]);
     prisma.employeeBranch.findMany.mockResolvedValue([
       { branchId: 'active-branch' },
@@ -69,7 +70,7 @@ describe('GetPublicEmployeeHandler', () => {
     prisma.employeeAvailability.findMany
       .mockResolvedValueOnce([{ id: 'availability-1', dayOfWeek: 1 }])
       .mockResolvedValueOnce([{ id: 'today-availability' }]);
-    prisma.service.findMany.mockResolvedValue([{ id: 'active-service', price: 150 }]);
+    prisma.service.findMany.mockResolvedValue([quotedService('active-service', 150)]);
     prisma.branch.findMany.mockResolvedValue([{ id: 'active-branch' }]);
 
     const result = await handler.execute('john');
@@ -84,7 +85,7 @@ describe('GetPublicEmployeeHandler', () => {
         OR: [{ categoryId: null }, { category: { isActive: true } }],
         archivedAt: null,
       },
-      select: { id: true, price: true, isHidden: true },
+      select: expect.objectContaining({ id: true, bookingConfigs: expect.any(Object), durationOptions: expect.any(Object) }),
     });
     expect(prisma.branch.findMany).toHaveBeenCalledWith({
       where: { id: { in: ['active-branch', 'inactive-branch'] }, isActive: true },
@@ -99,11 +100,11 @@ describe('GetPublicEmployeeHandler', () => {
   it('includes only hidden DIRECT links on opt-in and excludes their base price', async () => {
     prisma.employee.findFirst.mockResolvedValue({ id: 'e1', slug: 'john', nameAr: 'أحمد', nameEn: null, publicImageUrl: null });
     prisma.rating.aggregate.mockResolvedValue({ _avg: { score: null }, _count: { _all: 0 } });
-    prisma.employeeService.findMany.mockResolvedValue([{ serviceId: 'direct' }, { serviceId: 'visible' }]);
+    prisma.employeeService.findMany.mockResolvedValue([{ id: 'assignment', disabledDeliveryTypes: [], useCustomPricing: false, serviceId: 'direct' }, { id: 'assignment', disabledDeliveryTypes: [], useCustomPricing: false, serviceId: 'visible' }]);
     prisma.employeeBranch.findMany.mockResolvedValue([{ branchId: 'branch' }]);
     prisma.employeeAvailability.findMany.mockResolvedValue([{ id: 'availability', dayOfWeek: 1 }]);
     prisma.branch.findMany.mockResolvedValue([{ id: 'branch' }]);
-    prisma.service.findMany.mockResolvedValue([{ id: 'direct', price: 0, isHidden: true }, { id: 'visible', price: 200, isHidden: false }]);
+    prisma.service.findMany.mockResolvedValue([quotedService('direct', null), quotedService('visible', 200)]);
     const result = await handler.execute('john', { includeDirectClinics: true });
     expect(prisma.service.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({
       OR: [
@@ -117,11 +118,11 @@ describe('GetPublicEmployeeHandler', () => {
   it.each([false, true])('retains uncategorized visible booking links with includeDirectClinics=%s', async (includeDirectClinics) => {
     prisma.employee.findFirst.mockResolvedValue({ id: 'e1', nameAr: 'معالج', nameEn: null, publicImageUrl: null });
     prisma.rating.aggregate.mockResolvedValue({ _avg: { score: null }, _count: { _all: 0 } });
-    prisma.employeeService.findMany.mockResolvedValue([{ employeeId: 'e1', serviceId: 'legacy' }]);
+    prisma.employeeService.findMany.mockResolvedValue([{ id: 'assignment', disabledDeliveryTypes: [], useCustomPricing: false, employeeId: 'e1', serviceId: 'legacy' }]);
     prisma.employeeBranch.findMany.mockResolvedValue([{ employeeId: 'e1', branchId: 'branch' }]);
     prisma.employeeAvailability.findMany.mockResolvedValue([{ employeeId: 'e1', dayOfWeek: 1 }]);
     prisma.branch.findMany.mockResolvedValue([{ id: 'branch' }]);
-    prisma.service.findMany.mockResolvedValue([{ id: 'legacy', price: 150, isHidden: false }]);
+    prisma.service.findMany.mockResolvedValue([quotedService('legacy', 150)]);
 
     const employee = await handler.execute('e1', { includeDirectClinics });
     const { where } = prisma.service.findMany.mock.calls[0][0];

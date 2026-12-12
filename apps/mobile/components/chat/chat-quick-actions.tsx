@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, ScrollView } from 'react-native';
 
 import { ThemedText } from '@/theme/components/ThemedText';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing, withAlpha } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
 import type { QuickReply } from '@/types/chat';
 
@@ -10,7 +11,8 @@ interface ChatQuickActionsProps {
 }
 
 export function ChatQuickActions({ quickReplies, onPress }: ChatQuickActionsProps) {
-  const { isRTL, theme } = useTheme();
+  const { isRTL, scheme } = useTheme();
+  const selection = getSawaaRoles(scheme).selection;
 
   if (quickReplies.length === 0) return null;
 
@@ -31,10 +33,10 @@ export function ChatQuickActions({ quickReplies, onPress }: ChatQuickActionsProp
             onPress={() => onPress(reply.action, label)}
             style={[
               styles.chip,
-              { borderColor: theme.colors.primary + '40', backgroundColor: theme.colors.primary + '10' },
+              { borderColor: withAlpha(selection.fill, 0.25), backgroundColor: withAlpha(selection.fill, 0.08) },
             ]}
           >
-            <ThemedText variant="caption" color={theme.colors.primary}>
+            <ThemedText variant="caption" color={selection.fill}>
               {label}
             </ThemedText>
           </Pressable>
@@ -45,11 +47,11 @@ export function ChatQuickActions({ quickReplies, onPress }: ChatQuickActionsProp
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  container: { gap: sawaaSpacing.sm, paddingHorizontal: sawaaSpacing.md, paddingVertical: sawaaSpacing.sm },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingHorizontal: sawaaSpacing.lg,
+    paddingVertical: sawaaSpacing.sm,
+    borderRadius: sawaaRadius.chip,
     borderWidth: 1,
   },
 });

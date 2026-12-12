@@ -6,12 +6,12 @@ import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { Check } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 
-import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { useTheme } from '@/theme/useTheme';
+import { sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { DirState } from '@/hooks/useDir';
+import { useBookingCell } from './useBookingCell';
 
 export interface Slot {
   startTime: string;
@@ -30,7 +30,7 @@ export function slotGridLayout(width: number, fontScale: number): { columns: num
 }
 
 const SKELETON_SLOTS = 6;
-const SLOT_SKELETON_HEIGHT = 48;
+const SLOT_SKELETON_HEIGHT = 44;
 
 interface TimeSlotsGridProps {
   loading: boolean;
@@ -41,6 +41,7 @@ interface TimeSlotsGridProps {
   dir: DirState;
   f500: string;
   f600: string;
+  reviewLabel?: string | ((index: number) => string);
   reduceMotion?: boolean;
   onRetry?: () => void;
 }
@@ -53,23 +54,25 @@ export function TimeSlotsGrid({
   onSelect,
   dir,
   f600,
+  reviewLabel,
   reduceMotion = false,
   onRetry,
 }: TimeSlotsGridProps) {
   const { t } = useTranslation();
   const { width: windowWidth, fontScale } = useWindowDimensions();
-  const [width, setWidth] = useState(Math.max(0, windowWidth - 2 * sawaaSpacing.lg));
-  const { cellWidth } = slotGridLayout(width, fontScale);
+  const [width, setWidth] = useState(Math.max(0, windowWidth - 2 * (sawaaSpacing.lg + sawaaSpacing.md)));
+  const colors = useSawaaColors();
+  const layout = slotGridLayout(width, fontScale);
+  const cellWidth = reviewLabel && slots.length > 0 && slots.length < layout.columns
+    ? (width - (slots.length - 1) * sawaaSpacing.sm) / slots.length : layout.cellWidth;
   const onLayout = (event: import('react-native').LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
-  const sawaaColors = useSawaaColors();
-  const { scheme } = useTheme();
-  const roles = getSawaaRoles(scheme);
+  const cellColors = useBookingCell();
   if (loading) {
     return (
       <View onLayout={onLayout} style={[styles.slotsGrid, { flexDirection: dir.row }]}>
         {Array.from({ length: SKELETON_SLOTS }).map((_, i) => (
           <View key={i} style={{ width: cellWidth }}>
-            <Skeleton height={SLOT_SKELETON_HEIGHT} radius={sawaaRadius.md} />
+            <Skeleton height={SLOT_SKELETON_HEIGHT} radius={sawaaRadius.pill} />
           </View>
         ))}
       </View>
@@ -101,11 +104,12 @@ export function TimeSlotsGrid({
   return (
     <Animated.View
       onLayout={onLayout}
-      entering={reduceMotion ? undefined : FadeInDown.delay(80).duration(500).easing(Easing.out(Easing.cubic))}
+      entering={reduceMotion || reviewLabel ? undefined : FadeInDown.delay(80).duration(500).easing(Easing.out(Easing.cubic))}
       style={[styles.slotsGrid, { flexDirection: dir.row }]}
     >
       {slots.map((s, i) => {
         const isSelected = selectedIdx === i;
+        const c = cellColors({ selected: isSelected });
         return (
           <Pressable
             key={s.startTime}
@@ -113,23 +117,26 @@ export function TimeSlotsGrid({
               Haptics.selectionAsync();
               onSelect(i);
             }}
-            style={[styles.slot, { width: cellWidth,
-              backgroundColor: isSelected ? roles.selection.fill : roles.surface,
-              borderColor: isSelected ? roles.selection.fill : roles.surfaceHigh,
+            style={({ pressed }) => [styles.slot, {
+              width: cellWidth,
+              backgroundColor: pressed && reviewLabel && !isSelected ? colors.teal[100] : c.backgroundColor,
+              borderColor: reviewLabel ? withAlpha(colors.teal[600], 0.38) : c.borderColor,
             }]}
-            accessibilityRole="radio"
-            accessibilityLabel={t('booking.slotTime', { time: formatTime(s.startTime, dir.isRTL) })}
-            accessibilityState={{ selected: isSelected }}
+            accessibilityRole={reviewLabel ? 'button' : 'radio'}
+            accessibilityLabel={reviewLabel
+              ? `${formatTime(s.startTime, dir.isRTL)}, ${typeof reviewLabel === 'function' ? reviewLabel(i) : reviewLabel}`
+              : t('booking.slotTime', { time: formatTime(s.startTime, dir.isRTL) })}
+            accessibilityState={reviewLabel && selectedIdx == null ? undefined : { selected: isSelected }}
           >
             <Text
               style={[styles.slotText, {
                 fontFamily: f600,
-                color: isSelected ? roles.selection.foreground : sawaaColors.ink[900],
+                color: reviewLabel && !isSelected ? colors.teal[700] : c.foreground,
               }]}
             >
               {formatTime(s.startTime, dir.isRTL)}
             </Text>
-            {isSelected ? <Check size={14} color={roles.selection.foreground} /> : null}
+            {isSelected ? <Check size={14} color={c.foreground} /> : null}
           </Pressable>
         );
       })}
@@ -140,10 +147,10 @@ export function TimeSlotsGrid({
 const styles = StyleSheet.create({
   slotsGrid: { flexWrap: 'wrap', gap: sawaaSpacing.sm },
   slot: {
-    minHeight: 48,
+    minHeight: 44,
     paddingHorizontal: sawaaSpacing.sm,
     paddingVertical: sawaaSpacing.sm,
-    borderRadius: sawaaRadius.md,
+    borderRadius: sawaaRadius.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

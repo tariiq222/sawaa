@@ -131,6 +131,8 @@ export function buildTheme(_branding?: PublicBranding | null, scheme: 'light' | 
       primaryForeground: roles.action.foreground,
       primaryFill: roles.action.fill,
       primaryGradient: roles.action.gradient,
+      // Deep teal bento tile and the text/icon tints that sit on it.
+      feature: roles.feature,
       // Selected segment on a track — separate role, see lightRoles.selection.
       primarySelection: roles.selection.fill,
       primarySelectionForeground: roles.selection.foreground,

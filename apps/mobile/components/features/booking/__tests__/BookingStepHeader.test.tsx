@@ -10,10 +10,12 @@ jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({
   useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light'),
 }));
+jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light' }) }));
+jest.mock('@/theme/ThemeProvider', () => require('@/theme/useTheme'));
 jest.mock('@/components/ui/ScreenHeader', () => ({ ScreenHeader: () => null }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, vars?: { step: string; total: string }) => (key === 'booking.stepOf' ? `الخطوة ${vars?.step} من ${vars?.total}` : key),
+    t: (key: string, vars?: { step: string; total: string; label?: string }) => (key === 'booking.stepOf' ? `الخطوة ${vars?.step} من ${vars?.total}` : vars?.label ? `${key}:${vars.label}` : key),
   }),
 }));
 
@@ -34,5 +36,16 @@ describe('BookingStepHeader', () => {
     const screen = render(<BookingStepHeader step={2} total={3} title="t" onBack={jest.fn()} />);
     expect(screen.getByText('الخطوة 2 من 3')).toBeTruthy();
     expect(screen.UNSAFE_getByProps({ accessibilityRole: 'progressbar' }).props.children).toHaveLength(3);
+  });
+
+  it('shows the three named steps with the right one current when a phase is given', () => {
+    mockIsRTL = true;
+    const screen = render(<BookingStepHeader step={3} total={4} phase="time" title="t" onBack={jest.fn()} />);
+    expect(screen.getByText('booking.service')).toBeTruthy();
+    expect(screen.getByText('booking.stepConfirm')).toBeTruthy();
+    expect(screen.getByTestId('step-0')).toHaveProp('accessibilityState', { selected: false });
+    expect(screen.getByTestId('step-1')).toHaveProp('accessibilityState', { selected: true });
+    expect(screen.getByTestId('step-2')).toHaveProp('accessibilityState', { selected: false });
+    expect(screen.queryByText('الخطوة ٣ من ٤')).toBeNull();
   });
 });

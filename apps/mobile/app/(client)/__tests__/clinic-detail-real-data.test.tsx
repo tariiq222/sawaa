@@ -1,5 +1,8 @@
 import React from 'react';
-import { act, fireEvent, render, within } from '@testing-library/react-native';
+jest.mock('@/features/booking/use-appointment-times', () => require('@/test-utils/appointment-times'));
+jest.mock('@/services/api', () => ({}));
+jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn() }));
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -56,7 +59,7 @@ jest.mock('expo-linear-gradient', () => ({
 }));
 
 jest.mock('lucide-react-native', () => ({
-  Building2: () => null,
+  ArrowRightLeft: () => null, Building2: () => null, Video: () => null, ChevronDown: () => null,
   CalendarPlus: () => null,
   Check: () => null,
   ChevronLeft: () => null,
@@ -104,8 +107,8 @@ describe('clinic detail renders catalog data, not placeholders', () => {
       departments: [],
       categories: [{ id: 'clinic-1', nameAr: 'عيادة القلق', nameEn: 'Anxiety Clinic', bookingMode: 'SERVICES', kind: 'CLINIC' }],
       services: [
-        { id: 's1', categoryId: 'clinic-1', nameAr: 'جلسة إرشاد', nameEn: 'Counseling session', price: 200, currency: 'SAR', imageUrl: null },
-        { id: 's2', categoryId: 'clinic-1', nameAr: 'خدمة أخرى', nameEn: 'Other service', price: 150, currency: 'SAR', imageUrl: null },
+        { id: 's1', categoryId: 'clinic-1', nameAr: 'جلسة إرشاد', nameEn: 'Counseling session', descriptionAr: 'جلسة لمناقشة احتياجك', descriptionEn: 'Talk about your needs', price: 200, currency: 'SAR', imageUrl: null },
+        { id: 's2', categoryId: 'clinic-1', nameAr: 'خدمة أخرى', nameEn: 'Other service', descriptionEn: 'Other service', price: 150, currency: 'SAR', imageUrl: null },
         { id: 'outside', categoryId: 'another-clinic', nameAr: 'خدمة خارجية', nameEn: 'Outside service', price: 150, currency: 'SAR', imageUrl: null },
       ],
     };
@@ -181,223 +184,125 @@ describe('clinic detail renders catalog data, not placeholders', () => {
     expect(mockReplace).toHaveBeenCalledWith('/(client)/clinics');
   });
 
-  it('shows only this clinic’s real services and keeps serviceId when opening its practitioners', async () => {
-    const view = await renderIn('ar');
 
-    expect(view.getByText('جلسة إرشاد')).toBeTruthy();
-    expect(view.queryByText('خدمة خارجية')).toBeNull();
-    fireEvent.press(view.getByText('جلسة إرشاد'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/(client)/therapists',
-      params: { clinicId: 'clinic-1', serviceId: 's1', steps: '4' },
-    });
-  });
+  const time = /1:00 PM/i;
+  function direct() {
+    mockClinics.data = [{ ...clinic, bookingMode: 'DIRECT', directServiceId: 'hidden', serviceIds: ['hidden'], serviceCount: 0 }];
+    mockCatalog.data = {
+      categories: [{ id: clinic.id, bookingMode: 'DIRECT', kind: 'CLINIC', nameEn: 'Anxiety Clinic' }],
+      services: [
+        { id: 'wrong', categoryId: clinic.id, nameEn: 'Not bookable' },
+        { id: 'hidden', categoryId: clinic.id, isHidden: true, nameEn: 'Internal', descriptionEn: 'Private description' },
+      ],
+    };
+    mockTherapists.data = [{ id: 'p', nameEn: 'Sara', serviceIds: ['hidden'], isBookable: true, publicBioEn: 'Biography' }];
+  }
 
-  it('shows real clinic practitioners and carries clinicId into the employee profile', async () => {
+  it.each([true, false])('direct clinic shows the sole practitioner and opens review with one tap (client %s)', async signedIn => {
+    direct();
+    if (!signedIn) mockAuthToken = null;
     const view = await renderIn('en');
-    fireEvent.press(view.getByText(i18n.getFixedT('en')('clinics.specialistsTab')));
+    expect(view.queryAllByRole('tab')).toHaveLength(0);
     expect(view.getByText('Sara')).toBeTruthy();
-    expect(view.queryByRole('link', { name: i18n.getFixedT('en')('therapists.viewProfile') })).toBeNull();
-    fireEvent.press(view.getByText('Sara'));
+    expect(view.queryByText(/Internal|Private description|Not bookable/)).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+    fireEvent.press(view.getByRole('button', { name: time }));
+    expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/(client)/employee/[id]',
-      params: { id: 'sara', clinicId: 'clinic-1' },
+      pathname: signedIn ? '/(client)/booking/confirm' : '/public-booking/confirm',
+      params: { clinicId: 'clinic-1', serviceId: 'hidden', employeeId: 'p', branchId: 'branch-1',
+        deliveryType: 'online', durationOptionId: 'online-45', scheduledAt: '2026-12-13T10:00:00Z',
+        chargedPrice: '31000', currency: 'SAR' },
     });
   });
 
-  it('shows a retryable catalog error instead of hiding clinic services', async () => {
-    mockCatalog.data = undefined;
-    mockCatalog.isError = true;
+  it('opens and closes saved details inline while keeping the time choices', async () => {
+    direct();
     const view = await renderIn('en');
-    expect(view.getByText(i18n.getFixedT('en')('guest.loadError'))).toBeTruthy();
-    fireEvent.press(view.getByText(i18n.getFixedT('en')('common.retry')));
-    expect(mockCatalog.refetch).toHaveBeenCalledTimes(1);
+    const more = i18n.getFixedT('en')('employeeProfile.about');
+    expect(view.queryByText('Biography')).toBeNull();
+    fireEvent.press(view.getByText(more));
+    expect(view.getByText('Biography')).toBeTruthy();
+    expect(view.getByRole('button', { name: time })).toBeTruthy();
+    fireEvent.press(view.getByText(more));
+    expect(view.queryByText('Biography')).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('shows a retryable practitioner error instead of silently omitting the practitioners', async () => {
-    mockTherapists.data = undefined;
-    mockTherapists.isError = true;
+  it('keeps a missing or mismatched DIRECT service closed', async () => {
+    direct();
+    mockClinics.data = [{ ...clinic, bookingMode: 'DIRECT', directServiceId: null }];
     const view = await renderIn('en');
-    fireEvent.press(view.getByText(i18n.getFixedT('en')('clinics.specialistsTab')));
-    expect(view.getByText(i18n.getFixedT('en')('guest.loadError'))).toBeTruthy();
-    fireEvent.press(view.getByText(i18n.getFixedT('en')('common.retry')));
-    expect(mockTherapists.refetch).toHaveBeenCalledTimes(1);
+    expect(view.getByText(i18n.getFixedT('en')('clinics.bookingSetupMissing'))).toBeTruthy();
+    expect(view.queryByRole('button', { name: time })).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('lets a guest browse a clinic and carry clinic and service into public practitioner discovery', async () => {
-    mockAuthToken = null;
-    const view = await renderIn('en');
+  it.each(['ar', 'en'] as const)('shows the service description immediately and names the swap button in %s', async language => {
+    const view = await renderIn(language);
+    const t = i18n.getFixedT(language);
+    const title = language === 'ar' ? 'جلسة إرشاد' : 'Counseling session';
+    const description = language === 'ar' ? 'جلسة لمناقشة احتياجك' : 'Talk about your needs';
+    fireEvent.press(view.getByText(title));
+    expect(view.getByText(description)).toBeTruthy();
+    expect(view.queryByText(t('employeeProfile.about'))).toBeNull();
+    expect(view.queryByText(t('booking.changeService'))).toBeNull();
+    fireEvent.press(view.getByRole('button', { name: t('booking.changeService') }));
+    expect(view.getByText(language === 'ar' ? 'خدمة أخرى' : 'Other service')).toBeTruthy();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
 
+  it('restricts the practitioner list to the chosen service and clears it when changing services', async () => {
+    mockTherapists.data = [
+      { id: 'A', nameEn: 'Sara', serviceIds: ['s1'], isBookable: true },
+      { id: 'B', nameEn: 'Noor', serviceIds: ['s1'], isBookable: true },
+      { id: 'C', nameEn: 'Huda', serviceIds: ['s2'], isBookable: true },
+      { id: 'D', nameEn: 'Disabled', serviceIds: ['s2'], isBookable: false },
+    ];
+    const view = await renderIn('en');
+    const t = i18n.getFixedT('en');
+    expect(view.queryByRole('tab')).toBeNull();
+    expect(view.queryByText('Outside service')).toBeNull();
+    expect(view.queryByText('Noor')).toBeNull();
     fireEvent.press(view.getByText('Counseling session'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/public-list/[kind]',
-      params: { kind: 'therapists', clinicId: 'clinic-1', serviceId: 's1', steps: '4' },
-    });
-  });
-
-  it('lets a guest open a practitioner through public detail with clinic context', async () => {
-    mockAuthToken = null;
-    const view = await renderIn('en');
-
-    fireEvent.press(view.getByText(i18n.getFixedT('en')('clinics.specialistsTab')));
+    expect(view.queryByText('Huda')).toBeNull();
+    fireEvent.press(view.getByText('Noor'));
+    expect(view.getByRole('button', { name: time })).toBeTruthy();
+    expect(view.queryByText(t('booking.changeSpecialist'))).toBeNull();
+    fireEvent.press(view.getByRole('button', { name: t('booking.changeSpecialist') }));
+    expect(view.queryByRole('button', { name: time })).toBeNull();
     fireEvent.press(view.getByText('Sara'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/public-detail/[kind]/[id]',
-      params: { kind: 'therapist', id: 'sara', clinicId: 'clinic-1' },
-    });
+    fireEvent.press(view.getByRole('button', { name: t('booking.changeService') }));
+    expect(view.queryByText('Sara')).toBeNull();
+    fireEvent.press(view.getByText('Other service'));
+    expect(view.getAllByText('Other service')).toHaveLength(1);
+    expect(view.queryByText('Talk about your needs')).toBeNull();
+    expect(view.getByText('Huda')).toBeTruthy();
+    expect(view.queryByText('Disabled')).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+    fireEvent.press(view.getByRole('button', { name: time }));
+    expect(mockPush.mock.calls[0][0].params).toMatchObject({ employeeId: 'C', serviceId: 's2', clinicId: 'clinic-1' });
   });
 
-  describe('default tab', () => {
-    const t = i18n.getFixedT('en');
-    const about = 'A calm space for families.';
-
-    it('opens a SERVICES clinic on its services, not the description, and About comes last', async () => {
-      mockClinics.data = [{ ...clinic, descriptionEn: about }];
-      const view = await renderIn('en');
-      expect(view.getByText('Counseling session')).toBeTruthy();
-      expect(view.queryByText(about)).toBeNull();
-      const tabs = view.getAllByRole('tab');
-      ['employeeProfile.services', 'clinics.specialistsTab', 'employeeProfile.about'].forEach((key, index) => {
-        expect(within(tabs[index]).getByText(t(key))).toBeTruthy();
-      });
-      fireEvent.press(view.getByRole('tab', { name: t('employeeProfile.about') }));
-      expect(view.getByText(about)).toBeTruthy();
-    });
-
-    it('opens a DIRECT clinic on its therapists, and About is the second tab', async () => {
-      mockClinics.data = [{ ...clinic, bookingMode: 'DIRECT', directServiceId: 'direct-1', descriptionEn: about }];
-      const view = await renderIn('en');
-      expect(view.getByText('Sara')).toBeTruthy();
-      expect(view.queryByText(about)).toBeNull();
-      const tabs = view.getAllByRole('tab');
-      expect(tabs).toHaveLength(2);
-      expect(within(tabs[1]).getByText(t('employeeProfile.about'))).toBeTruthy();
-      fireEvent.press(view.getByRole('tab', { name: t('employeeProfile.about') }));
-      expect(view.getByText(about)).toBeTruthy();
-      expect(view.queryByText('Sara')).toBeNull();
-    });
+  it.each([true, false])('bypasses both single choices in a SERVICES clinic (client %s)', async signedIn => {
+    if (!signedIn) mockAuthToken = null;
+    mockClinics.data = [{ ...clinic, serviceIds: ['s1'], serviceCount: 1 }];
+    const view = await renderIn('en');
+    expect(view.getByText('Counseling session')).toBeTruthy();
+    expect(view.queryByText('Other service')).toBeNull();
+    expect(view.queryByRole('button', { name: i18n.getFixedT('en')('booking.changeService') })).toBeNull();
+    fireEvent.press(view.getByRole('button', { name: time }));
+    expect(mockPush.mock.calls[0][0].pathname).toBe(signedIn ? '/(client)/booking/confirm' : '/public-booking/confirm');
+    expect(mockPush.mock.calls[0][0].params).toMatchObject({ employeeId: 'employee-1', serviceId: 's1', clinicId: 'clinic-1' });
   });
 
-  describe('practitioner cards in a DIRECT clinic', () => {
-    const tabLabel = () => i18n.getFixedT('en')('clinics.specialistsTab');
-    const profileLink = () => ({ name: i18n.getFixedT('en')('therapists.viewProfile') });
-    beforeEach(() => {
-      mockClinics.data = [{ ...clinic, bookingMode: 'DIRECT', directServiceId: 'direct-1' }];
-    });
-
-    it('sends a signed-in client straight to the time step', async () => {
-      const view = await renderIn('en');
-      fireEvent.press(view.getByText(tabLabel()));
-      fireEvent.press(view.getByText('Sara'));
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/(client)/booking/[serviceId]',
-        params: { serviceId: 'direct-1', employeeId: 'employee-1', clinicId: 'clinic-1', steps: '3' },
-      });
-    });
-
-    it('sends a guest straight to the public time step', async () => {
-      mockAuthToken = null;
-      const view = await renderIn('en');
-      fireEvent.press(view.getByText(tabLabel()));
-      fireEvent.press(view.getByText('Sara'));
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/public-booking/[serviceId]',
-        params: { serviceId: 'direct-1', employeeId: 'employee-1', clinicId: 'clinic-1', steps: '3' },
-      });
-    });
-
-    it('opens the profile from the View profile link', async () => {
-      const view = await renderIn('en');
-      fireEvent.press(view.getByText(tabLabel()));
-      fireEvent.press(view.getByRole('link', profileLink()));
-      expect(mockPush).toHaveBeenCalledTimes(1);
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/(client)/employee/[id]',
-        params: { id: 'sara', clinicId: 'clinic-1' },
-      });
-    });
-
-    it('keeps the profile as the card action, without a link, when the internal service is missing', async () => {
-      mockClinics.data = [{ ...clinic, bookingMode: 'DIRECT', directServiceId: null }];
-      const view = await renderIn('en');
-      fireEvent.press(view.getByText(tabLabel()));
-      expect(view.queryByRole('link', profileLink())).toBeNull();
-      fireEvent.press(view.getByText('Sara'));
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/(client)/employee/[id]',
-        params: { id: 'sara', clinicId: 'clinic-1' },
-      });
-    });
-  });
-
-  describe('booking button', () => {
-    const t = i18n.getFixedT('en');
-
-    const cta = (view: Awaited<ReturnType<typeof renderIn>>) => fireEvent.press(view.getByText(t('employeeProfile.bookAppointment')));
-
-    it('brings a SERVICES clinic back to its services tab instead of starting a separate flow', async () => {
-      const view = await renderIn('en');
-      fireEvent.press(view.getByText(t('employeeProfile.about')));
-      expect(view.queryByText('Counseling session')).toBeNull();
-      cta(view);
-      expect(view.getByText('Counseling session')).toBeTruthy();
-      expect(view.getByText('Other service')).toBeTruthy();
-      expect(mockPush).not.toHaveBeenCalled();
-    });
-
-    it('does the same for a guest', async () => {
-      mockAuthToken = null;
-      const view = await renderIn('en');
-      fireEvent.press(view.getByText(t('employeeProfile.about')));
-      cta(view);
-      expect(view.getByText('Counseling session')).toBeTruthy();
-      expect(mockPush).not.toHaveBeenCalled();
-    });
-
-    it('goes straight to the therapist list for a SERVICES clinic with one service, like tapping its row', async () => {
-      mockClinics.data = [{ ...clinic, serviceIds: ['s1'], serviceCount: 1 }];
-      const view = await renderIn('en');
-      cta(view);
-      expect(mockPush).toHaveBeenCalledTimes(1);
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/(client)/therapists',
-        params: { clinicId: 'clinic-1', serviceId: 's1', steps: '4' },
-      });
-      mockPush.mockClear();
-      fireEvent.press(view.getByText('Counseling session'));
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/(client)/therapists',
-        params: { clinicId: 'clinic-1', serviceId: 's1', steps: '4' },
-      });
-    });
-
-    it('sends a guest with one service to the public therapist list', async () => {
-      mockAuthToken = null;
-      mockClinics.data = [{ ...clinic, serviceIds: ['s1'], serviceCount: 1 }];
-      const view = await renderIn('en');
-      cta(view);
-      expect(mockPush).toHaveBeenCalledWith({
-        pathname: '/public-list/[kind]',
-        params: { kind: 'therapists', clinicId: 'clinic-1', serviceId: 's1', steps: '4' },
-      });
-    });
-
-    it('switches a DIRECT clinic to its specialists tab without pushing a route', async () => {
-      mockClinics.data = [{ ...clinic, bookingMode: 'DIRECT', directServiceId: 'direct-1' }];
-      const view = await renderIn('en');
-      fireEvent.press(view.getByText(t('employeeProfile.about')));
-      expect(view.queryByText('Sara')).toBeNull();
-      cta(view);
-      expect(view.getByText('Sara')).toBeTruthy();
-      expect(mockPush).not.toHaveBeenCalled();
-    });
-
-    it('does not navigate and explains a DIRECT clinic without its internal service', async () => {
-      mockClinics.data = [{ ...clinic, bookingMode: 'DIRECT', directServiceId: null }];
-      const view = await renderIn('en');
-      expect(view.getByText(t('clinics.bookingSetupMissing'))).toBeTruthy();
-      fireEvent.press(view.getByText(t('employeeProfile.bookAppointment')));
-      expect(mockPush).not.toHaveBeenCalled();
-    });
+  it.each(['catalog', 'therapists'])('blocks stale %s and retries the failing read', async resource => {
+    direct();
+    const query = resource === 'catalog' ? mockCatalog : mockTherapists;
+    query.isError = true;
+    const view = await renderIn('en');
+    expect(view.queryByRole('button', { name: time })).toBeNull();
+    fireEvent.press(view.getByText(i18n.getFixedT('en')('common.retry')));
+    expect(query.refetch).toHaveBeenCalledTimes(1);
   });
 });

@@ -34,7 +34,7 @@ export function SettingsScaffold({
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <ScreenHeader title={title} onBack={() => goBackOrHome(router, '/(client)/(tabs)/account')} />
+          <ScreenHeader title={title} onBack={() => goBackOrHome(router, '/(client)/account')} />
         </View>
         {children}
       </ScrollView>
@@ -45,5 +45,5 @@ export function SettingsScaffold({
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingHorizontal: sawaaSpacing.lg },
-  header: { marginBottom: sawaaSpacing.xl },
+  header: { marginBottom: sawaaSpacing.lg },
 });

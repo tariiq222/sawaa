@@ -7,6 +7,7 @@ import { ThemedText } from '@/theme/components/ThemedText';
 import { ThemedButton } from '@/theme/components/ThemedButton';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { Avatar } from '@/components/ui/Avatar';
+import { getSawaaRoles, sawaaRadius } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { formatHalalas } from '@/lib/money';
 import type { Employee } from '@/types/models';
@@ -25,7 +26,8 @@ export function EmployeeCard({
   compact,
 }: EmployeeCardProps) {
   const { t } = useTranslation();
-  const { theme, isRTL } = useTheme();
+  const { theme, isRTL, scheme } = useTheme();
+  const surface = getSawaaRoles(scheme).surface;
 
   const name = `${employee.user.firstName} ${employee.user.lastName}`;
   const specialtyName = isRTL ? employee.specialtyAr : employee.specialty;
@@ -37,7 +39,7 @@ export function EmployeeCard({
         style={({ pressed }) => [
           styles.compactCard,
           {
-            backgroundColor: theme.colors.white,
+            backgroundColor: surface,
             transform: [{ scale: pressed ? 0.97 : 1 }],
           },
         ]}
@@ -76,7 +78,7 @@ export function EmployeeCard({
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: theme.colors.white,
+          backgroundColor: surface,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}
@@ -135,8 +137,8 @@ export function EmployeeCard({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 12, padding: 16, gap: 12 },
-  compactCard: { borderRadius: 12, padding: 12, minWidth: 155, gap: 10 },
+  card: { borderRadius: sawaaRadius.tile, padding: 16, gap: 12 },
+  compactCard: { borderRadius: sawaaRadius.cell, padding: 12, minWidth: 155, gap: 10 },
   row: { flexDirection: 'row', gap: 14 },
   info: { flex: 1, gap: 2 },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },

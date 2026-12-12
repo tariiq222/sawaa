@@ -4,6 +4,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
 const mockPush = jest.fn();
 let mockHeaderProps: unknown;
+let mockExtraSlot = false;
 let mockIsRTL = false;
 let mockOptions = [
   { deliveryType: 'IN_PERSON', durationOptionId: 'd1', durationMins: 45, price: 30000, currency: 'SAR', label: null },
@@ -32,11 +33,11 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/hooks/useDir', () => ({
   useDir: () => ({ locale: mockIsRTL ? 'ar' : 'en', isRTL: mockIsRTL, row: 'row', textAlign: 'left', writingDirection: 'ltr' }),
 }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true, useReducedTransparency: () => false, useIncreasedContrast: () => false }));
 jest.mock('@/hooks/use-redux', () => ({ useAppSelector: () => true }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/lib/navigation', () => ({ goBackOrHome: jest.fn() }));
-jest.mock('expo-haptics', () => ({ impactAsync: jest.fn(), ImpactFeedbackStyle: { Light: 'light' } }));
+jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(), impactAsync: jest.fn(), ImpactFeedbackStyle: { Light: 'light' } }));
 jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light' }) }));
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({
   useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light'),
@@ -59,23 +60,20 @@ jest.mock('@/components/ui/Skeleton', () => ({ Skeleton: () => null }));
 jest.mock('@/components/features/booking/BookingStepHeader', () => ({
   BookingStepHeader: (props: unknown) => { mockHeaderProps = props; return null; },
 }));
+jest.mock('@/components/features/booking/BookingPractitionerTile', () => ({ BookingPractitionerTile: () => null }));
 jest.mock('@/components/features/booking/DaySelector', () => ({ DaySelector: () => null }));
-jest.mock('@/components/features/booking/TimeSlotsGrid', () => ({ TimeSlotsGrid: () => null }));
-jest.mock('@/components/features/booking/BookingCta', () => {
-  const { Pressable, Text } = require('react-native') as typeof import('react-native');
-  return { BookingCta: ({ onConfirm }: { onConfirm: () => void }) => <Pressable onPress={onConfirm}><Text>go</Text></Pressable> };
-});
-jest.mock('@/features/booking/booking-options', () => ({
-  getPractitionerBookingOptions: () => Promise.resolve({ options: mockOptions }),
-  toMobileDeliveryType: (type: string) => (type === 'ONLINE' ? 'online' : 'in_person'),
-}));
-jest.mock('@/features/booking/use-booking-slots', () => ({
-  useBookingSlots: () => ({
-    days: [], dayIdx: 0, availabilityByDate: { a: true }, setDayIdx: jest.fn(), daysLoading: false, daysError: null,
-    handleRetryDays: jest.fn(), loading: false, error: null, slots: [], slotIdx: 0, setSlotIdx: jest.fn(),
-    handleRetry: jest.fn(), clearSelection: jest.fn(), selectedDay: null, branchId: 'b1',
-    selectedSlot: { startTime: '2026-10-02T10:00:00.000Z' },
+jest.mock('@/features/booking/use-appointment-times', () => ({
+  useAppointmentTimes: () => ({
+    dates: ['2026-10-02'], date: '2026-10-02', branchId: 'b1', chooseDay: jest.fn(),
+    groups: mockOptions.map(option => ({
+      option, slots: [{ startTime: '2026-10-02T10:00:00.000Z', endTime: '2026-10-02T10:45:00.000Z' },
+        ...(mockExtraSlot && option.durationMins === 60 ? [{ startTime: '2026-10-02T11:00:00.000Z', endTime: '2026-10-02T12:00:00.000Z' }] : [])],
+      loading: false, failed: false, retry: jest.fn(),
+    })),
   }),
+}));
+jest.mock('@/features/booking/booking-options', () => ({
+  toMobileDeliveryType: (type: string) => (type === 'ONLINE' ? 'online' : 'in_person'),
 }));
 
 import BookingTypeScreen from '../[serviceId]';
@@ -87,6 +85,7 @@ describe('BookingTypeScreen', () => {
   beforeEach(() => {
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     mockPush.mockClear();
+    mockExtraSlot = false;
     mockIsRTL = false;
     mockOptions = [
       { deliveryType: 'IN_PERSON', durationOptionId: 'd1', durationMins: 45, price: 30000, currency: 'SAR', label: null },
@@ -109,12 +108,42 @@ describe('BookingTypeScreen', () => {
     await waitFor(() => expect(screen.getByText('٤٥ min')).toBeTruthy());
   });
 
-  it('forwards steps to the confirm route', async () => {
+  it('shows a shared time once and requires an explicit choice between delivery modes', async () => {
     const screen = render(<BookingTypeScreen />, { wrapper });
     await waitFor(() => expect(screen.getByText('booking.inPerson')).toBeTruthy());
-    fireEvent.press(screen.getByText('booking.inPerson'));
-    fireEvent.press(screen.getByText('go'));
-    expect(mockPush.mock.calls[0][0].params).toMatchObject({ steps: '4', clinicId: 'c1' });
+    expect(screen.getAllByText('1:00 PM')).toHaveLength(1);
+    fireEvent.press(screen.getByText('1:00 PM'));
+    expect(mockPush).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByRole('button', { name: /booking.online/ }));
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/(client)/booking/confirm',
+      params: { steps: '4', clinicId: 'c1', employeeId: 'e1', serviceId: 's1', branchId: 'b1',
+        deliveryType: 'online', durationOptionId: 'd2', chargedPrice: '20000', currency: 'SAR',
+        scheduledAt: '2026-10-02T10:00:00.000Z' },
+    });
+  });
+
+  it('groups overlapping 60 and 90 minute clinic sessions without treating them as the same quote', () => {
+    mockExtraSlot = true;
+    mockOptions = [
+      { ...mockOptions[0], durationMins: 90, price: 80000, durationOptionId: 'long' },
+      { ...mockOptions[0], durationMins: 60, price: 40000, durationOptionId: 'short' },
+    ];
+    const screen = render(<BookingTypeScreen />, { wrapper });
+    expect(screen.getAllByText('booking.inPerson')).toHaveLength(1);
+    expect(screen.getAllByText('1:00 PM')).toHaveLength(1);
+    fireEvent.press(screen.getByText('1:00 PM'));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(screen.getByText('booking.chooseDuration')).toBeTruthy();
+    fireEvent.press(screen.getByText('90 min'));
+    expect(mockPush.mock.calls[0][0].params).toMatchObject({
+      durationOptionId: 'long', chargedPrice: '80000', scheduledAt: '2026-10-02T10:00:00.000Z',
+    });
+    fireEvent.press(screen.getByText('2:00 PM'));
+    expect(mockPush.mock.calls[1][0].params).toMatchObject({
+      durationOptionId: 'short', chargedPrice: '40000', scheduledAt: '2026-10-02T11:00:00.000Z',
+    });
   });
 
   it('drops a backend label that only repeats the duration, in Latin or Arabic-Indic digits', async () => {

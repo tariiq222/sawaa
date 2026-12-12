@@ -5,6 +5,7 @@ import * as Sentry from '@sentry/react-native';
 import i18n from '@/i18n';
 import { buildTheme } from '@/theme/tokens';
 import { getFontName } from '@/theme/fonts';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { THEME_MODE_KEY, type ThemeMode } from '@/theme/preferences';
 
 interface Props {
@@ -56,9 +57,9 @@ function ErrorFallback({ language, onRetry }: { language: 'ar' | 'en'; onRetry: 
 }
 
 const createStyles = (colors: ReturnType<typeof buildTheme>['colors']) => StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: colors.background },
-  title: { fontSize: 20, fontWeight: '600', color: colors.textPrimary, marginBottom: 8, textAlign: 'center' },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: sawaaSpacing['2xl'], backgroundColor: colors.background },
+  title: { fontSize: sawaaType.flowTitle.fontSize, lineHeight: sawaaType.flowTitle.lineHeight, fontWeight: '600', color: colors.textPrimary, marginBottom: sawaaSpacing.sm, textAlign: 'center' },
   message: { fontSize: 14, color: colors.textSecondary, textAlign: 'center', marginBottom: 24 },
-  button: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryFill, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8 },
+  button: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primaryFill, paddingHorizontal: 20, paddingVertical: sawaaSpacing.md, borderRadius: sawaaRadius.pill },
   buttonText: { color: colors.primaryForeground, fontSize: 14, fontWeight: '600', textAlign: 'center' },
 });

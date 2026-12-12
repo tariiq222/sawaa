@@ -16,7 +16,8 @@ export function getProfileBookingServices(
     services = getCategoryBookingServices(category, catalog.services);
   } else {
     services = catalog.categories
-      .filter((category) => category.isActive !== false && category.archivedAt == null)
+      .filter((category) => category.isActive !== false && category.archivedAt == null
+        && !(category.kind === 'SERVICE_GROUP' && category.bookingMode === 'DIRECT'))
       .flatMap((category) => getCategoryBookingServices(category, catalog.services))
       .concat(catalog.services.filter((service) => service.categoryId == null && service.isHidden !== true && service.isActive !== false && service.archivedAt == null));
   }

@@ -12,6 +12,7 @@ import { getSawaaRoles, sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
 import { AppButton } from '@/components/ui/AppButton';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { ThemedText } from '@/theme/components/ThemedText';
+import { Glass } from '@/theme/components/Glass';
 import { goBackOrHome } from '@/lib/navigation';
 import { useDir } from '@/hooks/useDir';
 import { NativePaymentForm } from '@/features/payments/NativePaymentForm';
@@ -149,11 +150,11 @@ export default function NativeCheckout() {
       <ScreenHeader title={t('nativePayment.title')} onBack={() => goBackOrHome(router, '/(client)/(tabs)/home')} />
       {loading && !unavailable ? <ActivityIndicator color={colors.teal[600]} /> : null}
       <ThemedText variant="body" align={dir.textAlign} accessibilityLiveRegion="polite">{t(statusKey)}</ThemedText>
-      {choosing ? <View style={styles.form}>
+      {choosing ? <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.lg} style={styles.form}>
         <AppButton variant="secondary" onPress={() => selectMethod('APPLE_PAY')} label={t('nativePayment.useApplePay')} />
         <AppButton variant="secondary" onPress={() => selectMethod('ONLINE_CARD')} label={t('nativePayment.useCard')} />
-      </View> : null}
-      {['ready', 'checking', 'pending', 'error'].includes(checkout.phase) && checkout.config && method && !unavailable && !appleUnavailable ? <View style={[styles.form, { backgroundColor: roles.surface }]}
+      </Glass> : null}
+      {['ready', 'checking', 'pending', 'error'].includes(checkout.phase) && checkout.config && method && !unavailable && !appleUnavailable ? <View style={[styles.form, styles.payForm, { backgroundColor: roles.surface }]}
         pointerEvents={paymentInteractionBlocked ? 'none' : 'auto'}
         accessibilityElementsHidden={paymentInteractionBlocked}
         importantForAccessibility={paymentInteractionBlocked ? 'no-hide-descendants' : 'auto'}>
@@ -168,10 +169,10 @@ export default function NativeCheckout() {
           }} onSelectCard={() => selectMethod('ONLINE_CARD')} />
       </View> : null}
       {appleUnavailable && !unavailable && !checkout.paymentId ? <AppButton variant="secondary" onPress={() => selectMethod('ONLINE_CARD')} label={t('nativePayment.useCard')} /> : null}
-      {checkout.phase === 'failed' && checkout.canRetryInit && !loading && !unavailable ? <View style={styles.form}>
+      {checkout.phase === 'failed' && checkout.canRetryInit && !loading && !unavailable ? <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.lg} style={styles.form}>
         {capabilities.applePayAvailable ? <AppButton variant="secondary" onPress={() => retryWithMethod('APPLE_PAY')} label={t('nativePayment.retryApplePay')} /> : null}
         <AppButton variant="secondary" onPress={() => retryWithMethod('ONLINE_CARD')} label={t('nativePayment.useAnotherCard')} />
-      </View> : null}
+      </Glass> : null}
       {terminalUnavailable && checkout.unavailableReason === 'BOOKING_EXPIRED' && bookingId ? <AppButton variant="secondary" onPress={() => { void reviewAvailability(); }} loading={reviewingAvailability} label={t('nativePayment.reviewAvailability')} /> : null}
       {availabilityErrorScope === choiceScope ? <ThemedText accessibilityLiveRegion="polite">{t('nativePayment.verificationError')}</ThemedText> : null}
       {checkout.paymentId && !loading && !['completed', 'review', 'unavailable', 'failed'].includes(checkout.phase) && !choosing ? <AppButton onPress={() => { void checkout.reconcile(); }} label={t('nativePayment.checkAgain')} loading={loading} /> : null}
@@ -185,6 +186,8 @@ export default function NativeCheckout() {
 }
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: { flexGrow: 1, padding: sawaaSpacing['2xl'], gap: sawaaSpacing.lg },
-  form: { gap: sawaaSpacing.lg, padding: sawaaSpacing.lg, borderRadius: sawaaRadius.md },
+  content: { flexGrow: 1, padding: sawaaSpacing['2xl'], gap: sawaaSpacing.flow },
+  form: { gap: sawaaSpacing.sm },
+  // The card and wallet form stays on a solid tile so the provider's fields keep their contrast.
+  payForm: { gap: sawaaSpacing.lg, padding: sawaaSpacing.lg, borderRadius: sawaaRadius.tile },
 });

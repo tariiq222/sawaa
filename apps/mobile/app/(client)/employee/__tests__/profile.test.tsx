@@ -1,5 +1,8 @@
 import React from 'react';
-import { fireEvent, render, within } from '@testing-library/react-native';
+jest.mock('@/features/booking/use-appointment-times', () => require('@/test-utils/appointment-times'));
+jest.mock('@/services/api', () => ({}));
+jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn() }));
+import { fireEvent, render } from '@testing-library/react-native';
 
 const mockPush = jest.fn();
 let mockRouteParams: Record<string, string> = { id: 'dr-example' };
@@ -73,7 +76,7 @@ import EmployeeProfileScreen from '../[id]';
 describe('EmployeeProfileScreen', () => {
   beforeEach(() => { mockEmployee.languages = undefined; mockEmployee.experience = undefined; mockEmployee.publicBioEn = null; mockPush.mockClear(); mockRouteParams = { id: 'dr-example' }; mockDirectClinic = false; mockServiceGroup = false; mockEmployeeError = false; mockCatalogError = false; jest.clearAllMocks(); });
 
-  it('shows saved spoken languages and experience on the public biography tab', () => {
+  it('shows saved spoken languages and experience in the inline biography', () => {
     mockEmployee.publicBioEn = 'Biography';
     mockEmployee.languages = ['العربية', 'English'];
     mockEmployee.experience = 8;
@@ -100,7 +103,7 @@ describe('EmployeeProfileScreen', () => {
     fireEvent.press(screen.getByText('common.tryAgain'));
     expect(mockCatalogRetry).toHaveBeenCalled();
     expect(screen.queryByText('Individual session')).toBeNull();
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
+    expect(screen.queryByText('booking.availableTimes')).toBeNull();
     expect(mockPush).not.toHaveBeenCalled();
   });
 
@@ -111,109 +114,55 @@ describe('EmployeeProfileScreen', () => {
     expect(screen.getByText('Sara')).toBeTruthy();
   });
 
-  it('books the selected real service with the canonical employee ID', () => {
+
+  it('shows choices within their clinic, then keeps the chosen service and canonical employee on review', () => {
     const screen = render(<EmployeeProfileScreen />);
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(screen.getByText('Family clinic')).toBeTruthy();
+    expect(screen.queryByText('booking.availableTimes')).toBeNull();
     fireEvent.press(screen.getByText('Family session'));
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/(client)/booking/[serviceId]',
-      params: { serviceId: 'service-b', employeeId: 'employee-uuid', clinicId: 'clinic-1', steps: '3' },
-    });
+    expect(screen.queryByText('Individual session')).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByRole('button', { name: /booking.online/ }));
+    expect(mockPush.mock.calls[0][0].pathname).toBe('/(client)/booking/confirm');
+    expect(mockPush.mock.calls[0][0].params).toMatchObject({ serviceId: 'service-b', employeeId: 'employee-uuid', clinicId: 'clinic-1' });
   });
 
-  it('places service choices within their clinic on an unscoped profile', () => {
-    const screen = render(<EmployeeProfileScreen />);
-    expect(screen.getByText('employeeProfile.clinics')).toBeTruthy();
-    const clinic = within(screen.getByTestId('employee-clinic-clinic-1'));
-    expect(clinic.getByText('Family clinic')).toBeTruthy();
-    expect(clinic.getByText('Individual session')).toBeTruthy();
-    expect(clinic.getByText('Family session')).toBeTruthy();
-  });
-
-  it('shows service group context without presenting it as a clinic', () => {
+  it('keeps service groups distinct from clinics', () => {
     mockServiceGroup = true;
     const screen = render(<EmployeeProfileScreen />);
-    expect(screen.queryByText('employeeProfile.clinics')).toBeNull();
-    expect(screen.getAllByText('employeeProfile.services')).toHaveLength(1); // the tab only
-    expect(screen.queryByText('employeeProfile.clinics')).toBeNull();
     expect(screen.getByText('Assessments')).toBeTruthy();
     fireEvent.press(screen.getByText('Family session'));
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/(client)/booking/[serviceId]',
-      params: { serviceId: 'service-b', employeeId: 'employee-uuid', steps: '3' },
-    });
+    fireEvent.press(screen.getByRole('button', { name: /booking.online/ }));
+    expect(mockPush.mock.calls[0][0].params).not.toHaveProperty('clinicId');
   });
 
-  it('does not broaden an invalid clinic link to the practitioner services', () => {
+  it('does not broaden an invalid clinic link', () => {
     mockRouteParams = { id: 'dr-example', clinicId: 'missing' };
     const screen = render(<EmployeeProfileScreen />);
     expect(screen.queryByText('Family session')).toBeNull();
     expect(screen.getByText('employeeProfile.noServices')).toBeTruthy();
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(mockPush).not.toHaveBeenCalled();
+    expect(screen.queryByText('booking.availableTimes')).toBeNull();
   });
 
-  it('retains clinic context when booking a service selected from clinic detail', () => {
-    mockRouteParams = { id: 'dr-example', clinicId: 'clinic-1', serviceId: 'service-b' };
+  it('retains a scoped link, reveals bio inline, and forwards step metadata', () => {
+    mockEmployee.publicBioEn = 'Works with families.';
+    mockRouteParams = { id: 'dr-example', clinicId: 'clinic-1', serviceId: 'service-b', steps: '4' };
     const screen = render(<EmployeeProfileScreen />);
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/(client)/booking/[serviceId]',
-      params: { serviceId: 'service-b', employeeId: 'employee-uuid', clinicId: 'clinic-1', steps: '3' },
-    });
+    expect(screen.getByText('Family session')).toBeTruthy();
+    expect(screen.queryByText('Individual session')).toBeNull();
+    fireEvent.press(screen.getByText('employeeProfile.about'));
+    expect(screen.getByText('Works with families.')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: /booking.online/ }));
+    expect(mockPush.mock.calls[0][0].params).toMatchObject({ clinicId: 'clinic-1', serviceId: 'service-b', steps: '4' });
   });
 
-  it('carries the direct clinic into booking when the profile was opened without clinic context', () => {
+  it('shows a DIRECT clinic once and carries its internal service without displaying it', () => {
     mockDirectClinic = true;
     const screen = render(<EmployeeProfileScreen />);
-    expect(within(screen.getByTestId('employee-clinic-direct-clinic')).getAllByText('Family clinic')).toHaveLength(1);
+    expect(screen.getAllByText('Family clinic')).toHaveLength(1);
     expect(screen.queryByText('Internal service')).toBeNull();
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/(client)/booking/[serviceId]',
-      params: { serviceId: 'direct-service', employeeId: 'employee-uuid', clinicId: 'direct-clinic', steps: '3' },
-    });
-  });
-
-  it('opens on the about tab when there is a bio and nothing to choose, and switches to the services tab', () => {
-    mockEmployee.publicBioEn = 'Works with families.';
-    mockRouteParams = { id: 'dr-example', serviceId: 'service-a' };
-    const screen = render(<EmployeeProfileScreen />);
-    expect(screen.getByText('Works with families.')).toBeTruthy();
-    expect(screen.queryByText('Individual session')).toBeNull();
-    fireEvent.press(screen.getByRole('tab', { name: 'employeeProfile.services' }));
-    expect(screen.getByText('Individual session')).toBeTruthy();
-    expect(screen.queryByText('Works with families.')).toBeNull();
-  });
-
-  it('opens on services with a disabled choose-to-continue button until one of several services is chosen', () => {
-    mockEmployee.publicBioEn = 'Works with families.';
-    const screen = render(<EmployeeProfileScreen />);
-    expect(screen.getByText('employeeProfile.selectBookingOption')).toBeTruthy();
-    // A choice is needed, so the profile opens on the services tab even with a bio.
-    expect(screen.queryByText('Works with families.')).toBeNull();
-    expect(screen.queryByText('employeeProfile.bookAppointment')).toBeNull();
-    fireEvent.press(screen.getByText('employeeProfile.chooseToContinue'));
-    expect(mockPush).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'employeeProfile.chooseToContinue' }).props.accessibilityState?.disabled).toBe(true);
-    fireEvent.press(screen.getByText('Individual session'));
-    // The chosen row stays visible and the button now books.
-    expect(screen.getByText('Individual session')).toBeTruthy();
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/(client)/booking/[serviceId]',
-      params: { serviceId: 'service-a', employeeId: 'employee-uuid', clinicId: 'clinic-1', steps: '3' },
-    });
-  });
-
-  it('forwards steps from the therapist step to the time step', () => {
-    mockRouteParams = { id: 'dr-example', serviceId: 'service-a', clinicId: 'clinic-1', steps: '4' };
-    const screen = render(<EmployeeProfileScreen />);
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/(client)/booking/[serviceId]',
-      params: { serviceId: 'service-a', employeeId: 'employee-uuid', clinicId: 'clinic-1', steps: '4' },
-    });
+    fireEvent.press(screen.getByRole('button', { name: /booking.online/ }));
+    expect(mockPush.mock.calls[0][0].params).toMatchObject({ clinicId: 'direct-clinic', serviceId: 'direct-service', employeeId: 'employee-uuid' });
   });
 });

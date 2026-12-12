@@ -13,8 +13,13 @@ async function failQuery(error: unknown) {
   await queryClient.fetchQuery({ queryKey: ['failing', Math.random()], queryFn: () => Promise.reject(error), retry: false }).catch(() => {});
 }
 
-async function failMutation(error: unknown) {
-  await queryClient.getMutationCache().build(queryClient, { mutationFn: () => Promise.reject(error) }).execute(undefined).catch(() => {});
+// Test mutations have no observers. Do not leave a five-minute GC timer behind after cache.clear().
+async function failMutation(error: unknown, silentError = false) {
+  await queryClient.getMutationCache().build(queryClient, {
+    gcTime: Infinity,
+    mutationFn: () => Promise.reject(error),
+    ...(silentError ? { meta: { silentError: true } } : {}),
+  }).execute(undefined).catch(() => {});
 }
 
 beforeEach(() => alertSpy.mockClear());
@@ -46,6 +51,6 @@ it('stays silent for requests cancelled after a session change', async () => {
 });
 
 it('stays silent for a mutation whose screen shows its own inline error', async () => {
-  await queryClient.getMutationCache().build(queryClient, { mutationFn: () => Promise.reject(axiosError({ status: 503 })), meta: { silentError: true } }).execute(undefined).catch(() => {});
+  await failMutation(axiosError({ status: 503 }), true);
   expect(alertSpy).not.toHaveBeenCalled();
 });

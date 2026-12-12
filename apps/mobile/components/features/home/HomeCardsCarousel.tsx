@@ -1,31 +1,26 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useDir } from '@/hooks/useDir';
 import { useReduceMotion } from '@/hooks/useA11y';
-import type { PublicMobileHomeCard, MobileHomeDestination } from '@/services/mobile-home-cards';
+import type { PublicMobileHomeCard } from '@/services/mobile-home-cards';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { getSawaaRoles, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { getFontName } from '@/theme/fonts';
 
-const destinationRoutes: Record<MobileHomeDestination, { guest: Href; client: Href }> = {
-  CLINICS: { guest: '/public-list/clinics', client: '/(client)/clinics' },
-  SERVICES: { guest: '/explore', client: '/(client)/(tabs)/explore' },
-  SPECIALISTS: { guest: '/public-list/therapists', client: '/(client)/therapists' },
-  PACKAGES: { guest: '/public-list/packages', client: '/(client)/packages' },
-  PROGRAMS: { guest: '/public-list/programs', client: '/(client)/groups' },
-};
+import { directoryHref } from '@/lib/visitor-navigation';
 
 interface HomeCardsCarouselProps {
   cards: PublicMobileHomeCard[];
   signedIn?: boolean;
+  onOpenServices?: () => void;
 }
 
-export function HomeCardsCarousel({ cards, signedIn = false }: HomeCardsCarouselProps) {
+export function HomeCardsCarousel({ cards, signedIn = false, onOpenServices }: HomeCardsCarouselProps) {
   const dir = useDir();
   const router = useRouter();
   const colors = useSawaaColors();
@@ -116,8 +111,11 @@ export function HomeCardsCarousel({ cards, signedIn = false }: HomeCardsCarousel
   const imageAlt = ((dir.isRTL ? activeCard.imageAltAr : activeCard.imageAltEn)?.trim()
     || activeCard.imageAltAr?.trim() || title);
   const canShowImage = Boolean(activeCard.imageUrl && failedImages[activeCard.id] !== activeCard.imageUrl);
-  const route = activeCard.destination ? destinationRoutes[activeCard.destination] : undefined;
-  const onPress = route ? () => router.push(signedIn ? route.client : route.guest) : undefined;
+  const route = activeCard.destination && activeCard.destination !== 'SERVICES'
+    ? directoryHref(activeCard.destination, signedIn) : undefined;
+  const onPress = activeCard.destination === 'SERVICES' && onOpenServices
+    ? onOpenServices
+    : route ? () => router.navigate(route) : undefined;
 
 
   return (
@@ -127,20 +125,16 @@ export function HomeCardsCarousel({ cards, signedIn = false }: HomeCardsCarousel
         {...panResponder.panHandlers}
         style={[styles.viewport, { opacity, transform: [{ translateX: offsetX }] }]}
       >
-        <Glass
-          variant="strong"
-          radius={20}
+        <Tile
+          padding={0}
           style={styles.card}
           onPress={onPress}
-          interactive={Boolean(onPress)}
-          accessibilityRole={onPress ? 'button' : undefined}
           accessibilityLabel={onPress ? [
             title,
             ...(description && description !== title ? [description] : []),
             ...(activeCard.imageUrl && imageAlt !== title && imageAlt !== description ? [imageAlt] : []),
           ].join('. ') : undefined}
           accessibilityHint={onPress ? t('home.mobileCardOpenHint') : undefined}
-          padding={0}
         >
           <View style={styles.cardContent}>
             {canShowImage ? (
@@ -166,7 +160,7 @@ export function HomeCardsCarousel({ cards, signedIn = false }: HomeCardsCarousel
               ) : null}
             </View>
           </View>
-        </Glass>
+        </Tile>
       </Animated.View>
       {cards.length > 1 ? (
         <View style={[styles.pagination, { flexDirection: dir.row }]}>
@@ -192,8 +186,8 @@ export function HomeCardsCarousel({ cards, signedIn = false }: HomeCardsCarousel
 const styles = StyleSheet.create({
   container: { width: '100%', gap: 2 },
   viewport: { width: '100%', overflow: 'hidden' },
-  card: { width: '100%', minHeight: 180 },
-  cardContent: { width: '100%', minHeight: 180, position: 'relative', justifyContent: 'flex-end', overflow: 'hidden' },
+  card: { width: '100%', minHeight: 152 },
+  cardContent: { width: '100%', minHeight: 152, position: 'relative', justifyContent: 'flex-end', overflow: 'hidden' },
   backgroundImage: { ...StyleSheet.absoluteFillObject },
   copy: { gap: 4 },
   title: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight, flexShrink: 1 },

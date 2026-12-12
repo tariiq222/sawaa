@@ -7,7 +7,7 @@ jest.mock('@/hooks/queries/useEmployeeDayBookings', () => ({
   useEmployeeDayBookings: () => ({ data: [{ id: 'booking-1', startTime: '10:00', status: 'confirmed', client: { firstName: 'Nora', lastName: 'A' } }], isLoading: false, isError: false, refetch: jest.fn() }),
 }));
 jest.mock('react-native-calendars', () => ({ Calendar: () => null }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true, useReducedTransparency: () => false, useIncreasedContrast: () => false }));
 jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ theme: require('@/theme/tokens').buildTheme(null, 'light'), scheme: 'light' }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-native-reanimated', () => {

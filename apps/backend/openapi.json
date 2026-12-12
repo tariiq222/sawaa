@@ -11594,10 +11594,10 @@
             "type": "array"
           },
           "minServicePrice": {
-            "description": "Minimum service price in SAR",
-            "example": 250,
+            "description": "Lowest visible enabled booking option price in integer SAR halalas, or null when unavailable",
+            "example": 25000,
             "nullable": true,
-            "type": "object"
+            "type": "number"
           },
           "nameAr": {
             "description": "Arabic display name",
@@ -54969,6 +54969,14 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "showDuration": {
+                      "description": "Show option durations during appointment selection",
+                      "type": "boolean"
+                    },
+                    "showPrice": {
+                      "description": "Show option prices during appointment selection",
+                      "type": "boolean"
                     },
                     "useCustomPricing": {
                       "type": "boolean"

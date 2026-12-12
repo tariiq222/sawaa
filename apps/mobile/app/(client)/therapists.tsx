@@ -14,20 +14,13 @@ import { TherapistCard } from '@/components/features/directory/TherapistCard';
 import { useDir } from '@/hooks/useDir';
 import { useClinics, usePublicCatalog, useServicePriceFloors, useTherapists } from '@/hooks/queries';
 import { bookingStep, stepsAfterSkip } from '@/features/booking/booking-entry';
-import { applyTherapistFilters, type TherapistChip } from '@/features/therapists/therapistsFilter';
+import { applyTherapistFilters, therapistFilters, type TherapistChip } from '@/features/therapists/therapistsFilter';
 import type { PublicEmployeeItem } from '@/services/client/employees';
 import { goBackOrHome } from '@/lib/navigation';
 import { getFontName } from '@/theme/fonts';
 import { AquaBackground } from '@/theme/sawaa';
 import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-
-const CHIPS: Array<{ key: Exclude<TherapistChip, null>; labelKey: string }> = [
-  { key: 'available', labelKey: 'therapists.filters.available' },
-  { key: 'women', labelKey: 'therapists.filters.women' },
-  { key: 'remote', labelKey: 'therapists.filters.remote' },
-  { key: 'under300', labelKey: 'therapists.filters.under300' },
-];
 
 export default function TherapistsListScreen() {
   const colors = useSawaaColors();
@@ -38,8 +31,6 @@ export default function TherapistsListScreen() {
   const { t } = useTranslation();
   const f400 = getFontName(dir.locale, '400');
   const f600 = getFontName(dir.locale, '600');
-  // A specialist with future openings is still a valid result for the clinic
-  // or service the client selected. Today's availability is an opt-in filter.
   const [activeChip, setActiveChip] = useState<TherapistChip>(null);
   const [query, setQuery] = useState('');
   const therapistsQuery = useTherapists();
@@ -67,13 +58,13 @@ export default function TherapistsListScreen() {
   const clinicDirectoryFailed = clinicDirectoryRequired && clinicsFailed;
   const directoryFailed = therapistDirectoryFailed || clinicDirectoryFailed;
 
-  const filtered = useMemo(
-    () => applyTherapistFilters(list, query, activeChip),
-    [list, query, activeChip],
-  );
-
   const listIds = useMemo(() => (serviceId ? list.map((therapist) => therapist.id) : []), [list, serviceId]);
   const priceFloors = useServicePriceFloors(serviceId, listIds);
+
+  const filtered = useMemo(
+    () => applyTherapistFilters(list, query, activeChip, serviceId ? priceFloors : undefined),
+    [list, query, activeChip, serviceId, priceFloors],
+  );
 
   const timeStepParams = useCallback((employeeId: string, nextSteps: string | undefined) => ({
     serviceId: serviceId as string,
@@ -176,12 +167,12 @@ export default function TherapistsListScreen() {
         contentContainerStyle={[styles.chipsRow, { flexDirection: dir.row }]}
       >
         <Chip label={t('therapists.filters.all')} selected={activeChip === null} onPress={() => setActiveChip(null)} />
-        {CHIPS.map((chip) => (
+        {therapistFilters.map((chip) => (
           <Chip
-            key={chip.key}
-            label={t(chip.labelKey)}
-            selected={chip.key === activeChip}
-            onPress={() => setActiveChip((prev) => (prev === chip.key ? null : chip.key))}
+            key={chip}
+            label={t('therapists.filters.' + chip)}
+            selected={chip === activeChip}
+            onPress={() => setActiveChip((prev) => (prev === chip ? null : chip))}
           />
         ))}
       </LocalizedHorizontalScroll>

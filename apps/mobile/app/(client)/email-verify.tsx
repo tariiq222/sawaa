@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { SettingsScaffold } from '@/components/features/settings/SettingsScaffold';
 import { LabeledInput } from '@/components/ui/LabeledInput';
 import { AppButton } from '@/components/ui/AppButton';
+import { Tile } from '@/components/ui/Tile';
+import { sawaaSpacing } from '@/theme/sawaa/tokens';
 import { ThemedText } from '@/theme/components/ThemedText';
 import { useTheme } from '@/theme/useTheme';
 import { useDir } from '@/hooks/useDir';
@@ -17,6 +19,8 @@ import {
 import { clientEmailError } from '@/services/client-email';
 import { useAppSelector } from '@/hooks/use-redux';
 import { snoozeClientEmailPrompt } from '@/features/auth/client-email-snooze';
+
+const tileStyle = { gap: sawaaSpacing.md, marginBottom: sawaaSpacing.bento };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -116,11 +120,13 @@ export default function EmailVerifyScreen() {
     : status.data?.status === 'pending' ? t('profile.email.confirmTitle') : t('profile.email.addTitle');
   return <SettingsScaffold title={title} keyboardSafe>
     {step === 'enter' && <>
+      <Tile variant="glass" padding={sawaaSpacing.lg} style={tileStyle}>
       <ThemedText variant="body">{t('profile.email.intro')}</ThemedText>
       <LabeledInput label={t('profile.email.label')} value={email} onChangeText={value => { setEmail(value); setError(''); }}
         dir={dir} keyboardType="email-address" textContentType="emailAddress" autoComplete="email"
         autoCapitalize="none" autoCorrect={false} editable={!pending}
         inputStyle={{ writingDirection: 'ltr', textAlign: 'left' }} />
+      </Tile>
       <AppButton label={t('profile.email.sendCode')} onPress={() => { void send(); }}
         loading={pending} disabled={pending || retrySeconds > 0} />
       {isPrompt && <View style={{ gap: 8 }}>
@@ -129,12 +135,14 @@ export default function EmailVerifyScreen() {
       </View>}
     </>}
     {step === 'code' && <>
+      <Tile variant="glass" padding={sawaaSpacing.lg} style={tileStyle}>
       <ThemedText variant="body">{t('profile.email.codeSentTo', { email: maskedEmail })}</ThemedText>
       <LabeledInput label={t('profile.email.codeLabel')} dir={dir} value={code}
         onChangeText={value => { setCode(value.replace(/[^0-9]/g, '').slice(0, 6)); setError(''); }}
         keyboardType="number-pad" maxLength={6} textContentType="oneTimeCode" autoComplete="one-time-code"
         editable={!pending && !expired}
         inputStyle={{ writingDirection: 'ltr', textAlign: 'center', fontSize: 26, letterSpacing: 8 }} />
+      </Tile>
       {expired && <ThemedText accessibilityRole="alert">{t('profile.email.expiredCode')}</ThemedText>}
       <AppButton label={t('profile.email.confirm')} onPress={() => { void confirm(); }} loading={pending}
         disabled={pending || expired || code.length !== 6} />

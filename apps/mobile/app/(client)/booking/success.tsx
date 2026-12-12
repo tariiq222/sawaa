@@ -1,25 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { Easing, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, Check, CircleAlert, Clock, Hash, User, type LucideIcon } from 'lucide-react-native';
 
-import {
-  AquaBackground,
-  sawaaRadius,
-  sawaaSpacing,
-  sawaaType,
-  withAlpha,
-} from '@/theme/sawaa';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
+import { useTheme } from '@/theme/useTheme';
 import { Glass } from '@/theme/components/Glass';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { InfoRows, type InfoRow } from '@/components/ui/InfoRows';
 import { SecondaryButton } from '@/components/ui/SecondaryButton';
 import { FloatingCta } from '@/components/ui/FloatingCta';
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
 import { useDir } from '@/hooks/useDir';
 import { useTranslation } from 'react-i18next';
 import { formatWeekdayDateTime } from '@/lib/session-format';
@@ -38,6 +33,8 @@ function shortBookingRef(id: string): string {
 
 export default function BookingSuccessScreen() {
   const colors = useSawaaColors();
+  const { scheme } = useTheme();
+  const selectionRole = getSawaaRoles(scheme).selection;
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -183,14 +180,39 @@ export default function BookingSuccessScreen() {
   const StatusIcon: LucideIcon = effectivePhase === 'failed' || effectivePhase === 'cancelled' ? CircleAlert : effectivePhase === 'confirmed' ? Check : Clock;
   const isConfirmed = effectivePhase === 'confirmed';
 
+  const footer = (
+    <FloatingCta onHeightChange={setFooterHeight}>
+      {effectivePhase === 'pending' ? (
+        <PrimaryButton
+          label={t('booking.checkAgain')}
+          onPress={checkPaymentAndBookingAgain}
+          fontFamily={f700}
+        />
+      ) : effectivePhase === 'failed' ? (
+        <PrimaryButton
+          label={t('common.tryAgain')}
+          onPress={retryPayment}
+          fontFamily={f700}
+        />
+      ) : (
+        <PrimaryButton
+          label={t('booking.viewMyAppointments')}
+          onPress={() => router.replace('/(client)/(tabs)/appointments')}
+          fontFamily={f700}
+        />
+      )}
+      <SecondaryButton label={t('booking.backToHome')} onPress={() => router.replace('/(client)/(tabs)/home')} />
+    </FloatingCta>
+  );
+
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView testID="booking-success-scroll" style={{ flex: 1 }} contentContainerStyle={[styles.container, { paddingTop: insets.top + sawaaSpacing['2xl'], paddingBottom: footerHeight + sawaaSpacing.lg }]} showsVerticalScrollIndicator={false}>
         <Animated.View entering={reduceMotion ? undefined : ZoomIn.duration(600).easing(Easing.out(Easing.cubic))}>
           {isConfirmed ? (
-            <LinearGradient colors={[colors.teal[500], colors.teal[700]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.iconCircle}>
-              <StatusIcon size={56} color={colors.teal[50]} strokeWidth={2.5} />
-            </LinearGradient>
+            <View style={[styles.iconCircle, { backgroundColor: selectionRole.fill }]}>
+              <StatusIcon size={56} color={selectionRole.foreground} strokeWidth={2.5} />
+            </View>
           ) : (
             <View style={[styles.iconCircle, { backgroundColor: withAlpha(phaseColor, 0.14), borderColor: withAlpha(phaseColor, 0.3), borderWidth: StyleSheet.hairlineWidth }]}>
               <StatusIcon size={56} color={phaseColor} strokeWidth={2.5} />
@@ -215,7 +237,7 @@ export default function BookingSuccessScreen() {
           style={styles.summaryWrap}
         >
           {loading ? (
-            <Glass radius={sawaaRadius.lg}>
+            <Glass recipe="frost" radius={sawaaRadius.tile}>
               <View style={styles.skeletonBlock}>
                 <Skeleton height={14} width="40%" />
                 <Skeleton height={14} width="70%" />
@@ -227,30 +249,7 @@ export default function BookingSuccessScreen() {
           )}
         </Animated.View>
       </ScrollView>
-
-      <FloatingCta onHeightChange={setFooterHeight}>
-        {effectivePhase === 'pending' ? (
-          <PrimaryButton
-            label={t('booking.checkAgain')}
-            onPress={checkPaymentAndBookingAgain}
-            fontFamily={f700}
-          />
-        ) : effectivePhase === 'failed' ? (
-          <PrimaryButton
-            label={t('common.tryAgain')}
-            onPress={retryPayment}
-            fontFamily={f700}
-          />
-        ) : (
-          <PrimaryButton
-            label={t('booking.viewMyAppointments')}
-            onPress={() => router.replace('/(client)/(tabs)/appointments')}
-            fontFamily={f700}
-          />
-        )}
-        <SecondaryButton label={t('booking.backToHome')} onPress={() => router.replace('/(client)/(tabs)/home')} />
-      </FloatingCta>
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 
@@ -260,7 +259,7 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
     paddingHorizontal: sawaaSpacing['2xl'],
     alignItems: 'center',
     justifyContent: 'flex-start',
-    gap: sawaaSpacing['2xl'],
+    gap: sawaaSpacing.xl,
   },
   iconCircle: {
     width: 112,
@@ -271,8 +270,8 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
   },
   textBlock: { alignItems: 'center', gap: sawaaSpacing.sm },
   title: {
-    fontSize: sawaaType.heading.fontSize,
-    lineHeight: sawaaType.heading.lineHeight,
+    fontSize: sawaaType.screenTitle.fontSize,
+    lineHeight: sawaaType.screenTitle.lineHeight,
     color: colors.ink[900],
     textAlign: 'center',
   },

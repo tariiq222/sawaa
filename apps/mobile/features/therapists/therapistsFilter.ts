@@ -1,7 +1,8 @@
 import type { PublicEmployeeItem } from '@/services/client/employees';
 import { HALALAS_PER_SAR } from '@/lib/money';
 
-export type TherapistChip = 'available' | 'women' | 'remote' | 'under300' | null;
+export const therapistFilters = ['women', 'under300'] as const;
+export type TherapistChip = typeof therapistFilters[number] | null;
 
 /** Ceiling for the «< 300 ﷼» chip, in halalas. The API reports
  *  `minServicePrice` in integer halalas, so the comparison must be in halalas
@@ -12,6 +13,7 @@ export function applyTherapistFilters(
   list: PublicEmployeeItem[],
   query: string,
   chip: TherapistChip,
+  servicePrices?: Readonly<Record<string, { price: number; currency: string }>>,
 ): PublicEmployeeItem[] {
   let result = list;
 
@@ -26,22 +28,13 @@ export function applyTherapistFilters(
     );
   }
 
-  switch (chip) {
-    case 'available':
-      result = result.filter((e) => e.isAvailableToday);
-      break;
-    case 'women':
-      result = result.filter((e) => e.gender === 'FEMALE');
-      break;
-    case 'remote':
-      result = result.filter((e) => e.employmentType === 'REMOTE');
-      break;
-    case 'under300':
-      result = result.filter(
-        (e) => e.minServicePrice !== null && e.minServicePrice < UNDER_300_SAR_IN_HALALAS,
-      );
-      break;
+  if (chip === 'women') return result.filter(person => person.gender === 'FEMALE');
+  if (chip === 'under300') {
+    return result.filter(person => {
+      const quote = servicePrices?.[person.id];
+      const price = servicePrices ? quote?.price : person.minServicePrice;
+      return (!servicePrices || quote?.currency === 'SAR') && price != null && price >= 0 && price < UNDER_300_SAR_IN_HALALAS;
+    });
   }
-
   return result;
 }

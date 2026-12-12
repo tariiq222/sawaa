@@ -21,6 +21,8 @@ export interface PractitionerBookingOption {
 }
 
 export interface PractitionerBookingOptions {
+  showPrice?: boolean;
+  showDuration?: boolean;
   useCustomPricing: boolean;
   disabledDeliveryTypes: Array<'IN_PERSON' | 'ONLINE'>;
   options: PractitionerBookingOption[];

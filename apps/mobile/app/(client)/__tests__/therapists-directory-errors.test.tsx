@@ -113,9 +113,11 @@ describe('therapist directory query failures', () => {
     expect(screen.getByText('Available therapist')).toBeTruthy();
     expect(screen.getByText('Busy therapist')).toBeTruthy();
 
-    fireEvent.press(screen.getByRole('button', { name: 'Available' }));
+    expect(screen.queryByRole('button', { name: 'Available' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remote' })).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Under 300 SAR' }));
     expect(screen.queryByText('Busy therapist')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Available' })).toHaveProp('accessibilityState', { selected: true, disabled: false });
+    expect(screen.getByRole('button', { name: 'Under 300 SAR' })).toHaveProp('accessibilityState', { selected: true, disabled: false });
 
     fireEvent.press(screen.getByRole('button', { name: 'All' }));
     expect(screen.getByText('Busy therapist')).toBeTruthy();

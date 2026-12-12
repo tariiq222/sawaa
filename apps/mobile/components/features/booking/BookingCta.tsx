@@ -21,7 +21,7 @@ interface BookingCtaProps {
   f700: string;
 }
 
-/** Step-1 action: the selected day, time and price on one caption line above «متابعة». */
+/** Time-step action sheet: the amount row, the selected day and time, then «متابعة». */
 export function BookingCta({
   selectedDay,
   selectedSlot,
@@ -37,17 +37,17 @@ export function BookingCta({
   const dayLabel = new Intl.DateTimeFormat(dir.isRTL ? 'ar-SA' : 'en-US', { calendar: 'gregory', weekday: 'short' }).format(selectedDay);
   const dayNum = dir.isRTL ? selectedDay.getDate().toLocaleString('ar-SA') : selectedDay.getDate();
   const price = chargedPrice != null && chargedPrice.trim() !== '' ? Number(chargedPrice) : NaN;
-  const parts: string[] = [];
-  if (selectedSlot) parts.push(`${dayLabel} ${dayNum} · ${formatTime(selectedSlot.startTime, dir.isRTL)}`);
-  if (Number.isFinite(price)) parts.push(formatCurrencyAmount(price, currency, dir.isRTL));
+  const summary = Number.isFinite(price)
+    ? { label: t('checkout.amount'), value: formatCurrencyAmount(price, currency, dir.isRTL) }
+    : undefined;
 
   return (
-    <FloatingCta>
-      {parts.length > 0 ? (
+    <FloatingCta summary={summary}>
+      {selectedSlot ? (
         <Text
           style={[styles.caption, { color: colors.ink[700], fontFamily: f400, textAlign: 'center', writingDirection: dir.writingDirection }]}
         >
-          {parts.join('  ·  ')}
+          {`${dayLabel} ${dayNum} · ${formatTime(selectedSlot.startTime, dir.isRTL)}`}
         </Text>
       ) : null}
       <PrimaryButton

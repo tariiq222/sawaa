@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useDir } from '@/hooks/useDir';
 import { formatDayMonth } from '@/lib/session-format';
 import { getFontName } from '@/theme/fonts';
-import { sawaaType } from '@/theme/sawaa/tokens';
+import { sawaaRadius, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 interface DateBoxProps {
@@ -35,7 +35,7 @@ export function DateBox({ iso, fallback }: DateBoxProps) {
 }
 
 const styles = StyleSheet.create({
-  box: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, flexShrink: 0 },
+  box: { width: 56, height: 56, borderRadius: sawaaRadius.cell, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, flexShrink: 0 },
   day: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight, textAlign: 'center' },
   month: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight, textAlign: 'center' },
 });

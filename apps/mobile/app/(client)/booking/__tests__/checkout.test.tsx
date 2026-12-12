@@ -18,6 +18,9 @@ jest.mock('@/hooks/queries', () => ({
   useGroupSession: (id?: string) => ({ data: id ? { title: 'Program' } : undefined }),
   useBranding: () => ({ data: { contactPhone: null } }),
 }));
+jest.mock('@/theme/useTheme', () => ({
+  useTheme: () => ({ theme: require('@/theme/tokens').buildTheme(null, 'light'), scheme: 'light' }),
+}));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 let mockScheme: 'light' | 'dark' = 'light';
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({

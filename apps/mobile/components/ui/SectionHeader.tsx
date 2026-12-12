@@ -3,8 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
-import { sawaaType } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { useTheme } from '@/theme/useTheme';
 
 interface SectionHeaderProps {
   title: string;
@@ -17,6 +18,7 @@ interface SectionHeaderProps {
 export function SectionHeader({ title, actionLabel, onActionPress }: SectionHeaderProps) {
   const colors = useSawaaColors();
   const dir = useDir();
+  const { scheme } = useTheme();
   return (
     <View style={[styles.row, { flexDirection: dir.row }]}>
       <Text
@@ -27,7 +29,7 @@ export function SectionHeader({ title, actionLabel, onActionPress }: SectionHead
       </Text>
       {actionLabel && onActionPress ? (
         <Pressable accessibilityRole="button" onPress={onActionPress} style={styles.action} hitSlop={8}>
-          <Text style={[styles.actionText, { color: colors.teal[700], fontFamily: getFontName(dir.locale, '600'), writingDirection: dir.writingDirection }]}>{actionLabel}</Text>
+          <Text style={[styles.actionText, { color: getSawaaRoles(scheme).selection.fill, fontFamily: getFontName(dir.locale, '600'), writingDirection: dir.writingDirection }]}>{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>

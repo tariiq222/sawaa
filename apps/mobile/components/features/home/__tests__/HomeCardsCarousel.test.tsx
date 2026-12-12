@@ -40,7 +40,7 @@ const getPanResponderRelease = () => {
   return callback;
 };
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: mockPush }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, values?: { current?: number; total?: number }) => key === 'home.mobileCardPage' ? `Card ${values?.current} of ${values?.total}` : key }) }));
 jest.mock('@/hooks/useDir', () => ({ useDir: () => mockDir }));
 jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => mockReduceMotion }));
@@ -119,14 +119,13 @@ describe('HomeCardsCarousel', () => {
     expect(screen.getByText('عنوان عربي')).toBeTruthy();
     expect(screen.getByText('وصف عربي')).toBeTruthy();
     fireEvent.press(screen.getByText('عنوان عربي'));
-    expect(mockPush).toHaveBeenCalledWith('/public-list/clinics');
+    expect(mockPush).toHaveBeenCalledWith('/(guest)/clinics-tab');
   });
 
   it.each([
-    ['CLINICS', '/public-list/clinics', '/(client)/clinics'],
-    ['SERVICES', '/explore', '/(client)/(tabs)/explore'],
-    ['SPECIALISTS', '/public-list/therapists', '/(client)/therapists'],
-    ['PACKAGES', '/public-list/packages', '/(client)/packages'],
+    ['CLINICS', '/(guest)/clinics-tab', '/(client)/(tabs)/clinics-tab'],
+    ['SPECIALISTS', '/(guest)/specialists-tab', '/(client)/(tabs)/specialists-tab'],
+    ['PACKAGES', '/(guest)/packages-tab', '/(client)/(tabs)/packages-tab'],
     ['PROGRAMS', '/public-list/programs', '/(client)/groups'],
   ] as const)('routes %s only to approved guest and client destinations', (destination, guestRoute, clientRoute) => {
     const screen = render(<HomeCardsCarousel cards={[card({ destination })]} signedIn={false} />);
@@ -135,6 +134,14 @@ describe('HomeCardsCarousel', () => {
     screen.rerender(<HomeCardsCarousel cards={[card({ destination })]} signedIn />);
     fireEvent.press(screen.getByRole('button', { name: 'عنوان عربي' }));
     expect(mockPush).toHaveBeenLastCalledWith(clientRoute);
+  });
+
+  it('opens the local services list for a services card', () => {
+    const onOpenServices = jest.fn();
+    const screen = render(<HomeCardsCarousel cards={[card({ destination: 'SERVICES' })]} onOpenServices={onOpenServices} />);
+    fireEvent.press(screen.getByRole('button', { name: 'عنوان عربي' }));
+    expect(onOpenServices).toHaveBeenCalledTimes(1);
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('does not make a card without a destination look or act like a button', () => {

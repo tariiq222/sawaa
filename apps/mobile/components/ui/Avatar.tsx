@@ -2,7 +2,8 @@ import React from 'react';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { View, Text, Image } from 'react-native';
-import { withAlpha } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, withAlpha } from '@/theme/sawaa/tokens';
+import { useTheme } from '@/theme/useTheme';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 interface AvatarProps {
@@ -20,7 +21,9 @@ export function Avatar({
 }: AvatarProps) {
   const { locale } = useDir();
   const colors = useSawaaColors();
-  const color = colorOverride ?? colors.teal[700];
+  const { scheme } = useTheme();
+  const roles = getSawaaRoles(scheme);
+  const color = colorOverride ?? roles.selection.fill;
   if (imageUrl) {
     return (
       <Image
@@ -48,7 +51,7 @@ export function Avatar({
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: withAlpha(color, 0.094),
+        backgroundColor: withAlpha(colorOverride ?? roles.action.fill, colorOverride ? 0.094 : 0.3),
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -57,6 +60,7 @@ export function Avatar({
         style={{
           color,
           fontSize: size * 0.35,
+          letterSpacing: 0,
           fontFamily: getFontName(locale, '700'),
         }}
       >

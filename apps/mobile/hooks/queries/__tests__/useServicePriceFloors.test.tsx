@@ -50,6 +50,21 @@ describe('useServicePriceFloors', () => {
     expect(result.current).toEqual({});
   });
 
+  it('ignores cheaper disabled channels when showing the scoped quote', async () => {
+    mockGetOptions.mockResolvedValue({ disabledDeliveryTypes: ['ONLINE'], options: [
+      { ...option(5000), deliveryType: 'ONLINE' }, { ...option(40000), deliveryType: 'IN_PERSON' },
+    ] });
+    const { result } = renderHook(() => useServicePriceFloors('s1', ['e1']), { wrapper });
+    await waitFor(() => expect(result.current.e1?.price).toBe(40000));
+  });
+
+  it('does not display a service-specific quote when pricing is hidden', async () => {
+    mockGetOptions.mockResolvedValue({ showPrice: false, options: [option(18000)] });
+    const { result } = renderHook(() => useServicePriceFloors('s1', ['e1']), { wrapper });
+    await waitFor(() => expect(client.getQueryState(['booking-options', 's1', 'e1'])?.status).toBe('success'));
+    expect(result.current.e1).toBeUndefined();
+  });
+
   it('sends no request without a service id', () => {
     const ids = ['e1'];
     const { result } = renderHook(() => useServicePriceFloors(undefined, ids), { wrapper });
