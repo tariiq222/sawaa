@@ -340,7 +340,7 @@ export class PublicEmployeeResponseDto {
   @ApiProperty({ description: 'Public rating count', example: 18 })
   ratingCount!: number;
 
-  @ApiPropertyOptional({ description: 'Minimum service price in SAR', example: 250, nullable: true })
+  @ApiPropertyOptional({ type: Number, description: 'Lowest visible enabled booking option price in integer SAR halalas, or null when unavailable', example: 25000, nullable: true })
   minServicePrice!: number | null;
 
   @ApiProperty({ description: 'Whether employee has availability today', example: true })

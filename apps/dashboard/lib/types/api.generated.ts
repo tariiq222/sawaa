@@ -13683,10 +13683,10 @@ export interface components {
              */
             languages: string[];
             /**
-             * @description Minimum service price in SAR
-             * @example 250
+             * @description Lowest visible enabled booking option price in integer SAR halalas, or null when unavailable
+             * @example 25000
              */
-            minServicePrice?: Record<string, never> | null;
+            minServicePrice?: number | null;
             /**
              * @description Arabic display name
              * @example أحمد الغامدي
@@ -45158,6 +45158,10 @@ export interface operations {
                             label?: string | null;
                             price?: number;
                         }[];
+                        /** @description Show option durations during appointment selection */
+                        showDuration?: boolean;
+                        /** @description Show option prices during appointment selection */
+                        showPrice?: boolean;
                         useCustomPricing?: boolean;
                     };
                 };

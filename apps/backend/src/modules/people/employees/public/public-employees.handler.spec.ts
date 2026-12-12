@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { quotedService } from '../../../../../test/fixtures/directory-price.fixture';
 import { Test } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database';
@@ -91,12 +92,12 @@ describe('Public employees handlers', () => {
   it('computes minServicePrice from linked services', async () => {
     prisma.employee.findMany.mockResolvedValue([BASE_EMPLOYEE]);
     prisma.employeeService.findMany.mockResolvedValue([
-      { employeeId: 'e1', serviceId: 's1' },
-      { employeeId: 'e1', serviceId: 's2' },
+      { id: 'assignment', disabledDeliveryTypes: [], useCustomPricing: false, employeeId: 'e1', serviceId: 's1' },
+      { id: 'assignment', disabledDeliveryTypes: [], useCustomPricing: false, employeeId: 'e1', serviceId: 's2' },
     ]);
     prisma.service.findMany.mockResolvedValue([
-      { id: 's1', price: '350' },
-      { id: 's2', price: '200' },
+      quotedService('s1', 350),
+      quotedService('s2', 200),
     ]);
     const [emp] = await listHandler.execute();
     expect(emp.minServicePrice).toBe(200);
@@ -135,5 +136,46 @@ describe('Public employees handlers', () => {
         select: expect.objectContaining({ gender: true, employmentType: true }),
       }),
     );
+  });
+});
+
+describe('public directory prices match the practitioner booking options', () => {
+  const defaultLink = { id: 'link', employeeId: 'e1', serviceId: 's1', isActive: true, disabledDeliveryTypes: [] as string[], useCustomPricing: false };
+  const config = { deliveryType: 'ONLINE', price: 37000 };
+  const option = { id: 'duration', deliveryType: 'ONLINE', price: 32000, currency: 'SAR', employeeServiceId: null, employeeOptions: [] };
+  const direct = { id: 's1', isHidden: true, currency: 'SAR', price: 0, bookingConfigs: [config], durationOptions: [option] };
+
+  it.each([
+    ['inherited duration', defaultLink, direct, 32000],
+    ['config fallback', defaultLink, { ...direct, durationOptions: [] }, 37000],
+    ['disabled type', { ...defaultLink, disabledDeliveryTypes: ['ONLINE'] }, direct, null],
+    ['hidden price', defaultLink, { ...direct, hidePriceOnBooking: true }, null],
+    ['no active config', defaultLink, { ...direct, bookingConfigs: [] }, null],
+    ['custom without an owned duration', { ...defaultLink, useCustomPricing: true }, direct, null],
+    ['custom duration', { ...defaultLink, useCustomPricing: true }, { ...direct, durationOptions: [
+      option, { ...option, employeeServiceId: 'other', price: 1000 }, { ...option, employeeServiceId: 'link', price: 49000 },
+    ] }, 49000],
+    ['scoped override', defaultLink, { ...direct, durationOptions: [{ ...option, employeeOptions: [
+      { employeeServiceId: 'other', priceOverride: 1000 }, { employeeServiceId: 'link', priceOverride: 21000 },
+    ] }] }, 21000],
+    ['visible service base is not a quote', defaultLink, { ...direct, isHidden: false, price: 100 }, 32000],
+    ['non-SAR quote is not SAR', defaultLink, { ...direct, durationOptions: [{ ...option, currency: 'USD' }] }, null],
+  ] as const)('uses %s in list and detail without exposing an internal base price', async (_, link, service, expected) => {
+    const many = (data: unknown[]) => ({ findMany: jest.fn().mockResolvedValue(data) });
+    const db = {
+      employee: { ...many([BASE_EMPLOYEE]), findFirst: jest.fn().mockResolvedValue(BASE_EMPLOYEE) },
+      rating: { groupBy: jest.fn().mockResolvedValue([]), aggregate: jest.fn().mockResolvedValue({ _avg: { score: null }, _count: { _all: 0 } }) },
+      employeeBranch: many([]), employeeAvailability: many([]), employeeService: many([link]), service: many([service]),
+    };
+    const configService = new ConfigService();
+    const [row] = await new ListPublicEmployeesHandler(db as never, configService).execute({ includeDirectClinics: true });
+    const detail = await new GetPublicEmployeeHandler(db as never, configService).execute('ahmed', { includeDirectClinics: true });
+    expect([row.minServicePrice, detail.minServicePrice]).toEqual([expected, expected]);
+    for (const [q] of db.employeeService.findMany.mock.calls) expect(q.where.isActive).toBe(true);
+    for (const [q] of db.service.findMany.mock.calls) {
+      expect(q.select.bookingConfigs.where).toMatchObject({ isActive: true });
+      expect(q.select.durationOptions.where).toMatchObject({ isActive: true });
+      expect(q.select.durationOptions.select.employeeOptions.where).toMatchObject({ isActive: true });
+    }
   });
 });
