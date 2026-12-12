@@ -5,7 +5,11 @@ import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'ex
 import { LinearGradient } from 'expo-linear-gradient';
 import { useReducedTransparency, useIncreasedContrast, useReduceMotion } from '../../hooks/useA11y';
 import { useTheme } from '../useTheme';
-import { sawaaBlur, getSawaaColors, getSawaaRoles, sawaaRadius } from './tokens';
+import {
+  sawaaBlur, getSawaaColors, getSawaaRoles, sawaaRadius,
+  getGlassRecipe, getGlassShadowStyle, type GlassRecipeName,
+} from './tokens';
+import { useBlurTarget } from './BlurTargetContext';
 
 type SurfaceVariant = 'base' | 'strong' | 'soft' | 'dark';
 export type GlassSurfaceVariant = SurfaceVariant | 'regular' | 'clear';
@@ -22,7 +26,21 @@ export type GlassSurfaceProps = Omit<PressableProps, 'style' | 'children' | 'onP
   interactive?: boolean;
   pressed?: boolean;
   onPress?: PressableProps['onPress'];
+  /**
+   * Named glass material (see glassRecipes.ts). When set, the surface ignores
+   * `variant`/`material` and renders the recipe instead.
+   */
+  recipe?: GlassRecipeName;
+  /**
+   * With a `recipe`: true = real backdrop blur, for surfaces that content scrolls
+   * under (tab bar, floating sheet). False = static glass: tint, border and iOS
+   * shadow, no blur. Radius, padding and style apply as for the legacy surface.
+   */
+  live?: boolean;
 };
+
+/** These recipes sit on dark material, so their blur uses the dark tint. */
+const DARK_BLUR_RECIPES: readonly GlassRecipeName[] = ['onFeature', 'photoChip'];
 
 function toSurfaceVariant(variant: GlassSurfaceVariant): SurfaceVariant {
   if (variant === 'regular') return 'base';
@@ -51,6 +69,8 @@ export function GlassSurface({
   delayLongPress,
   disabled,
   pressed: pressedOverride,
+  recipe,
+  live = false,
   ...viewProps
 }: GlassSurfaceProps) {
   const surfaceVariant = toSurfaceVariant(variant);
@@ -59,6 +79,7 @@ export function GlassSurface({
   const increasedContrast = useIncreasedContrast();
   const reduceMotion = useReduceMotion();
   const { theme, scheme } = useTheme();
+  const blurTarget = useBlurTarget();
   const glassScheme = isDark || scheme === 'dark' ? 'dark' : 'light';
   const colors = getSawaaColors(glassScheme);
   const fillMap = {
@@ -92,6 +113,97 @@ export function GlassSurface({
   const [pressedInternal, setPressedInternal] = useState(false);
   const pressed = pressedOverride ?? pressedInternal;
   const flat = StyleSheet.flatten(style) ?? {};
+  const pressTransform: ViewStyle | undefined = usePressable && pressed && !reduceMotion
+    ? { transform: [{ scale: 0.96 }] }
+    : undefined;
+  const wrapperTransition = Platform.OS === 'web' && usePressable && !reduceMotion
+    ? { transition: 'transform 220ms cubic-bezier(0.2,0.9,0.25,1)', cursor: 'pointer' } as ViewStyle
+    : null;
+  const handlePressIn: NonNullable<GlassSurfaceProps['onPressIn']> = (event) => {
+    setPressedInternal(true);
+    onPressIn?.(event);
+  };
+  const handlePressOut: NonNullable<GlassSurfaceProps['onPressOut']> = (event) => {
+    setPressedInternal(false);
+    onPressOut?.(event);
+  };
+
+  if (recipe) {
+    const def = getGlassRecipe(recipe, glassScheme);
+    const androidBlur = Platform.OS === 'android' && Number(Platform.Version) >= 31 && blurTarget != null;
+    const canBlur = live && !reduceTransparency && def.blur > 0 && (Platform.OS !== 'android' || androidBlur);
+    // Live but unable to blur (old Android, no target): a denser tint stands in.
+    const tintFill = reduceTransparency ? def.opaque
+      : live && !canBlur && def.blur > 0 ? def.raisedFill
+      : def.fill;
+    const borderColor = increasedContrast ? def.foreground
+      : reduceTransparency ? def.opaqueBorder : def.border;
+    const borderWidth = increasedContrast ? 2 : borderColor ? 1 : 0;
+    const shadow = Platform.OS === 'ios' && def.shadow ? getGlassShadowStyle(def.shadow, glassScheme) : null;
+    const recipeStyle = [
+      { borderRadius: radius, position: 'relative' } as ViewStyle,
+      style,
+      shadow,
+      pressTransform,
+      wrapperTransition,
+    ];
+    const recipeBody = (
+      <>
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, {
+            borderRadius: radius, overflow: 'hidden', borderWidth, borderColor: borderColor ?? 'transparent',
+          }]}
+        >
+          {canBlur ? (
+            <BlurView
+              intensity={def.blur}
+              tint={DARK_BLUR_RECIPES.includes(recipe) ? 'dark' : glassScheme}
+              blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : undefined}
+              blurTarget={Platform.OS === 'android' ? blurTarget ?? undefined : undefined}
+              style={StyleSheet.absoluteFill}
+            />
+          ) : null}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: tintFill }]} />
+          {tint && !reduceTransparency ? (
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: tint }]} />
+          ) : null}
+          {def.highlight && !reduceTransparency ? (
+            <View
+              style={{
+                position: 'absolute', top: 0, height: 1, left: radius / 2, right: radius / 2,
+                backgroundColor: def.highlight,
+              }}
+            />
+          ) : null}
+        </View>
+        <View style={[
+          { position: 'relative', zIndex: 1, flexGrow: 1, flexShrink: 1, borderRadius: radius, overflow: 'hidden' },
+          flat.gap != null && { gap: flat.gap },
+          flat.flexDirection != null && { flexDirection: flat.flexDirection },
+          flat.alignItems != null && { alignItems: flat.alignItems },
+          flat.justifyContent != null && { justifyContent: flat.justifyContent },
+          padding !== undefined && { padding },
+        ]}>{children}</View>
+      </>
+    );
+    return usePressable ? (
+      <Pressable
+        {...viewProps}
+        disabled={disabled}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        delayLongPress={delayLongPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        accessibilityRole={viewProps.accessibilityRole ?? 'button'}
+        style={recipeStyle}
+      >
+        {recipeBody}
+      </Pressable>
+    ) : <View {...viewProps} style={recipeStyle}>{recipeBody}</View>;
+  }
+
   const containerStyle: ViewStyle = {
     borderRadius: radius,
     position: 'relative',
@@ -103,12 +215,6 @@ export function GlassSurface({
     backgroundColor: reduceTransparency ? opaqueSurface
       : useGlass ? (Platform.OS === 'android' ? fallbackFill : 'transparent') : solidFill,
   };
-  const pressTransform: ViewStyle | undefined = usePressable && pressed && !reduceMotion
-    ? { transform: [{ scale: 0.96 }] }
-    : undefined;
-  const wrapperTransition = Platform.OS === 'web' && usePressable && !reduceMotion
-    ? { transition: 'transform 220ms cubic-bezier(0.2,0.9,0.25,1)', cursor: 'pointer' } as ViewStyle
-    : null;
   const wrapperStyle = [
     containerStyle,
     style,
@@ -163,15 +269,6 @@ export function GlassSurface({
       ]}>{children}</View>
     </>
   );
-  const handlePressIn: NonNullable<GlassSurfaceProps['onPressIn']> = (event) => {
-    setPressedInternal(true);
-    onPressIn?.(event);
-  };
-  const handlePressOut: NonNullable<GlassSurfaceProps['onPressOut']> = (event) => {
-    setPressedInternal(false);
-    onPressOut?.(event);
-  };
-
   if (usePressable) {
     return (
       <Pressable
