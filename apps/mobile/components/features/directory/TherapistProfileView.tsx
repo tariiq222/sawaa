@@ -8,7 +8,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { FloatingCta } from '@/components/ui/FloatingCta';
 import { GlassSegmented } from '@/components/ui/GlassSegmented';
 import { InfoRows, type InfoRow } from '@/components/ui/InfoRows';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useDir } from '@/hooks/useDir';
@@ -17,8 +17,9 @@ import { getProfileBookingGroups, getProfileBookingServices } from '@/lib/clinic
 import type { PublicCatalogRaw, PublicService } from '@/services/client/catalog';
 import type { PublicEmployeeItem } from '@/services/client/employees';
 import { getFontName } from '@/theme/fonts';
+import { BlurTarget, BlurTargetProvider } from '@/theme/sawaa/BlurTargetContext';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
-import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { useTheme } from '@/theme/useTheme';
 
@@ -176,7 +177,9 @@ export function TherapistProfileView({
   };
 
   return (
+    <BlurTargetProvider>
     <View style={styles.root}>
+      <BlurTarget style={styles.target}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: employee ? footerHeight + sawaaSpacing.lg : insets.bottom + sawaaSpacing.lg }]}
         showsVerticalScrollIndicator={false}
@@ -201,11 +204,11 @@ export function TherapistProfileView({
             />
             {catalogError ? <ErrorState onRetry={onRetryCatalog} /> : activeTab === 'about' ? (
               <View style={styles.aboutTab}>
-                <Glass variant="strong" radius={sawaaRadius.lg} style={styles.aboutCard}>
+                <Tile>
                   <Text style={[styles.about, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>
                     {bio ?? t('employeeProfile.noBio')}
                   </Text>
-                </Glass>
+                </Tile>
                 {aboutRows.length > 0 ? <InfoRows rows={aboutRows} /> : null}
               </View>
             ) : servicesTab}
@@ -216,6 +219,7 @@ export function TherapistProfileView({
           </Text>
         ) : null}
       </ScrollView>
+      </BlurTarget>
       {employee && !employeeError ? (
         <FloatingCta onHeightChange={setFooterHeight}>
           {hint ? <Text style={[styles.hint, { color: colors.ink[700], fontFamily: f400 }]}>{hint}</Text> : null}
@@ -229,13 +233,14 @@ export function TherapistProfileView({
         </FloatingCta>
       ) : null}
     </View>
+    </BlurTargetProvider>
   );
 }
 
 const styles = StyleSheet.create({
   aboutTab: { gap: sawaaSpacing.md },
-  aboutCard: { padding: sawaaSpacing.lg },
   root: { flex: 1 },
+  target: { flex: 1 },
   scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.xl },
   section: { gap: sawaaSpacing.xl },
   group: { gap: sawaaSpacing.md },

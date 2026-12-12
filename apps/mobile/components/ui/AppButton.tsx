@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, type AccessibilityState, StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { useTheme } from '@/theme/useTheme';
@@ -15,6 +15,8 @@ export interface AppButtonProps {
   loading?: boolean;
   icon?: React.ReactNode;
   accessibilityLabel?: string;
+  /** Merged with the disabled/busy state the button already reports. */
+  accessibilityState?: AccessibilityState;
   testID?: string;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
@@ -31,7 +33,7 @@ export interface AppButtonProps {
  * and soft are text-style; danger stays a solid fill.
  */
 export function AppButton({ label, onPress, variant = 'primary', size = 'md', disabled, loading,
-  icon, accessibilityLabel, testID, style, labelStyle, textStyle, fontFamily, minHeight, height,
+  icon, accessibilityLabel, accessibilityState, testID, style, labelStyle, textStyle, fontFamily, minHeight, height,
   tone = 'brand' }: AppButtonProps) {
   const { scheme } = useTheme();
   const dir = useDir();
@@ -76,7 +78,7 @@ export function AppButton({ label, onPress, variant = 'primary', size = 'md', di
   const a11y = {
     accessibilityRole: 'button',
     accessibilityLabel: accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
-    accessibilityState: { disabled: inactive, busy },
+    accessibilityState: { ...accessibilityState, disabled: inactive, busy },
     testID,
   } as const;
 
