@@ -3,12 +3,12 @@ import { Image, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Bell, CalendarCheck, CalendarPlus, type LucideIcon } from 'lucide-react-native';
 
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { ThemedText } from '@/theme/components/ThemedText';
 import { AppButton } from '@/components/ui/AppButton';
 import { useDir } from '@/hooks/useDir';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
+import { sawaaSpacing } from '@/theme/sawaa/tokens';
 
 const BENEFITS: { key: string; icon: LucideIcon }[] = [
   { key: 'guest.benefitBook', icon: CalendarPlus },
@@ -22,7 +22,7 @@ export function GuestWelcomeCard({ onSignIn }: { onSignIn: () => void }) {
   const dir = useDir();
   const colors = useSawaaColors();
   return (
-    <Glass variant="strong" radius={sawaaRadius.lg} style={styles.card}>
+    <Tile padding={sawaaSpacing.lg} style={styles.card}>
       <View style={[styles.heading, { flexDirection: dir.row }]}>
         <Image source={require('@/assets/sawa/logo.png')} resizeMode="contain" accessible={false} style={styles.logo} />
         <ThemedText variant="subheading" style={styles.title}>{t('guest.welcomeTitle')}</ThemedText>
@@ -36,12 +36,12 @@ export function GuestWelcomeCard({ onSignIn }: { onSignIn: () => void }) {
         ))}
       </View>
       <AppButton label={t('guest.signInOrRegister')} onPress={onSignIn} />
-    </Glass>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: sawaaSpacing.lg, gap: sawaaSpacing.lg },
+  card: { gap: sawaaSpacing.lg },
   heading: { alignItems: 'center', gap: sawaaSpacing.md },
   logo: { width: 48, height: 48 },
   title: { flex: 1, minWidth: 0, flexShrink: 1 },
