@@ -42,7 +42,7 @@ export function PackageBranchPicker({ branches, branchId, loading, error, onSele
         {branches.map((branch) => {
           const selected = branch.id === branchId;
           return (
-            <Pressable key={branch.id} onPress={() => onSelect(branch.id)} accessibilityRole="radio" accessibilityLabel={dir.isRTL ? branch.nameAr : branch.nameEn ?? branch.nameAr} accessibilityState={{ selected }}><Glass radius={sawaaRadius.sm} variant={selected ? 'strong' : 'regular'} style={[styles.branch, selected && styles.selected]}>
+            <Pressable key={branch.id} onPress={() => onSelect(branch.id)} accessibilityRole="radio" accessibilityLabel={dir.isRTL ? branch.nameAr : branch.nameEn ?? branch.nameAr} accessibilityState={{ selected }}><Glass radius={sawaaRadius.cell} variant={selected ? 'strong' : 'regular'} style={[styles.branch, selected && styles.selected]}>
               <Text style={[styles.branchName, { fontFamily: f600, textAlign: dir.textAlign }]}>{dir.isRTL ? branch.nameAr : branch.nameEn ?? branch.nameAr}</Text>
               {branch.city ? <Text style={[styles.city, { fontFamily: f400, textAlign: dir.textAlign }]}>{branch.city}</Text> : null}
               {selected ? <Check size={18} color={sawaaColors.teal[700]} /> : null}

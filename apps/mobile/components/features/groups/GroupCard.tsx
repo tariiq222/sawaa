@@ -9,10 +9,10 @@ import { Pill } from '@/components/ui/Pill';
 import { useDir } from '@/hooks/useDir';
 import { formatHalalasPrice, formatTimeOfDay } from '@/lib/session-format';
 import type { GroupSession } from '@/services/client/group-sessions';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { getFontName } from '@/theme/fonts';
 import { PrimaryButton } from '@/theme/sawaa';
-import { sawaaRadius, sawaaType } from '@/theme/sawaa/tokens';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 interface GroupCardProps {
@@ -45,7 +45,7 @@ export function GroupCard({ group, onOpen, contactPhone, publicPreview = false }
   };
 
   return (
-    <Glass variant="strong" radius={sawaaRadius.lg} style={styles.card}>
+    <Tile style={styles.card}>
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
@@ -91,12 +91,12 @@ export function GroupCard({ group, onOpen, contactPhone, publicPreview = false }
       ) : (
         <PrimaryButton label={t('guest.viewDetails')} onPress={onOpen} fontFamily={getFontName(dir.locale, '700')} />
       )}
-    </Glass>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 16, gap: 12 },
+  card: { gap: sawaaSpacing.md },
   body: { gap: 12 },
   top: { alignItems: 'center', gap: 12 },
   titleBlock: { flex: 1, minWidth: 0, gap: 2 },

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
 import { BookingStepHeader } from '@/components/features/booking/BookingStepHeader';
 import { GroupOverview } from '@/components/features/groups/GroupOverview';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -16,7 +17,7 @@ import { useDir } from '@/hooks/useDir';
 import { goBackOrHome } from '@/lib/navigation';
 import { getFontName } from '@/theme/fonts';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
-import { AquaBackground, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 /**
@@ -42,34 +43,7 @@ export function GroupDetailsStep({ id }: { id?: string }) {
     router.push({ pathname: groupStepPath('confirm', signedIn), params: { id } });
   };
 
-  return (
-    <AquaBackground>
-      <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: group ? footerHeight + sawaaSpacing.lg : insets.bottom + sawaaSpacing.lg }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <BookingStepHeader
-          step={1}
-          total={GROUP_FLOW_STEPS}
-          title={t('groups.title')}
-          onBack={() => (signedIn ? goBackOrHome(router, '/(client)/(tabs)/home') : goBackOrHome(router))}
-        />
-        {groupQuery.isLoading ? (
-          <Skeleton height={180} radius={sawaaRadius.xl} />
-        ) : groupQuery.isError || !group ? (
-          <EmptyState
-            icon="cloud-offline-outline"
-            tone="danger"
-            title={t('groups.loadError')}
-            actionLabel={t('common.retry')}
-            onAction={() => { void groupQuery.refetch(); }}
-          />
-        ) : (
-          <GroupOverview group={group} />
-        )}
-      </ScrollView>
-
-      {group ? (
+  const footer = group ? (
         <FloatingCta onHeightChange={setFooterHeight}>
           {group.isFull ? (
             <View style={styles.fullBlock}>
@@ -84,13 +58,40 @@ export function GroupDetailsStep({ id }: { id?: string }) {
             <PrimaryButton label={t('common.continue')} onPress={onContinue} fontFamily={f700} />
           )}
         </FloatingCta>
-      ) : null}
-    </AquaBackground>
+      ) : null;
+
+  return (
+    <BookingScreenFrame footer={footer}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: group ? footerHeight + sawaaSpacing.lg : insets.bottom + sawaaSpacing.lg }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <BookingStepHeader
+          step={1}
+          total={GROUP_FLOW_STEPS}
+          title={t('groups.title')}
+          onBack={() => (signedIn ? goBackOrHome(router, '/(client)/(tabs)/home') : goBackOrHome(router))}
+        />
+        {groupQuery.isLoading ? (
+          <Skeleton height={180} radius={sawaaRadius.tile} />
+        ) : groupQuery.isError || !group ? (
+          <EmptyState
+            icon="cloud-offline-outline"
+            tone="danger"
+            title={t('groups.loadError')}
+            actionLabel={t('common.retry')}
+            onAction={() => { void groupQuery.refetch(); }}
+          />
+        ) : (
+          <GroupOverview group={group} />
+        )}
+      </ScrollView>
+    </BookingScreenFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.xl },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
   fullBlock: { gap: sawaaSpacing.md },
   fullHint: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
 });

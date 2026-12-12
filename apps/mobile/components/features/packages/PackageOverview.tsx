@@ -8,10 +8,12 @@ import { useDir } from '@/hooks/useDir';
 import { formatCurrencyAmount } from '@/lib/currency-display';
 import { packageGrossHalalas, packageVatHalalas, packageVatRate } from '@/lib/package-vat';
 import type { ClientPackageFamily } from '@/services/client/packages';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { getFontName } from '@/theme/fonts';
-import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { GlassSurface } from '@/theme/sawaa/GlassSurface';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { useTheme } from '@/theme/useTheme';
 
 interface PackageOverviewProps {
   family: ClientPackageFamily;
@@ -30,6 +32,8 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
   const { t } = useTranslation();
   const dir = useDir();
   const colors = useSawaaColors();
+  const { scheme } = useTheme();
+  const selection = getSawaaRoles(scheme).selection;
   const f400 = getFontName(dir.locale, '400');
   const f600 = getFontName(dir.locale, '600');
   const f700 = getFontName(dir.locale, '700');
@@ -40,15 +44,16 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
 
   return (
     <View style={styles.wrap}>
-      <Glass variant="strong" radius={sawaaRadius.xl} style={styles.hero}>
+      <Tile variant="glass" style={styles.hero}>
         {family.imageUrl ? <Image source={{ uri: family.imageUrl }} resizeMode="cover" style={styles.image} /> : null}
         <Text style={[styles.title, { color: colors.ink[900], fontFamily: f700, textAlign: dir.textAlign }]}>{localName(family)}</Text>
         {description ? (
           <Text style={[styles.body, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>{description}</Text>
         ) : null}
         <Text style={[styles.hint, { color: colors.ink[500], fontFamily: f400, textAlign: dir.textAlign }]}>{t('packages.intro')}</Text>
-      </Glass>
+      </Tile>
 
+      <Tile variant="glass" style={styles.options}>
       <SectionHeader title={t(family.options.length > 1 ? 'packages.optionsTitle' : 'packages.optionTitle')} />
       {family.options.map((option) => {
         const net = option.price.finalPrice;
@@ -61,11 +66,18 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
           sessions: group.sessions.map((session, position) => ({ position, durationMins: 0, deliveryType: session.deliveryType })),
         }));
         const selected = selectable && option.id === selectedOptionId;
+        const ink = selected ? selection.foreground : colors.ink[900];
+        const soft = selected ? selection.foreground : colors.ink[700];
+        const price = selected ? selection.foreground : colors.teal[700];
+        const rule = selected ? withAlpha(selection.foreground, 0.3) : colors.ink[400];
         return (
-          <Glass
+          <GlassSurface
             key={option.id}
-            radius={sawaaRadius.lg}
-            style={[styles.option, selected && { borderWidth: 2, borderColor: colors.teal[600] }]}
+            recipe="inset"
+            radius={sawaaRadius.cell}
+            padding={sawaaSpacing.md}
+            tint={selected ? selection.fill : undefined}
+            style={styles.option}
             {...(selectable ? {
               onPress: () => onSelectOption?.(option.id),
               accessibilityLabel: localName(option),
@@ -74,11 +86,11 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
             } : {})}
           >
             <View style={[styles.optionRow, { flexDirection: dir.row }]}>
-              <Text style={[styles.optionName, { color: colors.ink[900], fontFamily: f700, textAlign: dir.textAlign }]}>{localName(option)}</Text>
-              <Text style={[styles.optionPrice, { color: colors.teal[700], fontFamily: f700 }]}>{formatCurrencyAmount(packageGrossHalalas(net, vatRate), 'SAR', dir.isRTL)}</Text>
+              <Text style={[styles.optionName, { color: ink, fontFamily: f700, textAlign: dir.textAlign }]}>{localName(option)}</Text>
+              <Text style={[styles.optionPrice, { color: price, fontFamily: f700 }]}>{formatCurrencyAmount(packageGrossHalalas(net, vatRate), 'SAR', dir.isRTL)}</Text>
             </View>
             {vatRate > 0 ? (
-              <Text style={[styles.meta, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>
+              <Text style={[styles.meta, { color: soft, fontFamily: f400, textAlign: dir.textAlign }]}>
                 {t('packages.vatIncluded')} · {t('packages.vatBreakdown', {
                   net: formatCurrencyAmount(net, 'SAR', dir.isRTL),
                   vat: formatCurrencyAmount(packageVatHalalas(net, vatRate), 'SAR', dir.isRTL),
@@ -86,15 +98,15 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
               </Text>
             ) : null}
             <View style={[styles.check, { flexDirection: dir.row }]}>
-              <Check size={18} color={colors.teal[700]} strokeWidth={2.25} />
-              <Text style={[styles.meta, { flex: 1, color: colors.ink[900], fontFamily: f400, textAlign: dir.textAlign }]}>{t('packages.sessionCount', { count: option.sessionCount })}</Text>
+              <Check size={18} color={price} strokeWidth={2.25} />
+              <Text style={[styles.meta, { flex: 1, color: ink, fontFamily: f400, textAlign: dir.textAlign }]}>{t('packages.sessionCount', { count: option.sessionCount })}</Text>
             </View>
             {groups.map((group) => (
-              <View key={group.key} style={[styles.group, { borderTopColor: colors.ink[400] }]}>
-                <Text style={[styles.meta, { color: colors.ink[700], fontFamily: f600, textAlign: dir.textAlign }]}>
+              <View key={group.key} style={[styles.group, { borderTopColor: rule }]}>
+                <Text style={[styles.meta, { color: soft, fontFamily: f600, textAlign: dir.textAlign }]}>
                   {group.label || t('packages.groupLabel', { key: group.key })}
                 </Text>
-                <Text style={[styles.meta, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>
+                <Text style={[styles.meta, { color: soft, fontFamily: f400, textAlign: dir.textAlign }]}>
                   {group.serviceNameAr || group.serviceNameEn
                     ? t('packages.groupComposition', {
                       sessions: group.sessions.length,
@@ -108,21 +120,23 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
                 </Text>
               </View>
             ))}
-          </Glass>
+          </GlassSurface>
         );
       })}
+      </Tile>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: sawaaSpacing.md },
-  hero: { padding: sawaaSpacing.lg, gap: sawaaSpacing.sm },
-  image: { width: '100%', height: 160, borderRadius: sawaaRadius.lg, marginBottom: sawaaSpacing.xs },
+  wrap: { gap: sawaaSpacing.flow },
+  hero: { gap: sawaaSpacing.sm },
+  options: { gap: sawaaSpacing.flow },
+  image: { width: '100%', height: 160, borderRadius: sawaaRadius.cell, marginBottom: sawaaSpacing.xs },
   title: { fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight },
   body: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   hint: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
-  option: { padding: sawaaSpacing.lg, gap: sawaaSpacing.sm },
+  option: { gap: sawaaSpacing.sm },
   optionRow: { alignItems: 'center', justifyContent: 'space-between', gap: sawaaSpacing.md },
   optionName: { flex: 1, minWidth: 0, fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
   optionPrice: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
