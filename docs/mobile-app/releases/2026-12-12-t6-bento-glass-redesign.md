@@ -8,7 +8,7 @@ The redesign is delivered in four milestones. This record covers milestones 1 to
 
 ## Status
 
-All milestones are implemented locally on `feat/mobile-t6-redesign`. Nothing is pushed, there is no PR, and no store build was made.
+All milestones are implemented on `feat/mobile-t6-redesign`. On the owner's words the branch was pushed and one PR into `develop` was opened on 2026-12-12. It is not merged or deployed, and no store build was made.
 
 Milestone 1 of 4 is complete: foundations, shared components and the floating tab bar.
 
@@ -18,7 +18,7 @@ Milestone 3 of 4 is done locally: payment screens (style pass), client and guest
 
 Milestone 4 of 4 is done locally: the practitioner area.
 
-The owner asked to continue through all remaining milestones. The status line is: all milestones implemented locally; waiting for the owner's device review and the owner's words on publishing.
+All milestones are implemented locally. On 2026-12-12 the owner signed off the home-screen and tab-bar behaviour changes listed under "Whole-branch review fixes" with the word «أعتمدها», and then asked in words to push the branch and open one PR into `develop` («ارفع وافتح PR»). Merge, staging deployment and any store build remain unauthorized.
 
 Screens not yet checked on a device: the logged-in client screens and the whole practitioner area (see Not verified). Packages and groups confirm screens were not moved to `BookingScreenFrame`.
 
@@ -112,8 +112,9 @@ None of these changes was checked on a device.
 - Worktree: `.worktrees/mobile-t6-redesign`.
 - Cut from `origin/develop` at `781a63d0f`.
 - Local commits only, milestones 1 and 2: `1746c9ff7`, `976902e41`, `56338062c` and `196233b18`.
-- Local commits only, milestones 3 and 4, after `690c9120d`: `a3ca6279a`, `6271b5217`, `bafc79efe`, `7cbf1caef`, `4779f374d`, `d754d5e7c`, `0cfb36280` and `b95ef0988` (the last commit at the time of writing).
-- Not pushed, no PR, not merged, not deployed. No store build was made.
+- Local commits only, milestones 3 and 4, after `690c9120d`: `a3ca6279a`, `6271b5217`, `bafc79efe`, `7cbf1caef`, `4779f374d`, `d754d5e7c`, `0cfb36280` and `b95ef0988`.
+- After `b95ef0988` the branch has `cdbf5d40e` (whole-branch review fixes), `688f68d55` (docs), and this docs commit. The branch is pushed to `origin/feat/mobile-t6-redesign`, with one PR into `develop` opened on 2026-12-12 on the owner's words.
+- Not merged, not deployed. No store build was made.
 
 ## Checks
 
@@ -170,7 +171,7 @@ Run after the follow-up commit `fix(mobile): address Template 6 branch review fi
 |---|---|
 | `pnpm --dir apps/mobile typecheck` | exit 0 |
 | `pnpm --dir apps/mobile lint` | exit 0 |
-| `pnpm --dir apps/mobile exec jest --coverage=false` | full suite re-run. See the coordinator's final report for the suite count |
+| `pnpm --dir apps/mobile exec jest --coverage=false` | passed at `cdbf5d40e`, 263 suites / 2008 tests |
 
 ## Environment
 
@@ -212,11 +213,11 @@ Milestones 3 and 4 live check: iPhone Air simulator, debug build, Metro against 
 - Moyasar sandbox payment on a device before any store build.
 - Android pass: the live blur fallback on the tab bar and sheets.
 - Verify the logged-in client screens and the practitioner area with real data.
-- Owner sign-off on the behaviour changes listed in Scope, Whole-branch review fixes, before any push.
+- Done on 2026-12-12: owner sign-off on the behaviour changes listed in Scope, Whole-branch review fixes, before any push (the owner's word was «أعتمدها»).
 - Review nits left open: the always-mint status chip on the appointment feature tiles, and the suspended screen inside the auth frost tile.
 - The option entry animation is clipped at the tile edge on the payment method cells. Left open from the critical review.
 - Several existing Arabic strings still use the word «حجز» (for example the "احجز موعدًا" buttons and the guest account intro) while the terminology rule asks for «موعد». These are left unchanged because the redesign did not change copy.
 - Packages and groups confirm screens were not moved to `BookingScreenFrame`.
 - Unused components were left in place: `FeaturedClinics`, `SupportSessions`, `HomeSectionHeading`, `PractitionerCard` and the chat quick actions.
-- One PR to `develop` only on the owner's words.
+- One PR to `develop`: opened on the owner's words on 2026-12-12 («ارفع وافتح PR»). Merging it still needs the owner's words.
 - Milestone 2 follow-ups that are now done locally: milestone 3 screen parts, and the full `pnpm --dir apps/mobile exec jest --coverage=false` run (passed at `b95ef0988`, 262 suites / 2000 tests). Lint was run at `b95ef0988` and exits 0.

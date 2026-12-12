@@ -1,6 +1,6 @@
 # تطبيق سواء — سجل العمل والإصدار
 
-Template 6 visual redesign implemented locally on branch feat/mobile-t6-redesign, not pushed, not built, awaiting owner device review. **2026-12-12**: [milestones 1 to 4 and the checks](releases/2026-12-12-t6-bento-glass-redesign.md).
+Template 6 visual redesign implemented on branch feat/mobile-t6-redesign, pushed with a PR into develop opened on the owner's words, not merged, not built, awaiting owner device review. **2026-12-12**: [milestones 1 to 4 and the checks](releases/2026-12-12-t6-bento-glass-redesign.md).
 
 تحديث اعتماديات الجوال — **2026-12-11**. عولجت نتائج Trivy في قفل الجوال المستقل ضمن مسودة #351. [التغييرات والأدلة](releases/2026-12-11-dependency-security.md).
 
