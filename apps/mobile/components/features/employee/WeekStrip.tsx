@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
-import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useBookingCell } from '@/components/features/booking/useBookingCell';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { useTheme } from '@/theme/useTheme';
 import { fromDateKey, getWeekDays } from '@/lib/employee-schedule';
 
 interface WeekStripProps {
@@ -21,10 +21,9 @@ interface WeekStripProps {
 /** Week day strip for the staff calendar; the selected day uses the `selection` role. */
 export function WeekStrip({ selectedKey, onSelect, onShiftWeek }: WeekStripProps) {
   const colors = useSawaaColors();
-  const { scheme } = useTheme();
   const { t } = useTranslation();
   const dir = useDir();
-  const roles = getSawaaRoles(scheme);
+  const cellColors = useBookingCell();
   const locale = dir.isRTL ? 'ar-SA' : 'en-US';
   const week = useMemo(() => getWeekDays(selectedKey), [selectedKey]);
   const monthLabel = fromDateKey(selectedKey).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
@@ -59,6 +58,7 @@ export function WeekStrip({ selectedKey, onSelect, onShiftWeek }: WeekStripProps
       <View style={[styles.days, { flexDirection: dir.row }]}>
         {week.map((day) => {
           const selected = day.key === selectedKey;
+          const cell = cellColors({ selected });
           const weekday = day.date.toLocaleDateString(locale, { weekday: 'short' });
           const dayNumber = day.date.toLocaleDateString(locale, { day: 'numeric' });
           return (
@@ -71,21 +71,21 @@ export function WeekStrip({ selectedKey, onSelect, onShiftWeek }: WeekStripProps
               style={[
                 styles.day,
                 {
-                  backgroundColor: selected ? roles.selection.fill : roles.surface,
-                  borderColor: selected ? roles.selection.fill : roles.surfaceHigh,
+                  backgroundColor: cell.backgroundColor,
+                  borderColor: cell.borderColor,
                 },
               ]}
             >
               <Text
                 style={[styles.weekday, {
-                  color: selected ? roles.selection.foreground : colors.ink[700],
+                  color: selected ? cell.foreground : colors.ink[700],
                   fontFamily: getFontName(dir.locale, '400'),
                 }]}
               >
                 {weekday}
               </Text>
               <Text style={[styles.number, {
-                color: selected ? roles.selection.foreground : colors.ink[900],
+                color: selected ? cell.foreground : colors.ink[900],
                 fontFamily: getFontName(dir.locale, '700'),
               }]}
               >
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingHorizontal: sawaaSpacing.xs,
     paddingVertical: sawaaSpacing.sm,
-    borderRadius: sawaaRadius.md,
+    borderRadius: sawaaRadius.cell,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
