@@ -30,7 +30,8 @@ it('uses the real home serializer and the detail formatter to show the same 4pm 
   const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
   const screen = render(<UpNextCard loading={false} booking={homeRow} dir={dir} f600="System" f700="System" />);
   expect(formatTimeOfDay(booking.scheduledAt.toISOString(), false)).toBe('4:00 PM');
-  expect(screen.getByText(/4:00 PM/)).toBeTruthy();
+  expect(screen.getAllByText(/4:00 PM/).length).toBeGreaterThan(0);
+  expect(screen.getByText(/4:00 PM – 5:00 PM/)).toBeTruthy();
   fireEvent.press(screen.getByRole('button', { name: /home.appointmentDetails/ }));
   expect(mockPush).toHaveBeenCalledWith('/(client)/appointment/same-appointment');
 });
@@ -39,14 +40,14 @@ it('reads legacy Riyadh wall time without interpreting it as UTC', () => {
   const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
   delete homeRow.scheduledAt;
   const screen = render(<UpNextCard loading={false} booking={homeRow} dir={dir} f600="System" f700="System" />);
-  expect(screen.getByText(/4:00 PM/)).toBeTruthy();
+  expect(screen.getAllByText(/4:00 PM/).length).toBeGreaterThan(0);
 });
 
 
 it('shows the Gregorian day and Riyadh time in Arabic', () => {
   const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
   const screen = render(<UpNextCard loading={false} booking={homeRow} dir={buildDirState('ar')} f600="System" f700="System" />);
-  expect(screen.getByText(/٤:٠٠ م/)).toBeTruthy();
+  expect(screen.getAllByText(/٤:٠٠ م/).length).toBeGreaterThan(0);
   expect(screen.getByText(/٩ أكتوبر/)).toBeTruthy();
 });
 
@@ -103,10 +104,22 @@ describe('without an upcoming appointment', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('prefers cached appointment data over the error state', () => {
+  it('keeps the cached appointment and adds an error row with retry under it', () => {
+    const onRetry = jest.fn();
     const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
-    const screen = render(<UpNextCard loading={false} error booking={homeRow} dir={dir} f600="System" f700="System" />);
+    const screen = render(<UpNextCard loading={false} error onRetry={onRetry} booking={homeRow} dir={dir} f600="System" f700="System" />);
     expect(screen.getByTestId('up-next-feature')).toBeTruthy();
-    expect(screen.queryByText('home.sectionLoadError')).toBeNull();
+    expect(screen.queryByTestId('up-next-error')).toBeNull();
+    expect(screen.getByTestId('up-next-error-row')).toBeTruthy();
+    expect(screen.getByText('home.sectionLoadError')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'common.retry' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the no-appointment tile and adds the error row when cached data has no upcoming booking', () => {
+    const screen = render(<UpNextCard loading={false} error hasData booking={null} dir={dir} f600="System" f700="System" />);
+    expect(screen.getByTestId('up-next-empty')).toBeTruthy();
+    expect(screen.queryByTestId('up-next-error')).toBeNull();
+    expect(screen.getByTestId('up-next-error-row')).toBeTruthy();
   });
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react-native';
 
@@ -10,10 +10,9 @@ import { packageGrossHalalas, packageVatHalalas, packageVatRate } from '@/lib/pa
 import type { ClientPackageFamily } from '@/services/client/packages';
 import { Tile } from '@/components/ui/Tile';
 import { getFontName } from '@/theme/fonts';
-import { GlassSurface } from '@/theme/sawaa/GlassSurface';
-import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
+import { useBookingCell } from '@/components/features/booking/useBookingCell';
+import { sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { useTheme } from '@/theme/useTheme';
 
 interface PackageOverviewProps {
   family: ClientPackageFamily;
@@ -32,8 +31,7 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
   const { t } = useTranslation();
   const dir = useDir();
   const colors = useSawaaColors();
-  const { scheme } = useTheme();
-  const selection = getSawaaRoles(scheme).selection;
+  const cellColors = useBookingCell();
   const f400 = getFontName(dir.locale, '400');
   const f600 = getFontName(dir.locale, '600');
   const f700 = getFontName(dir.locale, '700');
@@ -66,18 +64,17 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
           sessions: group.sessions.map((session, position) => ({ position, durationMins: 0, deliveryType: session.deliveryType })),
         }));
         const selected = selectable && option.id === selectedOptionId;
-        const ink = selected ? selection.foreground : colors.ink[900];
-        const soft = selected ? selection.foreground : colors.ink[700];
-        const price = selected ? selection.foreground : colors.teal[700];
-        const rule = selected ? withAlpha(selection.foreground, 0.3) : colors.ink[400];
+        const cell = cellColors({ selected });
+        const ink = selected ? cell.foreground : colors.ink[900];
+        const soft = selected ? cell.foreground : colors.ink[700];
+        const price = selected ? cell.foreground : colors.teal[700];
+        const rule = selected ? withAlpha(cell.foreground, 0.3) : colors.ink[400];
+        const Wrapper = selectable ? Pressable : View;
         return (
-          <GlassSurface
+          <Wrapper
             key={option.id}
-            recipe="inset"
-            radius={sawaaRadius.cell}
-            padding={sawaaSpacing.md}
-            tint={selected ? selection.fill : undefined}
-            style={styles.option}
+            testID={`package-option-${option.id}`}
+            style={[styles.option, { backgroundColor: cell.backgroundColor, borderColor: cell.borderColor }]}
             {...(selectable ? {
               onPress: () => onSelectOption?.(option.id),
               accessibilityLabel: localName(option),
@@ -120,7 +117,7 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
                 </Text>
               </View>
             ))}
-          </GlassSurface>
+          </Wrapper>
         );
       })}
       </Tile>
@@ -136,7 +133,7 @@ const styles = StyleSheet.create({
   title: { fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight },
   body: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   hint: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
-  option: { gap: sawaaSpacing.sm },
+  option: { gap: sawaaSpacing.sm, padding: sawaaSpacing.md, borderRadius: sawaaRadius.cell, borderWidth: 1 },
   optionRow: { alignItems: 'center', justifyContent: 'space-between', gap: sawaaSpacing.md },
   optionName: { flex: 1, minWidth: 0, fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
   optionPrice: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },

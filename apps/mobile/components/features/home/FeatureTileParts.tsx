@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, lineHeight: 20 },
   body: { fontSize: sawaaType.bodySm.fontSize, lineHeight: 18 },
   meta: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight },
-  chip: { height: CHIP_HEIGHT, paddingHorizontal: sawaaSpacing.sm + 2, borderRadius: CHIP_HEIGHT / 2, justifyContent: 'center' },
+  chip: { minHeight: CHIP_HEIGHT, paddingHorizontal: sawaaSpacing.sm + 2, borderRadius: CHIP_HEIGHT / 2, justifyContent: 'center' },
   chipText: { fontSize: sawaaType.caption.fontSize, lineHeight: CHIP_HEIGHT },
   action: { marginTop: sawaaSpacing.sm, height: ACTION_HEIGHT },
   actionBody: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sawaaSpacing.md },

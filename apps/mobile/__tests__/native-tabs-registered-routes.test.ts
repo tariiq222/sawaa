@@ -11,7 +11,7 @@ import { resolve } from 'node:path';
  * belong in the parent stack instead.
  */
 const appRoot = resolve(__dirname, '../app');
-const tabGroups = ['(client)/(tabs)', '(employee)/(tabs)'];
+const tabGroups = ['(client)/(tabs)', '(employee)/(tabs)', '(guest)'];
 
 function declaredTriggers(layoutSource: string): string[] {
   const listed = [...layoutSource.matchAll(/\{\s*name:\s*'([^']+)'/g)].map((m) => m[1]);

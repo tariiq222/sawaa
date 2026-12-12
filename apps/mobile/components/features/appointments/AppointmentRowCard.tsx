@@ -53,6 +53,7 @@ export function AppointmentRowCard({ booking: b, onPress, showJoin, featured = f
       isRTL={dir.isRTL}
       variant="join"
       fullWidth
+      onFeature={featured}
     />
   ) : null;
 

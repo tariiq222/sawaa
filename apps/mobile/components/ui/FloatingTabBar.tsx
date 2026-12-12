@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Tabs } from 'expo-router';
 
@@ -18,6 +18,16 @@ const BAR_PADDING = 5;
 const TAB_GAP = 4;
 const ICON_SIZE = 22;
 const PILL_RADIUS = sawaaRadius.bar - 6;
+
+/**
+ * A route is hidden when its options say `href: null`, or, after expo-router's Tabs
+ * processor (which strips `href`), `tabBarItemStyle: { display: 'none' }`.
+ */
+function isHiddenTab(options: object): boolean {
+  if ((options as { href?: unknown }).href === null) return true;
+  const itemStyle = StyleSheet.flatten((options as { tabBarItemStyle?: StyleProp<ViewStyle> }).tabBarItemStyle);
+  return itemStyle?.display === 'none';
+}
 
 /** `tabBarIcon` renderer for a template PNG from `tabIcons`, tinted with the tab colour. */
 export function tabBarIconFor(icon: TabIconSource) {
@@ -63,7 +73,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBa
       <View style={{ flex: 1, flexDirection: dir.row, gap: TAB_GAP }}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
-          if ((options as { href?: unknown }).href === null) return null;
+          if (isHiddenTab(options)) return null;
           const focused = state.index === index;
           const color = focused ? style.activeForeground : style.idleForeground;
           const label = typeof options.tabBarLabel === 'string'

@@ -27,7 +27,9 @@ import { FloatingTabBar, tabBarIconFor } from '../FloatingTabBar';
 
 const navigation = { emit: jest.fn(), navigate: jest.fn() };
 
-function buildProps(index = 0, hidden?: string) {
+type HiddenShape = 'href' | 'processed';
+
+function buildProps(index = 0, hidden?: string, shape: HiddenShape = 'href') {
   const routes = [
     { key: 'a-key', name: 'a', params: { x: 1 } },
     { key: 'b-key', name: 'b' },
@@ -37,13 +39,13 @@ function buildProps(index = 0, hidden?: string) {
     options: {
       title: `title-${route.name}`,
       tabBarIcon: () => <Text>{`icon-${route.name}`}</Text>,
-      ...(route.name === hidden ? { href: null } : null),
+      ...(route.name === hidden ? (shape === 'href' ? { href: null } : { tabBarItemStyle: [{ display: 'none' }] }) : null),
     },
   }]));
   return { state: { index, routes }, descriptors, navigation, insets: { top: 0, bottom: 0, left: 0, right: 0 } };
 }
-const renderBar = (index = 0, hidden?: string) =>
-  render(<FloatingTabBar {...(buildProps(index, hidden) as unknown as React.ComponentProps<typeof FloatingTabBar>)} />);
+const renderBar = (index = 0, hidden?: string, shape: HiddenShape = 'href') =>
+  render(<FloatingTabBar {...(buildProps(index, hidden, shape) as unknown as React.ComponentProps<typeof FloatingTabBar>)} />);
 
 beforeEach(() => {
   mockScheme = 'light';
@@ -117,6 +119,11 @@ describe('FloatingTabBar', () => {
   it('skips routes hidden with href null', () => {
     const screen = renderBar(0, 'c');
     expect(screen.getAllByRole('tab')).toHaveLength(2);
+  });
+
+  it('skips routes hidden the way expo-router processes href null (tabBarItemStyle display none)', () => {
+    const screen = renderBar(0, 'c', 'processed');
+    expect(screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel)).toEqual(['title-a', 'title-b']);
   });
 
   it('keeps every touch target at least 44pt', () => {

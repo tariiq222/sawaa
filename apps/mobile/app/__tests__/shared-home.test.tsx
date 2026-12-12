@@ -97,7 +97,7 @@ describe('shared home', () => {
     mockHome.mockReturnValue({ data: { upcomingBookings: [booking('fixture-booking', '2026-10-09T13:00:00Z')], unreadNotifications: [] }, isLoading: false, refetch: jest.fn() });
     const screen = render(<HomeScreen />);
     expect(mockHome).toHaveBeenCalledWith(true);
-    expect(screen.getByText(/4:00 PM/)).toBeTruthy();
+    expect(screen.getAllByText(/4:00 PM/).length).toBeGreaterThan(0);
     expect(screen.getByText('balance')).toBeTruthy();
     expect(screen.queryByText('auth.login')).toBeNull();
     expect(screen.getByText('cards-client')).toBeTruthy();
@@ -133,7 +133,7 @@ describe('shared home', () => {
       booking('nearest', '2026-10-09T13:00:00Z', 'deposit_paid'),
     ] }, isLoading: false, refetch: jest.fn() });
     const screen = render(<HomeScreen />);
-    expect(screen.getByText(/4:00 PM/)).toBeTruthy();
+    expect(screen.getAllByText(/4:00 PM/).length).toBeGreaterThan(0);
     fireEvent.press(screen.getByRole('button', { name: /home.appointmentDetails/ }));
     expect(mockPush).toHaveBeenCalledWith('/(client)/appointment/nearest');
   });
@@ -165,6 +165,26 @@ describe('shared home', () => {
     expect(screen.queryByText('home.appointmentDetails')).toBeNull();
     fireEvent.press(screen.getByText('home.newAppointment'));
     expect(mockPush).toHaveBeenCalledWith('/(client)/clinics');
+  });
+
+  it('keeps the cached appointment and shows an error row with retry when the home query fails', () => {
+    mockSignedIn = true;
+    const refetch = jest.fn();
+    mockHome.mockReturnValue({ data: { upcomingBookings: [booking('cached', '2026-10-09T13:00:00Z')] }, isLoading: false, isError: true, refetch });
+    const screen = render(<HomeScreen />);
+    expect(screen.getByTestId('up-next-feature')).toBeTruthy();
+    expect(screen.getByText('home.sectionLoadError')).toBeTruthy();
+    refetch.mockClear();
+    fireEvent.press(screen.getByRole('button', { name: 'common.retry' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the error tile alone when the home query failed with no data', () => {
+    mockSignedIn = true;
+    mockHome.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch: jest.fn() });
+    const screen = render(<HomeScreen />);
+    expect(screen.getByTestId('up-next-error')).toBeTruthy();
+    expect(screen.queryByTestId('up-next-error-row')).toBeNull();
   });
 
   it('gives guests the sign-in tile and a new appointment entry that opens the public clinics list', () => {

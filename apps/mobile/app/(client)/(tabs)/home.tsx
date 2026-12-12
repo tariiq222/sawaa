@@ -124,7 +124,8 @@ export default function HomeScreen() {
             {isClient ? (
               <UpNextCard
                 loading={loading}
-                error={homeQuery.isError && !homeQuery.data}
+                error={homeQuery.isError}
+                hasData={Boolean(homeQuery.data)}
                 onRetry={() => { void homeQuery.refetch(); }}
                 booking={nextBooking}
                 now={now}
