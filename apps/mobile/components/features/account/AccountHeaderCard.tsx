@@ -3,14 +3,14 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { Thumb } from '@/components/ui/Thumb';
 import { AppButton } from '@/components/ui/AppButton';
 import { ThemedText } from '@/theme/components/ThemedText';
 import { useDir } from '@/hooks/useDir';
 import { useTheme } from '@/theme/useTheme';
 import { getFontName } from '@/theme/fonts';
-import { sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 export interface AccountStat { key: string; value: string; label: string; direction?: 'ltr' | 'auto' }
@@ -31,7 +31,8 @@ interface AccountHeaderCardProps {
 export function AccountHeaderCard({ name, secondary, avatarUrl, onEdit, stats, statsLoading, statsError, onRetryStats }: AccountHeaderCardProps) {
   const colors = useSawaaColors();
   const dir = useDir();
-  const { theme } = useTheme();
+  const { theme, scheme } = useTheme();
+  const cellFill = getSawaaRoles(scheme).surfaceLow;
   const { t } = useTranslation();
   const Chevron = dir.isRTL ? ChevronLeft : ChevronRight;
 
@@ -52,7 +53,7 @@ export function AccountHeaderCard({ name, secondary, avatarUrl, onEdit, stats, s
   );
 
   return (
-    <Glass variant="strong" radius={sawaaRadius.lg} padding={sawaaSpacing.lg}>
+    <Tile padding={sawaaSpacing.lg}>
       {onEdit ? (
         <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={`${name}، ${t('profile.personalDetails')}`}
           style={({ pressed }) => [styles.row, { flexDirection: dir.row, opacity: pressed ? 0.7 : 1 }]}>
@@ -67,7 +68,7 @@ export function AccountHeaderCard({ name, secondary, avatarUrl, onEdit, stats, s
       ) : (
         <View style={[styles.stats, { flexDirection: dir.row }]}>
           {stats.map((s) => (
-            <View key={s.key} style={[styles.statBox, { backgroundColor: withAlpha(colors.teal[500], 0.08) }]}>
+            <View key={s.key} style={[styles.statBox, { backgroundColor: cellFill }]}>
               <Text style={[styles.statN, { color: colors.teal[700], fontFamily: getFontName(dir.locale, '700'), writingDirection: s.direction === 'ltr' ? 'ltr' : dir.writingDirection }]}>{s.value}</Text>
               <Text style={[styles.statL, { color: colors.ink[700], fontFamily: getFontName(dir.locale, '400') }]}>{s.label}</Text>
             </View>
@@ -80,7 +81,7 @@ export function AccountHeaderCard({ name, secondary, avatarUrl, onEdit, stats, s
           {onRetryStats ? <AppButton label={t('common.retry')} variant="ghost" size="sm" onPress={onRetryStats} /> : null}
         </View>
       ) : null}
-    </Glass>
+    </Tile>
   );
 }
 
@@ -91,8 +92,8 @@ const styles = StyleSheet.create({
   meta: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   editHint: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight },
   status: { marginTop: sawaaSpacing.lg, gap: sawaaSpacing.sm, alignItems: 'center' },
-  stats: { marginTop: sawaaSpacing.lg, gap: sawaaSpacing.sm },
-  statBox: { flex: 1, minWidth: 0, flexShrink: 1, paddingVertical: 10, borderRadius: sawaaRadius.md, alignItems: 'center' },
+  stats: { marginTop: sawaaSpacing.lg, gap: sawaaSpacing.bento },
+  statBox: { flex: 1, minWidth: 0, flexShrink: 1, paddingVertical: 10, borderRadius: sawaaRadius.cell, alignItems: 'center' },
   statN: { textAlign: 'center', fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   statL: { textAlign: 'center', fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight, marginTop: 2 },
 });
