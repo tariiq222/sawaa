@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
-import { getSawaaRoles, sawaaRadius } from '@/theme/sawaa/tokens';
+import { getGlassRecipe, getSawaaRoles, sawaaRadius } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { useTheme } from '@/theme/useTheme';
 
@@ -20,6 +20,7 @@ export function Chip({ label, selected = false, onPress, disabled = false }: Chi
   const { scheme } = useTheme();
   const dir = useDir();
   const roles = getSawaaRoles(scheme);
+  const off = getGlassRecipe('disabled', scheme);
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,16 +30,15 @@ export function Chip({ label, selected = false, onPress, disabled = false }: Chi
       style={[
         styles.chip,
         {
-          backgroundColor: selected ? roles.selection.fill : roles.surface,
-          borderColor: selected ? roles.selection.fill : roles.surfaceHigh,
-          opacity: disabled ? 0.45 : 1,
+          backgroundColor: disabled ? off.opaque : selected ? roles.selection.fill : roles.surface,
+          borderColor: disabled ? off.opaque : selected ? roles.selection.fill : roles.surfaceHigh,
         },
       ]}
     >
       <Text
         numberOfLines={1}
         style={[styles.label, {
-          color: selected ? roles.selection.foreground : colors.ink[900],
+          color: disabled ? off.foreground : selected ? roles.selection.foreground : colors.ink[900],
           fontFamily: getFontName(dir.locale, '600'),
         }]}
       >
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 16,
     borderRadius: sawaaRadius.pill,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -28,7 +28,7 @@ const backgroundExceptions = new Set([
   '(client)/settings.tsx', // Redirects to the account tab.
   '(client)/records.tsx', // Redirects to the appointments tab.
   '(guest)/home.tsx',
-  '(client)/(tabs)/account.tsx',
+  '(client)/account.tsx',
   'public-booking/[serviceId].tsx',
   'public-booking/service.tsx',
   'public-booking/schedule.tsx',
@@ -43,10 +43,14 @@ const backgroundExceptions = new Set([
 
 function paintsSharedBackground(source: string): boolean {
   return source.includes('<AquaBackground') ||
+    /<(Clinics|Specialists|Packages)Tab signedIn=/.test(source) ||
     source.includes('<SettingsScaffold') ||
     source.includes('<AccountScaffold') ||
     source.includes('<AuthFormScaffold') ||
-    source.includes('<VideoCallScreen');
+    source.includes('<VideoCallScreen') ||
+    source.includes('<DirectoryFrame') ||
+    source.includes('<TherapistProfileView') ||
+    source.includes('<BookingScreenFrame');
 }
 
 describe('route color migration safeguards', () => {
@@ -69,14 +73,15 @@ describe('route color migration safeguards', () => {
     expect(source).not.toMatch(/sawaaTokens\.colors/);
   });
 
-  it('settings save pairs an action fill with its on-action foreground', () => {
+  it('settings save pairs its tinted-glass fill with the recipe foreground', () => {
     const source = fs.readFileSync(path.join(appRoot, '../components/features/settings/SettingsProfileSection.tsx'), 'utf8');
     expect(source).toMatch(/<(AppButton|PrimaryButton)/);
     expect(source).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(source).not.toMatch(/rgba?\(/i);
     const button = fs.readFileSync(path.join(appRoot, '../components/ui/AppButton.tsx'), 'utf8');
-    expect(button).toContain('roles.action.foreground');
-    expect(button).toContain('roles.action.gradient');
+    // The primary action is tinted glass; its label comes from the same recipe.
+    expect(button).toContain("'tinted'");
+    expect(button).toContain('getGlassRecipe(recipe, scheme).foreground');
     expect(source).not.toMatch(/#1D4ED8/i);
   });
 

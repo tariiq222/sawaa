@@ -3,14 +3,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, CalendarRange, Clock, Users, Wallet, type LucideIcon } from 'lucide-react-native';
 
+import { sawaaPhotos } from '@/assets/photos';
 import { InfoRows, type InfoRow } from '@/components/ui/InfoRows';
+import { PhotoTile } from '@/components/ui/PhotoTile';
 import { Pill } from '@/components/ui/Pill';
+import { Tile } from '@/components/ui/Tile';
 import { useDir } from '@/hooks/useDir';
 import { formatHalalasPrice, formatWeekdayDateTime } from '@/lib/session-format';
 import type { Program } from '@/services/client/group-sessions';
-import { Glass } from '@/theme/components/Glass';
 import { getFontName } from '@/theme/fonts';
-import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 /**
@@ -48,7 +50,8 @@ export function GroupOverview({ group }: { group: Program }) {
 
   return (
     <View style={styles.wrap}>
-      <Glass variant="strong" radius={sawaaRadius.xl} style={styles.hero}>
+      <PhotoTile source={sawaaPhotos.support} height={150} />
+      <Tile variant="glass" style={styles.hero}>
         <View style={[styles.heroTop, { flexDirection: dir.row }]}>
           <Text style={[styles.heroTitle, { color: colors.ink[900], fontFamily: f700, textAlign: dir.textAlign }]}>{name}</Text>
           <Pill tone={group.isFull ? 'muted' : 'brand'} label={group.isFull ? t('groups.full') : t('groups.spotsLeft', { count: group.spotsLeft })} />
@@ -56,15 +59,15 @@ export function GroupOverview({ group }: { group: Program }) {
         {description ? (
           <Text style={[styles.description, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>{description}</Text>
         ) : null}
-      </Glass>
+      </Tile>
       <InfoRows layout="stacked" rows={rows.filter((row): row is InfoRow => row !== null)} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: sawaaSpacing.lg },
-  hero: { padding: sawaaSpacing.lg, gap: sawaaSpacing.md },
+  wrap: { gap: sawaaSpacing.flow },
+  hero: { gap: sawaaSpacing.md },
   heroTop: { alignItems: 'flex-start', justifyContent: 'space-between', gap: sawaaSpacing.md },
   heroTitle: { flex: 1, fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight },
   description: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },

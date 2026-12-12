@@ -8,7 +8,7 @@ import { AppButton } from './AppButton';
 import { useDir } from '@/hooks/useDir';
 import { ThemedText } from '@/theme/components/ThemedText';
 import { useTheme } from '@/theme/useTheme';
-import { withAlpha } from '@/theme/sawaa/tokens';
+import { sawaaRadius, withAlpha } from '@/theme/sawaa/tokens';
 import { useAppSelector } from '@/hooks/use-redux';
 import { authService } from '@/services/auth';
 
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: sawaaRadius.cell,
     marginBottom: 16,
   },
   textWrap: { flex: 1, minWidth: 0, gap: 2 },

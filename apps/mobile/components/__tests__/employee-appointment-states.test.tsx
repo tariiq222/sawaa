@@ -78,7 +78,7 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 34 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: 'en', isRTL: false, row: 'row', textAlign: 'left', alignStart: 'flex-start', writingDirection: 'ltr' }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/theme/sawaa', () => {
   const { View, Pressable, Text } = require('react-native');
@@ -127,6 +127,16 @@ describe('employee appointment detail states', () => {
       endTime: '11:00',
     };
   });
+  it('keeps a single summary and one actionable client name', () => {
+    mockData = { ...mockData, clientId: 'c1', client: { firstName: 'Nora', lastName: 'A' } };
+    const screen = render(<EmployeeAppointmentDetail />);
+    expect(screen.getAllByText(/10:00/)).toHaveLength(1);
+    expect(screen.getAllByText('Nora A')).toHaveLength(1);
+    expect(screen.getByText('doctor.viewClientRecord')).toBeTruthy();
+    expect(screen.getAllByText(/doctor.durationMinutes/)).toHaveLength(1);
+    expect(screen.getAllByText(/doctor.deliveryInPerson/)).toHaveLength(1);
+  });
+
   describe('loading state', () => {
     it('shows loading skeleton without crashing', () => {
       mockIsLoading = true;

@@ -4,9 +4,11 @@ import type { ComponentProps } from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDir } from '@/hooks/useDir';
+import { useTheme } from '@/theme/useTheme';
 import { getFontName } from '@/theme/fonts';
 import { AppButton } from './AppButton';
 import {
+  getSawaaRoles,
   sawaaRadius,
   sawaaSpacing,
   sawaaType,
@@ -42,7 +44,9 @@ export function EmptyState({
 }: EmptyStateProps) {
   const sawaaColors = useSawaaColors();
   const { locale, writingDirection } = useDir();
-  const accentColor = tone === 'danger' ? sawaaColors.accent.coral : sawaaColors.teal[700];
+  const { scheme } = useTheme();
+  const roles = getSawaaRoles(scheme);
+  const accentColor = tone === 'danger' ? sawaaColors.accent.coral : roles.selection.fill;
 
   return (
     <View
@@ -57,7 +61,7 @@ export function EmptyState({
           width: CIRCLE_SIZE,
           height: CIRCLE_SIZE,
           borderRadius: sawaaRadius.pill,
-          backgroundColor: withAlpha(accentColor, 0.14),
+          backgroundColor: tone === 'danger' ? withAlpha(accentColor, 0.14) : withAlpha(roles.action.fill, 0.28),
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -66,8 +70,8 @@ export function EmptyState({
       </View>
       <Text
         style={{
-          fontSize: 22,
-          lineHeight: 30,
+          fontSize: sawaaType.flowTitle.fontSize,
+          lineHeight: sawaaType.flowTitle.lineHeight,
           fontFamily: getFontName(locale, '700'),
           fontWeight: '700',
           marginTop: sawaaSpacing.xs,
@@ -81,7 +85,7 @@ export function EmptyState({
       {description ? (
         <Text
           style={{
-            fontSize: 15,
+            fontSize: sawaaType.body.fontSize + 1,
             lineHeight: 24,
             fontFamily: getFontName(locale, sawaaType.body.weight),
             fontWeight: sawaaType.body.weight,
@@ -95,7 +99,7 @@ export function EmptyState({
         </Text>
       ) : null}
       {actionLabel && onAction ? (
-        <AppButton label={actionLabel} onPress={onAction} variant="secondary" style={{ marginTop: sawaaSpacing.sm }} />
+        <AppButton label={actionLabel} onPress={onAction} variant="primary" style={{ marginTop: sawaaSpacing.sm }} />
       ) : null}
     </View>
   );

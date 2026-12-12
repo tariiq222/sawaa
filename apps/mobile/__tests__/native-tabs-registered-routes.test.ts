@@ -2,17 +2,21 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
- * NativeTabs registers only the screens declared as `<NativeTabs.Trigger>`
- * (useOnlyUserDefinedScreens). Any other route file inside a `(tabs)` group is
- * silently unreachable: pushing to it goes nowhere. This happened to
- * `(client)/(tabs)/records` and `(client)/(tabs)/chat`. Non-tab screens belong
- * in the parent stack instead.
+ * The tab groups use expo-router's JS `Tabs`, which turns every route file in the
+ * group into a tab of the floating bar unless it is hidden (`href: null`). So each
+ * route file must be an intended tab, declared in the layout, either as a
+ * `{ name: '...' }` entry of the tab list or as a `<Tabs.Screen name="..." />`.
+ * Otherwise a stray file (this happened to `(client)/(tabs)/records` and
+ * `(client)/(tabs)/chat`) silently shows up as an extra tab. Non-tab screens
+ * belong in the parent stack instead.
  */
 const appRoot = resolve(__dirname, '../app');
-const tabGroups = ['(client)/(tabs)', '(employee)/(tabs)'];
+const tabGroups = ['(client)/(tabs)', '(employee)/(tabs)', '(guest)'];
 
 function declaredTriggers(layoutSource: string): string[] {
-  return [...layoutSource.matchAll(/<NativeTabs\.Trigger\b[^>]*?\bname="([^"]+)"/g)].map((m) => m[1]);
+  const listed = [...layoutSource.matchAll(/\{\s*name:\s*'([^']+)'/g)].map((m) => m[1]);
+  const screens = [...layoutSource.matchAll(/<Tabs\.Screen\b[^>]*?\bname="([^"]+)"/g)].map((m) => m[1]);
+  return [...new Set([...listed, ...screens])];
 }
 
 function routeFiles(groupDir: string): string[] {
@@ -23,7 +27,13 @@ function routeFiles(groupDir: string): string[] {
 
 describe.each(tabGroups)('%s native tab routes', (group) => {
   const groupDir = resolve(appRoot, group);
-  const triggers = declaredTriggers(readFileSync(resolve(groupDir, '_layout.tsx'), 'utf8'));
+  const layout = readFileSync(resolve(groupDir, '_layout.tsx'), 'utf8');
+  // Both visitor groups re-export the same layout. Still compare each folder
+  // independently so an extra route in either group fails this guard.
+  const source = layout.includes("export { default } from '@/components/features/navigation/VisitorTabs'")
+    ? readFileSync(resolve(appRoot, '../components/features/navigation/VisitorTabs.tsx'), 'utf8')
+    : layout;
+  const triggers = declaredTriggers(source);
 
   it('declares at least one trigger (guards the parser itself)', () => {
     expect(triggers.length).toBeGreaterThan(0);

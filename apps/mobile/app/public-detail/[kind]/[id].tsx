@@ -10,20 +10,20 @@ import { GroupDetailsStep } from '@/components/features/groups/GroupDetailsStep'
 import { PackageDetailsStep } from '@/components/features/packages/PackageDetailsStep';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { Tile } from '@/components/ui/Tile';
 import { useTherapist, useTherapists, usePublicCatalog } from '@/hooks/queries';
 import { useAppSelector } from '@/hooks/use-redux';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { AquaBackground } from '@/theme/sawaa';
-import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
-import { Glass } from '@/theme/components/Glass';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { goBackOrHome } from '@/lib/navigation';
 
 type PublicKind = 'service' | 'package' | 'program' | 'therapist';
 
 export default function PublicDetailScreen() {
-  const { kind, id, clinicId, serviceId, steps } = useLocalSearchParams<{ kind?: string; id?: string; clinicId?: string; serviceId?: string; steps?: string }>();
+  const { kind, id, clinicId, serviceId, steps, branchId } = useLocalSearchParams<{ kind?: string; id?: string; clinicId?: string; serviceId?: string; steps?: string; branchId?: string }>();
   const router = useRouter();
   const { t } = useTranslation();
   const dir = useDir();
@@ -59,22 +59,22 @@ export default function PublicDetailScreen() {
 
   if (type === 'therapist') {
     return (
-      <AquaBackground>
-        <TherapistProfileView
-          employee={therapist.data}
-          loading={therapist.isLoading}
-          catalog={catalog.data}
-          catalogLoading={catalog.isLoading}
-          employeeError={therapist.isError}
-          catalogError={catalog.isError}
-          onRetryEmployee={() => void therapist.refetch()}
-          onRetryCatalog={() => void catalog.refetch()}
-          clinicId={clinicId}
-          serviceId={serviceId}
-          onBack={back}
-          onBook={startBooking}
-        />
-      </AquaBackground>
+      <TherapistProfileView
+        employee={therapist.data}
+        loading={therapist.isLoading}
+        catalog={catalog.data}
+        catalogLoading={catalog.isLoading}
+        employeeError={therapist.isError}
+        catalogError={catalog.isError}
+        onRetryEmployee={() => void therapist.refetch()}
+        onRetryCatalog={() => void catalog.refetch()}
+        clinicId={clinicId}
+        serviceId={serviceId}
+        onBack={back}
+        signedIn={signedIn}
+        steps={steps}
+        branchId={branchId}
+      />
     );
   }
 
@@ -103,9 +103,9 @@ export default function PublicDetailScreen() {
         {resourceError ? <EmptyState icon="cloud-offline-outline" tone="danger" title={t('guest.loadError')} actionLabel={t('common.retry')} onAction={() => { void resourceQuery.refetch(); }} /> : null}
         {!loading && !resourceError && !item ? <Text style={text}>{t('guest.empty')}</Text> : null}
         {type === 'service' && service ? (
-          <Glass radius={sawaaRadius.xl} style={styles.card}>
+          <Tile style={styles.card}>
             {description ? <Text style={text}>{description}</Text> : null}
-          </Glass>
+          </Tile>
         ) : null}
         {type === 'service' && service ? (
           <View style={styles.choices}>
@@ -125,7 +125,7 @@ export default function PublicDetailScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.lg },
-  card: { padding: sawaaSpacing.lg, gap: sawaaSpacing.sm },
+  card: { gap: sawaaSpacing.sm },
   body: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   price: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
   choiceTitle: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },

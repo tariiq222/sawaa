@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Alert, View } from 'react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 const mockBook = jest.fn();
 const mockBranches = jest.fn();
 const mockRefetch = jest.fn();

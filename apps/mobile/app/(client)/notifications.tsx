@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Bell, Calendar, Check, FileText, MessageCircle, Star, Video, type LucideIcon } from 'lucide-react-native';
 
-import { AquaBackground, sawaaRadius, sawaaType, withAlpha } from '@/theme/sawaa';
+import { AquaBackground, getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { GlassSegmented } from '@/components/ui/GlassSegmented';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { useDir } from '@/hooks/useDir';
@@ -93,7 +93,8 @@ export default function NotificationsScreen() {
   const insets = useSafeAreaInsets();
   const dir = useDir();
   const reduceMotion = useReduceMotion();
-  const { theme } = useTheme();
+  const { theme, scheme } = useTheme();
+  const selection = getSawaaRoles(scheme).selection;
   const router = useRouter();
   const f400 = getFontName(dir.locale, '400');
   const f700 = getFontName(dir.locale, '700');
@@ -204,10 +205,8 @@ export default function NotificationsScreen() {
                 key={n.id}
                 entering={reduceMotion ? undefined : FadeInDown.delay(Math.min(i, 6) * 40).duration(500).easing(Easing.out(Easing.cubic))}
               >
-                <Glass
-                  variant="strong"
-                  radius={sawaaRadius.lg}
-                  style={styles.card}
+                <Tile
+                  padding={sawaaSpacing.lg}
                   onPress={() => handlePress(n)}
                   accessibilityLabel={[title, body, when, t(unread ? 'notifications.unread' : 'notifications.read')].filter(Boolean).join('. ')}
                 >
@@ -220,9 +219,9 @@ export default function NotificationsScreen() {
                       <Text style={[styles.itemBody, { fontFamily: f400, fontWeight: '400' }, localizedText]}>{body}</Text>
                       <Text style={[styles.when, { fontFamily: f400 }, localizedText]}>{when}</Text>
                     </View>
-                    {unread ? <View style={styles.unreadDot} /> : null}
+                    {unread ? <View testID="notification-unread-dot" style={[styles.unreadDot, { backgroundColor: selection.fill }]} /> : null}
                   </View>
-                </Glass>
+                </Tile>
               </Animated.View>
             );
           })
@@ -244,18 +243,17 @@ export default function NotificationsScreen() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  scroll: { paddingHorizontal: 16, gap: 12 },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.bento },
   summaryRow: { flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'flex-start', marginTop: 4 },
   markAll: { minHeight: 44, justifyContent: 'center' },
   markAllText: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, color: colors.teal[700] },
-  card: { padding: 16 },
   row: { gap: 12, alignItems: 'flex-start' },
-  iconBox: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  iconBox: { width: 44, height: 44, borderRadius: sawaaRadius.cell, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   body: { flex: 1, minWidth: 0, gap: 2 },
   itemTitle: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, color: colors.ink[900] },
   itemBody: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, color: colors.ink[700] },
   when: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight, color: colors.ink[500], marginTop: 4 },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.teal[500], marginTop: 6, flexShrink: 0 },
+  unreadDot: { width: 10, height: 10, borderRadius: 5, marginTop: 6, flexShrink: 0 },
   empty: { alignItems: 'center', gap: 10, paddingTop: 48 },
   emptyCircle: {
     width: 96,

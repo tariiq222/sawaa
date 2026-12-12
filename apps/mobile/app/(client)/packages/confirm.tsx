@@ -19,7 +19,8 @@ import { runPackageCheckout } from '@/lib/package-checkout';
 import { packagePurchaseErrorKey } from '@/lib/package-utils';
 import { packageGrossHalalas, packageVatHalalas, packageVatRate } from '@/lib/package-vat';
 import { getFontName } from '@/theme/fonts';
-import { AquaBackground, sawaaSpacing } from '@/theme/sawaa';
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
+import { sawaaSpacing } from '@/theme/sawaa';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
@@ -107,8 +108,29 @@ export default function PackageConfirmScreen() {
     rows.push({ icon: Wallet, label: t('packages.summaryTotal'), value: money(packageGrossHalalas(net, vatRate)) });
   }
 
+  const footer = query.data ? (
+    <FloatingCta onHeightChange={setFooterHeight}>
+      {signedIn ? (
+        <PrimaryButton
+          label={t('packages.purchase')}
+          fontFamily={f700}
+          disabled={purchaseDisabled}
+          loading={initPurchase.isPending}
+          onPress={handlePurchase}
+        />
+      ) : (
+        <PrimaryButton
+          label={t('booking.signInOrRegisterToContinue')}
+          fontFamily={f700}
+          disabled={!option}
+          onPress={signIn}
+        />
+      )}
+    </FloatingCta>
+  ) : null;
+
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: query.data ? footerHeight + sawaaSpacing.lg : insets.bottom + sawaaSpacing.lg }]}
         showsVerticalScrollIndicator={false}
@@ -131,31 +153,11 @@ export default function PackageConfirmScreen() {
           <Text style={[styles.message, { color: colors.ink[500], fontFamily: f600 }]}>{t('packages.branchUnavailable')}</Text>
         ) : null}
       </ScrollView>
-      {query.data ? (
-        <FloatingCta onHeightChange={setFooterHeight}>
-          {signedIn ? (
-            <PrimaryButton
-              label={t('packages.purchase')}
-              fontFamily={f700}
-              disabled={purchaseDisabled}
-              loading={initPurchase.isPending}
-              onPress={handlePurchase}
-            />
-          ) : (
-            <PrimaryButton
-              label={t('booking.signInOrRegisterToContinue')}
-              fontFamily={f700}
-              disabled={!option}
-              onPress={signIn}
-            />
-          )}
-        </FloatingCta>
-      ) : null}
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.lg },
+  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
   message: { textAlign: 'center', marginTop: sawaaSpacing['3xl'] },
 });

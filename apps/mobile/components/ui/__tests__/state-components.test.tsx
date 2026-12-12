@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 
-jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light' }) }));
+jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light', theme: require('@/theme/tokens').buildTheme() }) }));
 jest.mock('@/hooks/useDir', () => ({
   useDir: () => ({ locale: 'ar', isRTL: true, row: 'row-reverse', textAlign: 'right', alignStart: 'flex-end', writingDirection: 'rtl' }),
 }));
@@ -28,7 +28,11 @@ jest.mock('react-i18next', () => ({
 
 let mockReduceMotion = false;
 const mockWithRepeat = jest.fn((value: number) => value);
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => mockReduceMotion }));
+jest.mock('@/hooks/useA11y', () => ({
+  useReduceMotion: () => mockReduceMotion,
+  useReducedTransparency: () => false,
+  useIncreasedContrast: () => false,
+}));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
   default: { View: require('react-native').View },

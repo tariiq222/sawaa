@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 
-import { AquaBackground, sawaaSpacing, sawaaType } from '@/theme/sawaa';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa';
 import { BookingStepHeader } from '@/components/features/booking/BookingStepHeader';
 import { useDir } from '@/hooks/useDir';
 import { useAppSelector } from '@/hooks/use-redux';
@@ -17,8 +17,10 @@ import { getFontName } from '@/theme/fonts';
 import { DaySelector } from '@/components/features/booking/DaySelector';
 import { TimeSlotsGrid } from '@/components/features/booking/TimeSlotsGrid';
 import { BookingCta } from '@/components/features/booking/BookingCta';
+import { BookingPractitionerTile } from '@/components/features/booking/BookingPractitionerTile';
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
+import { BookingTile } from '@/components/features/booking/BookingTile';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useReduceMotion } from '@/hooks/useA11y';
 import { goBackOrHome } from '@/lib/navigation';
 import type { DeliveryType } from '@/types/booking-enums';
@@ -85,44 +87,62 @@ export default function BookingScheduleScreen() {
   const noOpenings = slots.availabilityByDate && !Object.values(slots.availabilityByDate).some(Boolean);
 
   return (
-    <AquaBackground>
+    <BookingScreenFrame
+      footer={
+        <BookingCta
+          selectedDay={slots.selectedDay}
+          selectedSlot={slots.selectedSlot}
+          chargedPrice={params.chargedPrice}
+          currency={params.currency}
+          onConfirm={handleConfirm}
+          dir={dir}
+          f400={f400}
+          f700={f700}
+        />
+      }
+    >
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.md, paddingBottom: insets.bottom + 160 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.md, paddingBottom: insets.bottom + 220 }]}
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500).easing(Easing.out(Easing.cubic))}>
-          <BookingStepHeader step={1} total={2} title={t('booking.selectDate')} onBack={() => goBackOrHome(router, signedIn ? '/(client)/(tabs)/home' : '/(guest)/home')} />
+          <BookingStepHeader step={1} total={2} phase="time" title={t('booking.selectDate')} onBack={() => goBackOrHome(router, signedIn ? '/(client)/(tabs)/home' : '/(guest)/home')} />
         </Animated.View>
 
-        <SectionHeader title={t('booking.day')} />
+        <BookingPractitionerTile
+          clinicId={params.clinicId}
+          serviceId={params.serviceId}
+          employeeId={params.employeeId}
+          durationMins={params.durationMins ? Number(params.durationMins) || undefined : undefined}
+        />
 
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(160).duration(700).easing(Easing.out(Easing.cubic))}>
-          <DaySelector
-            days={slots.days}
-            dayIdx={slots.dayIdx}
-            availabilityByDate={slots.availabilityByDate}
-            onSelect={slots.setDayIdx}
-            dir={dir}
-            f500={f500}
-            f700={f700}
-          />
+          <BookingTile title={t('booking.day')}>
+            <DaySelector
+              days={slots.days}
+              dayIdx={slots.dayIdx}
+              availabilityByDate={slots.availabilityByDate}
+              onSelect={slots.setDayIdx}
+              dir={dir}
+              f500={f500}
+              f700={f700}
+            />
+            {slots.daysLoading ? (
+              <Text style={[styles.tz, { fontFamily: f400, textAlign: dir.textAlign }]}>
+                {t('booking.checkingAvailableDays')}
+              </Text>
+            ) : slots.daysError ? (
+              <EmptyState icon="cloud-offline-outline" tone="danger" title={slots.daysError}
+                actionLabel={t('common.retry')} onAction={slots.handleRetryDays} />
+            ) : noOpenings ? (
+              <EmptyState icon="calendar-outline"
+                title={t('booking.noOpenings30Days')} />
+            ) : null}
+          </BookingTile>
         </Animated.View>
 
-        {slots.daysLoading ? (
-          <Text style={[styles.tz, { fontFamily: f400, textAlign: dir.textAlign }]}>
-            {t('booking.checkingAvailableDays')}
-          </Text>
-        ) : slots.daysError ? (
-          <EmptyState icon="cloud-offline-outline" tone="danger" title={slots.daysError}
-            actionLabel={t('common.retry')} onAction={slots.handleRetryDays} />
-        ) : noOpenings ? (
-          <EmptyState icon="calendar-outline"
-            title={t('booking.noOpenings30Days')} />
-        ) : null}
-
         {slots.dayIdx != null ? (
-          <>
-            <SectionHeader title={t('booking.time')} />
+          <BookingTile title={t('booking.time')}>
             <Text style={[styles.tz, { fontFamily: f400, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
               {tzLabel}
             </Text>
@@ -141,26 +161,15 @@ export default function BookingScheduleScreen() {
                 onRetry={slots.handleRetry}
               />
             ) : null}
-          </>
+          </BookingTile>
         ) : null}
       </ScrollView>
-
-      <BookingCta
-        selectedDay={slots.selectedDay}
-        selectedSlot={slots.selectedSlot}
-        chargedPrice={params.chargedPrice}
-        currency={params.currency}
-        onConfirm={handleConfirm}
-        dir={dir}
-        f400={f400}
-        f700={f700}
-      />
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.md },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
   tz: {
     fontSize: sawaaType.caption.fontSize,
     lineHeight: sawaaType.caption.lineHeight,

@@ -2,7 +2,7 @@ import type { PublicCatalogRaw } from '@/services/client/catalog';
 
 const normalize = (value: string) => value.normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g, '').replace(/أ|إ|آ/g, 'ا').trim().toLowerCase().replace(/\s+/g, ' ');
 const assessmentNames = new Set([
-  'القياس والتقويم', 'خدمات القياس والتقويم', 'القياس والتقييم', 'خدمات القياس والتقييم',
+  'المقاييس', 'Assessments', 'القياس والتقويم', 'خدمات القياس والتقويم', 'القياس والتقييم', 'خدمات القياس والتقييم',
   'Assessment & Evaluation', 'measurement and evaluation', 'assessment and evaluation', 'psychological assessments',
 ].map(normalize));
 const isAssessmentGroup = (row: { nameAr: string; nameEn: string | null }) =>
@@ -18,7 +18,7 @@ export function getAssessmentServices(catalog: PublicCatalogRaw | undefined) {
     .filter((row) => row.isActive !== false && row.isVisible !== false && isAssessmentGroup(row))
     .map((row) => row.id));
   const categories = new Set(catalog.categories
-    .filter((row) => row.isActive !== false && row.archivedAt == null && row.bookingMode !== 'DIRECT'
+    .filter((row) => row.isActive !== false && row.archivedAt == null && row.kind === 'SERVICE_GROUP' && row.bookingMode !== 'DIRECT'
       && (isAssessmentGroup(row) || (row.departmentId != null && departments.has(row.departmentId))))
     .map((row) => row.id));
   return catalog.services.filter((service) => service.categoryId != null && categories.has(service.categoryId)

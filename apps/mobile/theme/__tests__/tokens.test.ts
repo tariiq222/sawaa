@@ -5,7 +5,7 @@ describe('buildTheme', () => {
     const t = buildTheme();
     expect(t.colors.primary).toBe('#55CCB0');
     expect(t.colors.accent).toBe('#E7DBC4');
-    expect(t.colors.background).toBe('#EAF8F4');
+    expect(t.colors.background).toBe('#EEF3F2');
   });
 
   it('ignores branding colors and keeps the fixed palette', () => {
@@ -29,6 +29,6 @@ describe('buildTheme', () => {
     });
     expect(t.colors.primary).toBe('#55CCB0');
     expect(t.colors.accent).toBe('#E7DBC4');
-    expect(t.colors.background).toBe('#EAF8F4');
+    expect(t.colors.background).toBe('#EEF3F2');
   });
 });

@@ -110,7 +110,8 @@ describe('booking service step', () => {
     expect(view.getByText('Counseling session')).toBeTruthy();
     expect(view.getByText('Other service')).toBeTruthy();
     expect(view.getByText(i18n.getFixedT('en')('booking.chooseService'))).toBeTruthy();
-    expect(view.getByText('Step 1 of 4')).toBeTruthy();
+    expect(view.getByTestId('step-0')).toHaveProp('accessibilityLabel', expect.stringContaining('Service'));
+    expect(view.getByTestId('step-0')).toHaveProp('accessibilityState', { selected: true });
     expect(view.queryByText(/200|150|SAR/)).toBeNull();
   });
 

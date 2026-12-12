@@ -43,6 +43,7 @@ import { VerifyPaymentHandler } from './verify-payment/verify-payment.handler';
 import { MoyasarApiClient } from './moyasar-api/moyasar-api.client';
 
 import { InitClientPaymentHandler } from './payments/client/init-client-payment/init-client-payment.handler';
+import { ReconcileHostedPaymentHandler } from './payments/client/reconcile-hosted-payment/reconcile-hosted-payment.handler';
 import { GetPublicPaymentMethodsHandler } from './payments/public/get-public-payment-methods/get-public-payment-methods.handler';
 import { RequestRefundHandler } from './refund-payment/request-refund.handler';
 import { CreatePackagePurchaseHandler } from './package-purchases/create-package-purchase/create-package-purchase.handler';
@@ -96,6 +97,7 @@ const handlers = [
   ManualRefundPaymentHandler,
   VerifyPaymentHandler,
   InitClientPaymentHandler,
+  ReconcileHostedPaymentHandler,
   GetPublicPaymentMethodsHandler,
   RequestRefundHandler,
   ApproveRefundHandler,

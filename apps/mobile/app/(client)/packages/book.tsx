@@ -16,6 +16,7 @@ import { DaySelector } from '@/components/features/booking/DaySelector';
 import { TimeSlotsGrid, type Slot } from '@/components/features/booking/TimeSlotsGrid';
 import type { DeliveryType } from '@/types/booking-enums';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { Tile } from '@/components/ui/Tile';
 import { goBackOrHome } from '@/lib/navigation';
 
 function dateOnly(value: Date): string {
@@ -112,7 +113,10 @@ export default function PackageBookScreen() {
           <Text style={[styles.warning, { fontFamily: f400, textAlign: dir.textAlign }]}>{t('packages.locked.support')}</Text>
         ) : (
           <>
-            <DaySelector days={days} dayIdx={dayIdx} onSelect={(index) => { setDayIdx(index); setSelection(null); }} dir={dir} f500={f600} f700={f700} />
+            <Tile variant="glass" padding={sawaaSpacing.md}>
+              <DaySelector days={days} dayIdx={dayIdx} onSelect={(index) => { setDayIdx(index); setSelection(null); }} dir={dir} f500={f600} f700={f700} />
+            </Tile>
+            <Tile variant="glass" padding={sawaaSpacing.md}>
             <PackageBranchPicker
               branches={branches}
               branchId={branchId}
@@ -125,6 +129,8 @@ export default function PackageBookScreen() {
               f600={f600}
               f700={f700}
             />
+            </Tile>
+            <Tile variant="glass" padding={sawaaSpacing.md} style={styles.timeTile}>
             <Text style={[styles.section, { fontFamily: f700, textAlign: dir.textAlign }]}>{t('packages.chooseTime')}</Text>
             <TimeSlotsGrid
               loading={slotsQuery.isLoading}
@@ -138,6 +144,7 @@ export default function PackageBookScreen() {
               reduceMotion={reduceMotion}
               onRetry={() => { void slotsQuery.refetch(); }}
             />
+            </Tile>
             <PackageBookingAction enabled={Boolean(selectedSlot && branchId && !slotsQuery.isError)} pending={book.isPending} onPress={handleBook} fontFamily={f700} />
           </>
         )}
@@ -147,10 +154,11 @@ export default function PackageBookScreen() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.md },
+  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
+  timeTile: { gap: sawaaSpacing.sm },
   header: { alignItems: 'center', gap: sawaaSpacing.md },
   title: { flex: 1, color: colors.ink[900], fontSize: sawaaType.heading.fontSize },
   subtitle: { color: colors.ink[500], fontSize: sawaaType.body.fontSize },
-  section: { color: colors.ink[900], fontSize: sawaaType.subheading.fontSize, marginTop: sawaaSpacing.md },
+  section: { color: colors.ink[900], fontSize: sawaaType.subheading.fontSize },
   warning: { color: colors.accent.amber, fontSize: sawaaType.body.fontSize },
 });

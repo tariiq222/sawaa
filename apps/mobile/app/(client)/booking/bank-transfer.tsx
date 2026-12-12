@@ -9,10 +9,12 @@ import * as ImagePicker from 'expo-image-picker';
 import { Banknote, Upload } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AquaBackground, sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { Glass } from '@/theme/components/Glass';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { FloatingCta } from '@/components/ui/FloatingCta';
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
+import { useBookingCell } from '@/components/features/booking/useBookingCell';
 import { AppButton } from '@/components/ui/AppButton';
 import { goBackOrHome } from '@/lib/navigation';
 import { useDir } from '@/hooks/useDir';
@@ -38,6 +40,7 @@ export default function BankTransferScreen() {
   const insets = useSafeAreaInsets();
   const dir = useDir();
   const reduceMotion = useReduceMotion();
+  const cellColors = useBookingCell();
   const [footerHeight, setFooterHeight] = useState(180);
   const bankTransferQuery = useBankTransferSettings();
   const { invoiceId, bookingId } = useLocalSearchParams<{
@@ -52,6 +55,7 @@ export default function BankTransferScreen() {
   const uploadInFlight = useRef(false);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
   const selected = !!receipt;
+  const uploadCell = cellColors({ selected });
   const readFailed = bankTransferQuery.isError || invoiceQuery.isError;
   // The transfer must match what the invoice still owes (total minus payments
   // already reserved), which the server enforces. Read it from the invoice
@@ -111,8 +115,16 @@ export default function BankTransferScreen() {
     }
   };
 
+  const footer = (
+    <FloatingCta onHeightChange={setFooterHeight}>
+      <AppButton label={t(submitting ? 'payment.sending' : 'payment.sendForReview')}
+        disabled={!selected || !selectedAccount || numericAmount <= 0 || submitting || readFailed}
+        loading={submitting} onPress={submitReceipt} />
+    </FloatingCta>
+  );
+
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.md, paddingBottom: footerHeight + sawaaSpacing.lg }]}
         showsVerticalScrollIndicator={false}
@@ -135,7 +147,7 @@ export default function BankTransferScreen() {
         </Animated.View>
 
         {bankTransferQuery.isLoading || invoiceQuery.isLoading ? (
-          <Skeleton height={190} radius={sawaaRadius.xl} />
+          <Skeleton height={190} radius={sawaaRadius.tile} />
         ) : bankTransferQuery.isError ? (
           <ErrorState onRetry={() => void bankTransferQuery.refetch()} />
         ) : invoiceQuery.isError || outstanding === null ? (
@@ -177,20 +189,17 @@ export default function BankTransferScreen() {
             {t('payment.transferReceipt')}
           </Text>
           <Glass
-            variant={selected ? 'strong' : 'regular'}
-            radius={sawaaRadius.xl}
+            recipe="frost"
+            radius={sawaaRadius.tile}
+            padding={sawaaSpacing['2xl']}
             onPress={pickReceipt}
             interactive
             accessibilityRole="button"
             accessibilityLabel={t(selected ? 'payment.receiptSelected' : 'payment.tapToUploadReceiptImage')}
-            style={styles.uploadCard}
           >
             <View style={styles.uploadInner}>
-              <View style={[
-                styles.uploadIcon,
-                { backgroundColor: selected ? withAlpha(colors.teal[500], 0.18) : colors.glass.bgStrong },
-              ]}>
-                <Upload size={24} color={selected ? colors.teal[600] : colors.ink[500]} strokeWidth={1.75} />
+              <View style={[styles.uploadIcon, { backgroundColor: uploadCell.backgroundColor, borderColor: uploadCell.borderColor }]}>
+                <Upload size={24} color={uploadCell.foreground} strokeWidth={1.75} />
               </View>
               <Text style={[styles.uploadTitle, { fontFamily: f700 }]}>
                 {selected
@@ -206,23 +215,17 @@ export default function BankTransferScreen() {
           </>
         )}
       </ScrollView>
-
-      <FloatingCta onHeightChange={setFooterHeight}>
-        <AppButton label={t(submitting ? 'payment.sending' : 'payment.sendForReview')}
-          disabled={!selected || !selectedAccount || numericAmount <= 0 || submitting || readFailed}
-          loading={submitting} onPress={submitReceipt} />
-      </FloatingCta>
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.lg },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
   titleRow: { alignItems: 'center', gap: sawaaSpacing.md, paddingHorizontal: sawaaSpacing.xs },
   titleIcon: {
     width: 44,
     height: 44,
-    borderRadius: sawaaRadius.md,
+    borderRadius: sawaaRadius.cell,
     backgroundColor: withAlpha(colors.accent.amber, 0.16),
     alignItems: 'center',
     justifyContent: 'center',
@@ -245,12 +248,12 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
     marginBottom: sawaaSpacing.sm,
     paddingHorizontal: sawaaSpacing.xs,
   },
-  uploadCard: { padding: sawaaSpacing['2xl'] },
   uploadInner: { alignItems: 'center', gap: sawaaSpacing.md },
   uploadIcon: {
     width: 56,
     height: 56,
-    borderRadius: sawaaRadius.md,
+    borderRadius: sawaaRadius.cell,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

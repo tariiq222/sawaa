@@ -4,12 +4,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 
-import { Glass } from '@/theme/components/Glass';
 import { AuthFormScaffold } from '@/components/features/auth/AuthFormScaffold';
 import { ThemedText } from '@/theme/components/ThemedText';
 import { AppButton } from '@/components/ui/AppButton';
 import { sawaaSpacing } from '@/theme/sawaa/tokens';
-import { sawaaTokens } from '@/theme/sawaa/tokens';
 import { useDir } from '@/hooks/useDir';
 import { LabeledInput } from '@/components/ui/LabeledInput';
 import { authService } from '@/services/auth';
@@ -59,8 +57,7 @@ export default function ForgotPasswordScreen() {
 
   return <AuthFormScaffold title={t('auth.forgotPassword.title')} onBack={() => router.back()}>
     <ThemedText variant="body">{t('auth.forgotPassword.subtitle')}</ThemedText>
-    <Glass variant="regular" radius={sawaaTokens.radius.lg} style={[styles.form, { marginTop: 24 }]}>
-      <View style={styles.formInner}>
+    <View style={styles.formInner}>
         <LabeledInput
           label={t('auth.login.identifier')}
           value={identifier}
@@ -93,13 +90,12 @@ export default function ForgotPasswordScreen() {
             <ThemedText variant="body">{t('auth.loginNow')}</ThemedText>
           </Pressable>
         </View>
-      </View>
-    </Glass>
+    </View>
   </AuthFormScaffold>;
 }
 
 const styles = StyleSheet.create({
-  form: { padding: sawaaSpacing.lg }, formInner: { gap: sawaaSpacing.lg },
+  formInner: { gap: sawaaSpacing.lg },
   loginRow: { alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: sawaaSpacing.xs, marginTop: sawaaSpacing.sm },
   loginLink: { minHeight: 44, justifyContent: 'center' },
 });

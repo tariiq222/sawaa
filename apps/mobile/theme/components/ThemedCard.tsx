@@ -30,7 +30,7 @@ export function ThemedCard({
 
   const cardStyle: ViewStyle = {
     backgroundColor: theme.colors.surface,
-    borderRadius: sawaaRadius.lg,
+    borderRadius: sawaaRadius.tile,
     padding,
     borderWidth: selected ? 2 : 0,
     borderColor: selected ? theme.colors.primarySelection : 'transparent',

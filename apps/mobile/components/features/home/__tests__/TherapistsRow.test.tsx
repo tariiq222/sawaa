@@ -1,15 +1,13 @@
 import React from 'react';
 import { Image } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
-import { TherapistsRow } from '../TherapistsRow';
+import { TherapistsRow, initialsOf } from '../TherapistsRow';
 import { buildDirState } from '@/hooks/useDir';
 import type { PublicEmployeeItem } from '@/services/client/employees';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/theme/ThemeProvider', () => ({ useTheme: () => ({ scheme: 'light' }) }));
-jest.mock('@/theme/components/Glass', () => ({
-  Glass: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
 
 const therapist: PublicEmployeeItem = {
   id: 'therapist-1', slug: 'amina', nameAr: 'أمينة', nameEn: 'Amina',
@@ -31,10 +29,11 @@ it('renders the public therapist photo', () => {
   expect(photos(view)[0].props.source).toEqual({ uri: 'https://example.com/amina.jpg' });
 });
 
-it('shows the placeholder when no photo is available', () => {
-  const view = render(row({ ...therapist, publicImageUrl: null }));
+it('shows a plain initials tile, never a stock face, when no photo is available', () => {
+  const view = render(row({ ...therapist, publicImageUrl: null, nameEn: 'Amina Saleh' }));
   expect(photos(view)).toHaveLength(0);
-  expect(view.getByText('Amina')).toBeTruthy();
+  expect(view.getByText('Amina Saleh')).toBeTruthy();
+  expect(view.getByText('A S', { includeHiddenElements: true })).toBeTruthy();
 });
 
 it('falls back to the placeholder after a failed image and tries a replacement URL', () => {
@@ -43,4 +42,17 @@ it('falls back to the placeholder after a failed image and tries a replacement U
   expect(photos(view)).toHaveLength(0);
   view.rerender(row({ ...therapist, publicImageUrl: 'https://example.com/updated.jpg' }));
   expect(photos(view)[0].props.source).toEqual({ uri: 'https://example.com/updated.jpg' });
+});
+
+it('opens the practitioner detail page from a row', () => {
+  const view = render(row());
+  fireEvent.press(view.getByRole('button', { name: 'Amina' }));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/public-detail/[kind]/[id]', params: { kind: 'therapist', id: 'amina' } });
+});
+
+it('builds initials from the name words, skipping honorifics and the article', () => {
+  expect(initialsOf('د.فهد الحربي')).toBe('ف ح');
+  expect(initialsOf('أ. ناجح العنزي')).toBe('ن ع');
+  expect(initialsOf('أ. شيخة')).toBe('ش');
+  expect(initialsOf('Dr. Sara Ali')).toBe('S A');
 });

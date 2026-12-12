@@ -38,6 +38,8 @@ export class PublicCatalogController {
       type: 'object',
       properties: {
         useCustomPricing: { type: 'boolean' },
+        showPrice: { type: 'boolean', description: 'Show option prices during appointment selection' },
+        showDuration: { type: 'boolean', description: 'Show option durations during appointment selection' },
         disabledDeliveryTypes: { type: 'array', items: { type: 'string', enum: ['IN_PERSON', 'ONLINE'] } },
         options: {
           type: 'array',

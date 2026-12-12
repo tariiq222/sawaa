@@ -8,9 +8,9 @@ import { useDir } from '@/hooks/useDir';
 import { formatCurrencyAmount } from '@/lib/currency-display';
 import { packageGrossHalalas, packageVatRate } from '@/lib/package-vat';
 import type { ClientPackageFamily } from '@/services/client/packages';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { getFontName } from '@/theme/fonts';
-import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 import { packageHighlights } from './packageHighlights';
@@ -32,7 +32,7 @@ export function PackageCard({ family, onPress }: { family: ClientPackageFamily; 
   const lowest = family.options.reduce((min, option) => Math.min(min, packageGrossHalalas(option.price.finalPrice, vatRate)), Number.POSITIVE_INFINITY);
   const highlights = packageHighlights(family, dir.isRTL, t);
   return (
-    <Glass radius={sawaaRadius.xl} style={styles.card} accessibilityLabel={name}>
+    <Tile style={styles.card} accessibilityLabel={name}>
       <Text accessibilityRole="header" style={[styles.name, { color: colors.ink[900], fontFamily: getFontName(dir.locale, '700'), textAlign: dir.textAlign }]}>{name}</Text>
       {Number.isFinite(lowest) ? (
         <View style={styles.priceBlock}>
@@ -61,12 +61,12 @@ export function PackageCard({ family, onPress }: { family: ClientPackageFamily; 
         </View>
       ) : null}
       <SecondaryButton label={t('packages.buy')} onPress={onPress} />
-    </Glass>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: sawaaSpacing.lg, gap: sawaaSpacing.md },
+  card: { gap: sawaaSpacing.md },
   name: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
   priceBlock: { gap: 0 },
   priceCaption: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },

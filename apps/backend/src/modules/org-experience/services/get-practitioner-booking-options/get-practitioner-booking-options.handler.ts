@@ -16,6 +16,8 @@ export interface BookingOption {
 }
 
 export interface PractitionerBookingOptionsResult {
+  showPrice: boolean;
+  showDuration: boolean;
   useCustomPricing: boolean;
   disabledDeliveryTypes: ('IN_PERSON' | 'ONLINE')[];
   options: BookingOption[];
@@ -50,6 +52,8 @@ export class GetPractitionerBookingOptionsHandler {
       where: { id: query.serviceId },
       select: {
         currency: true,
+        hidePriceOnBooking: true,
+        hideDurationOnBooking: true,
         isActive: true,
         archivedAt: true,
         isHidden: true,
@@ -65,12 +69,16 @@ export class GetPractitionerBookingOptionsHandler {
       throw new NotFoundException('Service not found');
     }
 
+    const display = {
+      showPrice: !service.hidePriceOnBooking,
+      showDuration: !service.hideDurationOnBooking,
+    };
     const employee = await this.prisma.employee.findFirst({
       where: { id: query.employeeId },
       select: { isActive: true },
     });
     if (!link.isActive || !employee || employee.isActive === false) {
-      return { useCustomPricing, disabledDeliveryTypes, options: [] };
+      return { ...display, useCustomPricing, disabledDeliveryTypes, options: [] };
     }
 
     // Active booking configs = candidate delivery types
@@ -185,6 +193,6 @@ export class GetPractitionerBookingOptionsHandler {
       }
     }
 
-    return { useCustomPricing, disabledDeliveryTypes, options };
+    return { ...display, useCustomPricing, disabledDeliveryTypes, options };
   }
 }

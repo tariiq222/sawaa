@@ -8,7 +8,7 @@ jest.mock('@/theme/useTheme', () => ({
   useTheme: () => ({ scheme: mockScheme, theme: require('@/theme/tokens').buildTheme(null, mockScheme) }),
 }));
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: 'ar', row: 'row-reverse', textAlign: 'right', writingDirection: 'rtl' }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true, useReducedTransparency: () => true, useIncreasedContrast: () => true }));
 jest.mock('@/theme/components/Glass', () => ({ Glass: require('react-native').View }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: require('react-native').View }));

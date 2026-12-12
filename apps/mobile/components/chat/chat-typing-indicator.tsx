@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { View, Animated, StyleSheet } from 'react-native';
 
+import { getSawaaRoles, sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { useReduceMotion } from '@/hooks/useA11y';
 
 export function ChatTypingIndicator() {
-  const { theme } = useTheme();
+  const { theme, scheme } = useTheme();
+  const roles = getSawaaRoles(scheme);
   const reduceMotion = useReduceMotion();
   const dot1 = useRef(new Animated.Value(0)).current;
   const dot2 = useRef(new Animated.Value(0)).current;
@@ -51,7 +53,7 @@ export function ChatTypingIndicator() {
   });
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.surfaceHigh }]}>
+    <View style={[styles.container, { backgroundColor: roles.surface }]}>
       {[dot1, dot2, dot3].map((dot, i) => (
         <Animated.View
           key={`dot-${i}`}
@@ -67,12 +69,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 16,
+    paddingHorizontal: sawaaSpacing.lg,
+    paddingVertical: sawaaSpacing.md,
+    borderRadius: sawaaRadius.cell,
     alignSelf: 'flex-start',
-    marginLeft: 12,
-    marginBottom: 8,
+    marginStart: sawaaSpacing.md,
+    marginBottom: sawaaSpacing.sm,
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

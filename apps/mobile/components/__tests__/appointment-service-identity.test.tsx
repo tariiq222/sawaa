@@ -78,6 +78,20 @@ describe.each(['detail', 'card'] as const)('%s booked service identity', (surfac
     expect(screen.getByText('appointments.with: Nora')).toBeTruthy();
   });
 
+  if (surface === 'detail') {
+    it('shows the date and session type once, retaining duration and location', () => {
+      const screen = show(booking);
+      expect(screen.getAllByText(/appointments.inPerson/)).toHaveLength(1);
+      expect(screen.getAllByText(/October 1/)).toHaveLength(1);
+      expect(screen.getByText('appointments.durationMins')).toBeTruthy();
+      expect(screen.getByText('appointments.location')).toBeTruthy();
+    });
+    it('shows one scheduling placeholder when no date is set', () => {
+      const screen = show({ ...booking, scheduledAt: '' });
+      expect(screen.getAllByText(/appointments.toBeScheduled/)).toHaveLength(1);
+    });
+  }
+
   if (surface === 'card') {
     it('includes booked service identity in the accessible card label', () => {
       const screen = show({ ...booking, serviceName: 'Family counseling' });

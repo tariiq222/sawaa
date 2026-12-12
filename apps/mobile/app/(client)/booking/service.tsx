@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getCategoryBookingServices } from '@sawaa/shared/catalog';
 
 import { BookingStepHeader } from '@/components/features/booking/BookingStepHeader';
-import { ServiceRow } from '@/components/features/directory/ServiceRow';
+import { BookingServiceTile } from '@/components/features/booking/BookingServiceTile';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { bookingStep } from '@/features/booking/booking-entry';
@@ -15,8 +15,8 @@ import { useClinics, usePublicCatalog } from '@/hooks/queries';
 import { useDir } from '@/hooks/useDir';
 import { goBackOrHome } from '@/lib/navigation';
 import { getFontName } from '@/theme/fonts';
-import { AquaBackground, sawaaRadius } from '@/theme/sawaa';
-import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { AquaBackground } from '@/theme/sawaa';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 /** Booking step 1 (SERVICES clinics only): pick a visible service, then continue to the therapist list. */
@@ -65,8 +65,8 @@ export default function BookingServiceScreen() {
     if (clinicsQuery.isLoading || (catalogQuery.isLoading && services.length === 0)) {
       return (
         <View style={styles.list}>
-          <Skeleton height={64} radius={sawaaRadius.lg} />
-          <Skeleton height={64} radius={sawaaRadius.lg} />
+          <Skeleton height={64} radius={sawaaRadius.tile} />
+          <Skeleton height={64} radius={sawaaRadius.tile} />
         </View>
       );
     }
@@ -95,7 +95,7 @@ export default function BookingServiceScreen() {
       return (
         <View style={styles.list}>
           {services.map((service) => (
-            <ServiceRow
+            <BookingServiceTile
               key={service.id}
               title={(dir.isRTL ? service.nameAr : service.nameEn) ?? service.nameAr}
               subtitle={(dir.isRTL ? service.descriptionAr : service.descriptionEn ?? service.descriptionAr) ?? null}
@@ -129,7 +129,7 @@ export default function BookingServiceScreen() {
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 48 }]}
         showsVerticalScrollIndicator={false}
       >
-        <BookingStepHeader step={step} total={total} title={t('booking.chooseService')} onBack={() => goBackOrHome(router, signedIn ? '/(client)/(tabs)/home' : '/(guest)/home')} />
+        <BookingStepHeader step={step} total={total} phase="service" title={t('booking.chooseService')} onBack={() => goBackOrHome(router, signedIn ? '/(client)/(tabs)/home' : '/(guest)/home')} />
         {renderList()}
       </ScrollView>
     </AquaBackground>
@@ -137,8 +137,8 @@ export default function BookingServiceScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.xl },
-  list: { gap: sawaaSpacing.md },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
+  list: { gap: sawaaSpacing.flow },
   body: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   requestState: { alignItems: 'center', justifyContent: 'center', gap: sawaaSpacing.sm, padding: sawaaSpacing.md },
   retryButton: { minHeight: 44, paddingHorizontal: sawaaSpacing.lg, justifyContent: 'center' },

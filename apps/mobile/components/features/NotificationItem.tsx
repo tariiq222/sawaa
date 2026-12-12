@@ -12,7 +12,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 
-import { withAlpha } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing, withAlpha } from '@/theme/sawaa/tokens';
 
 import { ThemedText } from '@/theme/components/ThemedText';
 import { useTheme } from '@/theme/useTheme';
@@ -63,7 +63,8 @@ export function NotificationItem({
   language,
 }: NotificationItemProps) {
   const { t } = useTranslation();
-  const { theme } = useTheme();
+  const { theme, scheme } = useTheme();
+  const roles = getSawaaRoles(scheme);
   const config = typeMap(theme.colors)[notification.type] ?? { icon: Bell, color: theme.colors.textSecondary };
   const Icon = config.icon;
 
@@ -86,9 +87,7 @@ export function NotificationItem({
         styles.row,
         {
           flexDirection: language === 'ar' ? 'row-reverse' : 'row',
-          backgroundColor: notification.isRead
-            ? theme.colors.surface
-            : theme.colors.white,
+          backgroundColor: roles.surface,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}
@@ -116,7 +115,7 @@ export function NotificationItem({
       </View>
 
       {!notification.isRead && (
-        <View style={[styles.unreadDot, { backgroundColor: theme.colors.info }]} />
+        <View style={[styles.unreadDot, { backgroundColor: roles.selection.fill }]} />
       )}
     </Pressable>
   );
@@ -126,14 +125,14 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    gap: 12,
+    padding: sawaaSpacing.lg,
+    gap: sawaaSpacing.md,
+    borderRadius: sawaaRadius.tile,
   },
   iconCircle: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: sawaaRadius.cell,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
@@ -147,9 +146,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
     marginTop: 8,
   },
 });

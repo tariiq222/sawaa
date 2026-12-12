@@ -35,12 +35,12 @@ describe('deriveClinics', () => {
     expect(deriveClinics({ ...catalog, departments: [] } as never, therapists as never).map((c) => c.id)).toEqual(['cat-2', 'cat-1']);
   });
 
-  it('maps signed clinic artwork and a visible service description without exposing internal service count', () => {
+  it('uses clinic artwork without borrowing the first service description', () => {
     const enriched = { ...catalog, categories: [{ ...catalog.categories[0], imageUrl: 'https://signed.example/clinic.png' }], services: [
       { ...catalog.services[0], descriptionAr: 'وصف العيادة', descriptionEn: 'Clinic description' },
     ] };
     expect(deriveClinics(enriched as never, therapists as never)[0]).toMatchObject({
-      imageUrl: 'https://signed.example/clinic.png', descriptionAr: 'وصف العيادة', descriptionEn: 'Clinic description',
+      imageUrl: 'https://signed.example/clinic.png', descriptionAr: null, descriptionEn: null,
     });
   });
 

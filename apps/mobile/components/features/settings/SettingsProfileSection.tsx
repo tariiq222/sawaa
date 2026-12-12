@@ -12,7 +12,7 @@ import * as Haptics from 'expo-haptics';
 
 import { User } from 'lucide-react-native';
 
-import { withAlpha } from '@/theme/sawaa';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { useAppDispatch, useAppSelector } from '@/hooks/use-redux';
 import { splitName } from '@/types/auth';
@@ -32,7 +32,8 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 export function SettingsProfileSection() {
   const { t } = useTranslation();
-  const { theme } = useTheme();
+  const { scheme } = useTheme();
+  const roles = getSawaaRoles(scheme);
   const dir = useDir();
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
@@ -94,8 +95,8 @@ export function SettingsProfileSection() {
   const errorText = (key?: string) => (key ? t(`settings.errors.${key}`) : '');
   return (
     <View style={styles.form}>
-      <View style={[styles.avatar, { backgroundColor: withAlpha(theme.colors.primary, 0.12) }]}>
-        <User size={44} color={theme.colors.primary} strokeWidth={1.75} />
+      <View style={[styles.avatar, { backgroundColor: roles.surface }]}>
+        <User size={44} color={roles.selection.fill} strokeWidth={1.75} />
       </View>
 
       <Controller control={control} name="name" render={({ field: { value, onChange, onBlur } }) => (
@@ -111,12 +112,12 @@ export function SettingsProfileSection() {
   );
 }
 const styles = StyleSheet.create({
-  form: { gap: 16, marginBottom: 8 },
+  form: { gap: sawaaSpacing.bento, marginBottom: sawaaSpacing.sm },
   avatar: {
     alignSelf: 'center',
     width: 96,
     height: 96,
-    borderRadius: 48,
+    borderRadius: sawaaRadius.tile,
     alignItems: 'center',
     justifyContent: 'center',
   },

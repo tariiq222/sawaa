@@ -22,7 +22,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const titleKey = state.step === 'code' ? 'auth.phoneEntry.codeTitle'
     : state.step === 'details' ? 'auth.phoneEntry.detailsTitle' : 'auth.phoneEntry.title';
-  return <AuthFormScaffold title={t(titleKey)} onBack={() => { flow.restart(); goBackOrHome(router); }}>
+  return <AuthFormScaffold photo={state.step === 'phone'} title={t(titleKey)} onBack={() => { flow.restart(); goBackOrHome(router); }}>
     {state.step === 'phone' && <>
       <ThemedText variant="body">{t('auth.phoneEntry.intro')}</ThemedText>
       <PhoneStepForm phone={state.phone} onPhoneChange={flow.setPhone} submit={flow.request}

@@ -1,8 +1,8 @@
 /**
- * Tab bar icons. NativeTabs only accepts image sources, so the Lucide icons used
- * everywhere else in the app are pre-rendered as template PNGs (1x/2x/3x) under
- * `assets/tabs/`. The selected state uses a heavier stroke of the same icon.
- * iOS and Android tint them from the tab bar `iconColor`.
+ * Tab bar icons: the Lucide icons used everywhere else in the app, pre-rendered
+ * as template PNGs (1x/2x/3x) under `assets/tabs/`. The selected state uses a
+ * heavier stroke of the same icon. The floating tab bar tints them with
+ * `tintColor`.
  */
 export const tabIcons = {
   house: { default: require('../../assets/tabs/house.png'), selected: require('../../assets/tabs/house-selected.png') },
@@ -12,3 +12,5 @@ export const tabIcons = {
   sun: { default: require('../../assets/tabs/sun.png'), selected: require('../../assets/tabs/sun-selected.png') },
   users: { default: require('../../assets/tabs/users.png'), selected: require('../../assets/tabs/users-selected.png') },
 } as const;
+
+export type TabIconSource = (typeof tabIcons)[keyof typeof tabIcons];

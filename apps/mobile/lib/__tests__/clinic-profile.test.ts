@@ -54,3 +54,8 @@ describe('getProfileBookingGroups', () => {
     expect(groups.clinics[0].services.map((service) => service.id)).toEqual(['other']);
   });
 });
+
+it('rejects a DIRECT service group even if it carries a hidden assigned service', () => {
+  const invalid = { ...catalog, categories: [{ ...catalog.categories[0], kind: 'SERVICE_GROUP' }] };
+  expect(getProfileBookingServices(invalid as never, ['internal'])).toEqual([]);
+});
