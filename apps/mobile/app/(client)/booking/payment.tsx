@@ -1,18 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { createPaymentStyles as createStyles } from '@/components/features/booking/payment-styles';
-import { useTheme } from '@/theme/useTheme';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { Banknote, Check, CreditCard } from 'lucide-react-native';
-import { AquaBackground, sawaaRadius, sawaaSpacing, withAlpha } from '@/theme/sawaa';
+import { Banknote, CreditCard, type LucideIcon } from 'lucide-react-native';
+import { sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
 import { Glass } from '@/theme/components/Glass';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { FloatingCta } from '@/components/ui/FloatingCta';
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
+import { PaymentOptionCell } from '@/components/features/booking/PaymentOptionCell';
 import { AppButton } from '@/components/ui/AppButton';
 import { goBackOrHome } from '@/lib/navigation';
 import { useDir } from '@/hooks/useDir';
@@ -43,8 +44,7 @@ export default function BookingPaymentScreen() {
   const native = useNativePaymentCapabilities();
   const inFlight = useRef(false);
   const queryClient = useQueryClient();
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(colors, theme.colors), [colors, theme.colors]);
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const params = useLocalSearchParams<{
     serviceId?: string;
     employeeId?: string;
@@ -65,8 +65,7 @@ export default function BookingPaymentScreen() {
   const [footerHeight, setFooterHeight] = useState(180);
   const bankTransferQuery = useBankTransferSettings();
   const bankTransferSettings = bankTransferQuery.data;
-  const f400 = getFontName(dir.locale, '400');
-  const f700 = getFontName(dir.locale, '700');
+  const f600 = getFontName(dir.locale, '600');
   const [method, setMethod] = useState<Method>('card');
   const [submitting, setSubmitting] = useState(false);
   const userId = useAppSelector((state) => state.auth.user?.id ?? null);
@@ -84,11 +83,11 @@ export default function BookingPaymentScreen() {
   const hasAmount = Number.isFinite(parsedAmount) && parsedAmount > 0;
   const total = hasAmount ? parsedAmount : 0;
   const formatMoney = (halalas: number) => formatCurrencyAmount(halalas, params.currency, dir.isRTL);
-  const methods = useMemo<Array<{ key: Method; icon: React.ReactNode; labelAr: string; labelEn: string; subAr: string; subEn: string; color: string }>>(() => [
-    { key: 'card', icon: <CreditCard size={20} color={colors.teal[600]} strokeWidth={1.75} />, labelAr: t('nativePayment.cards'), labelEn: t('nativePayment.cards'), subAr: t('nativePayment.cardNetworks'), subEn: t('nativePayment.cardNetworks'), color: colors.teal[600] },
-    { key: 'apple_pay', icon: null, labelAr: t('payment.applePay'), labelEn: t('payment.applePay'), subAr: t('payment.oneTouch'), subEn: t('payment.oneTouch'), color: colors.teal[600] },
-    { key: 'bank_transfer', icon: <Banknote size={20} color={colors.teal[600]} strokeWidth={1.75} />, labelAr: t('payment.bankTransferLabel'), labelEn: t('payment.bankTransferLabel'), subAr: t('payment.transferReceiptDescription'), subEn: t('payment.transferReceiptDescription'), color: colors.teal[600] },
-  ], [colors, t]);
+  const methods = useMemo<Array<{ key: Method; icon: LucideIcon | null; labelAr: string; labelEn: string; subAr: string; subEn: string }>>(() => [
+    { key: 'card', icon: CreditCard, labelAr: t('nativePayment.cards'), labelEn: t('nativePayment.cards'), subAr: t('nativePayment.cardNetworks'), subEn: t('nativePayment.cardNetworks') },
+    { key: 'apple_pay', icon: null, labelAr: t('payment.applePay'), labelEn: t('payment.applePay'), subAr: t('payment.oneTouch'), subEn: t('payment.oneTouch') },
+    { key: 'bank_transfer', icon: Banknote, labelAr: t('payment.bankTransferLabel'), labelEn: t('payment.bankTransferLabel'), subAr: t('payment.transferReceiptDescription'), subEn: t('payment.transferReceiptDescription') },
+  ], [t]);
   const availableMethods = useMemo(() => methods.filter((paymentMethod) => {
     if (paymentMethod.key === 'bank_transfer') return isClientBankTransferAvailable(bankTransferSettings);
     if (paymentMethod.key === 'apple_pay') return native.enabled && native.applePayAvailable;
@@ -218,8 +217,17 @@ export default function BookingPaymentScreen() {
     }
   };
 
+  const footer = (
+    <FloatingCta onHeightChange={setFooterHeight}>
+      <AppButton testID="booking-payment-submit"
+        label={hasAmount ? t('booking.payAmount', { amount: formatMoney(total) }) : t('booking.continue')}
+        onPress={handlePay} disabled={!canPay} loading={submitting}
+      />
+    </FloatingCta>
+  );
+
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.md, paddingBottom: footerHeight + sawaaSpacing.lg }]}
         showsVerticalScrollIndicator={false}
@@ -228,11 +236,15 @@ export default function BookingPaymentScreen() {
           <ScreenHeader title={t('booking.paymentMethod')} onBack={() => goBackOrHome(router, '/(client)/(tabs)/home')} />
         </Animated.View>
 
-        <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(80).duration(600).easing(Easing.out(Easing.cubic))}>
-          <Text style={[styles.subtitle, { fontFamily: f400, fontWeight: '400', textAlign: dir.textAlign }]}>
-            {hasAmount ? t('payment.totalAmount', { amount: formatMoney(total) }) : null}
-          </Text>
-        </Animated.View>
+        {hasAmount ? (
+          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(80).duration(600).easing(Easing.out(Easing.cubic))}>
+            <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.lg}>
+              <Text style={[styles.amount, { fontFamily: f600, textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
+                {t('payment.totalAmount', { amount: formatMoney(total) })}
+              </Text>
+            </Glass>
+          </Animated.View>
+        ) : null}
 
         {resumeState === 'invalid' ? <ErrorState
           title={t('payment.checkoutUnavailable')}
@@ -248,56 +260,30 @@ export default function BookingPaymentScreen() {
           description=""
           onRetry={() => { native.refetch(); void bankTransferQuery.refetch(); }}
         /> : null}
-        {availableMethods.map((m, i) => {
-          const isSelected = method === m.key;
-          return (
-            <Animated.View
-              key={m.key}
-              entering={reduceMotion ? undefined : FadeInDown.delay(160 + i * 80).duration(700).easing(Easing.out(Easing.cubic))}
-            >
-              <Glass
-                variant="strong"
-                radius={sawaaRadius.xl}
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setMethod(m.key);
-                }}
-                interactive
-                accessibilityRole="radio"
-                accessibilityLabel={m.labelEn}
-                accessibilityState={{ selected: isSelected }}
-                style={[
-                  styles.methodCard,
-                  isSelected && { borderWidth: 2, borderColor: m.color },
-                ]}
+        {availableMethods.length > 0 ? (
+          <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.md} style={styles.methodsTile}>
+            {availableMethods.map((m, i) => (
+              <Animated.View
+                key={m.key}
+                entering={reduceMotion ? undefined : FadeInDown.delay(160 + i * 80).duration(700).easing(Easing.out(Easing.cubic))}
               >
-                <View style={[styles.methodRow, { flexDirection: dir.row }]}>
-                  {m.icon ? <View style={[styles.methodIcon, { backgroundColor: withAlpha(m.color, 0.12) }]}>{m.icon}</View> : null}
-                  <View style={[styles.methodMid, { minWidth: 0 }]}>
-                    <Text style={[styles.methodLabel, { fontFamily: f700, textAlign: dir.textAlign }]}>
-                      {dir.isRTL ? m.labelAr : m.labelEn}
-                    </Text>
-                    <Text style={[styles.methodSub, { fontFamily: f400, fontWeight: '400', textAlign: dir.textAlign }]}>
-                      {dir.isRTL ? m.subAr : m.subEn}
-                    </Text>
-                  </View>
-                  {isSelected && (
-                    <View style={[styles.checkCircle, { backgroundColor: theme.colors.primaryFill }]}>
-                      <Check size={14} color={theme.colors.primaryForeground} strokeWidth={3} />
-                    </View>
-                  )}
-                </View>
-              </Glass>
-            </Animated.View>
-          );
-        })}
+                <PaymentOptionCell
+                  label={dir.isRTL ? m.labelAr : m.labelEn}
+                  description={dir.isRTL ? m.subAr : m.subEn}
+                  icon={m.icon}
+                  selected={method === m.key}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    setMethod(m.key);
+                  }}
+                  accessibilityLabel={m.labelEn}
+                  dir={dir}
+                />
+              </Animated.View>
+            ))}
+          </Glass>
+        ) : null}
       </ScrollView>
-      <FloatingCta onHeightChange={setFooterHeight}>
-        <AppButton testID="booking-payment-submit"
-          label={hasAmount ? t('booking.payAmount', { amount: formatMoney(total) }) : t('booking.continue')}
-          onPress={handlePay} disabled={!canPay} loading={submitting}
-        />
-      </FloatingCta>
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
