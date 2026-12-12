@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LucideIcon } from 'lucide-react-native';
 
+import { GlassSurface } from '@/theme/sawaa/GlassSurface';
 import { AppButton } from '@/components/ui/AppButton';
 import { LabeledInput } from '@/components/ui/LabeledInput';
 import { ThemedText } from '@/theme/components/ThemedText';
@@ -58,7 +59,8 @@ export function ConfirmSheet({
     <Modal visible={visible} transparent animationType={reduceMotion ? 'none' : 'slide'} onRequestClose={onCancel}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.backdrop, { backgroundColor: roles.scrim }]}>
         <Pressable testID="confirm-sheet-backdrop" accessible={false} style={StyleSheet.absoluteFill} onPress={busy ? undefined : onCancel} />
-        <View accessibilityViewIsModal style={[styles.sheet, { maxHeight: height - insets.top }]}>
+        <GlassSurface accessibilityViewIsModal recipe="frost" material="glass" radius={sawaaRadius.tile}
+          style={[styles.sheet, { maxHeight: height - insets.top }]}>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
             contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + sawaaSpacing.lg }]}>
             <View style={styles.handle} />
@@ -95,7 +97,7 @@ export function ConfirmSheet({
               disabled={!phraseMatches} loading={busy} style={styles.stretch} />
             <AppButton variant="secondary" tone="neutral" label={cancelLabel} onPress={onCancel} disabled={busy} style={styles.stretch} />
           </ScrollView>
-        </View>
+        </GlassSurface>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -103,7 +105,7 @@ export function ConfirmSheet({
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: colors.glass.opaqueBg, borderTopLeftRadius: sawaaRadius.tile, borderTopRightRadius: sawaaRadius.tile },
+  sheet: { marginHorizontal: sawaaSpacing.sm, borderTopLeftRadius: sawaaRadius.tile, borderTopRightRadius: sawaaRadius.tile },
   content: { paddingHorizontal: sawaaSpacing.lg, paddingTop: sawaaSpacing.md, alignItems: 'center', gap: sawaaSpacing.md },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: colors.ink[400], marginBottom: 6 },
   iconCircle: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },

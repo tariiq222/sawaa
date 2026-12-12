@@ -28,7 +28,8 @@ export function StepIndicator({ labels, current }: StepIndicatorProps) {
   const dir = useDir();
   const { scheme } = useTheme();
   const roles = getSawaaRoles(scheme);
-  const secondary = getSawaaColors(scheme).ink[500];
+  const colors = getSawaaColors(scheme);
+  const secondary = colors.ink[500];
   const currentInk = getGlassRecipe('tinted', scheme).foreground;
 
   const textBase: TextStyle = {
@@ -43,7 +44,7 @@ export function StepIndicator({ labels, current }: StepIndicatorProps) {
     <View style={[styles.row, { flexDirection: dir.row }]}>
       {labels.map((label, index) => {
         const state: StepState = index < current ? 'done' : index === current ? 'current' : 'upcoming';
-        const color = state === 'done' ? roles.selection.foreground : state === 'current' ? currentInk : secondary;
+        const color = state === 'done' ? colors.teal[700] : state === 'current' ? currentInk : secondary;
         const text = (
           <Text
             numberOfLines={1}
@@ -82,7 +83,7 @@ export function StepIndicator({ labels, current }: StepIndicatorProps) {
             {...common}
             style={[
               styles.segment, styles.content,
-              { flexDirection: dir.row, backgroundColor: state === 'done' ? roles.selection.fill : roles.surface },
+              { flexDirection: dir.row, backgroundColor: state === 'done' ? colors.teal[50] : roles.surface },
             ]}
           >
             {state === 'done' ? <Check size={14} color={color} strokeWidth={2.5} /> : null}

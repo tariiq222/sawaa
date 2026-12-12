@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
-import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn } from 'react-native-reanimated';
 import { Banknote, Building2, CreditCard, type LucideIcon } from 'lucide-react-native';
 
 import { Glass } from '@/theme/components/Glass';
@@ -39,7 +39,7 @@ export function PaymentMethods({ methods, selected, onSelect, dir }: PaymentMeth
         return (
           <Animated.View
             key={key}
-            entering={reduceMotion ? undefined : FadeInDown.delay(160 + i * 80).duration(700).easing(Easing.out(Easing.cubic))}
+            entering={reduceMotion ? undefined : FadeIn.delay(i * 45).duration(240).easing(Easing.out(Easing.cubic))}
           >
             <PaymentOptionCell
               label={t(meta.label)}

@@ -31,10 +31,9 @@ export default function ClinicsScreen() {
   const renderItem = useCallback(({ item }: { item: ClinicEntry }) => (
     <ClinicCard
       clinic={item}
-      photoIndex={Math.max(clinics.indexOf(item), 0)}
       onPress={() => router.push({ pathname: '/(client)/clinic/[id]', params: { id: item.id } })}
     />
-  ), [router, clinics]);
+  ), [router]);
 
   const emptyState = (() => {
     if (clinicsQuery.isLoading) return <Text style={messageStyle}>{t('common.loading')}</Text>;

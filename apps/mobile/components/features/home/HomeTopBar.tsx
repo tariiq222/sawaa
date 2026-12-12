@@ -1,19 +1,21 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, LogIn } from 'lucide-react-native';
+import { Bell, LogIn, CircleUserRound } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
+import { GlassSurface } from '@/theme/sawaa/GlassSurface';
 import { IconButton } from '@/components/ui/IconButton';
 import { useDir } from '@/hooks/useDir';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
 import { getFontName } from '@/theme/fonts';
-import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 interface HomeTopBarProps {
   f600: string;
   isClient?: boolean;
+  avatarUrl?: string | null;
   /** Client only: optional short date line above the greeting. */
   dateLabel?: string;
   /** Client only: greeting line, e.g. "مساء الخير، أمل". */
@@ -38,18 +40,24 @@ function NotificationButton() {
   );
 }
 
-/**
- * Home header: logo, title and one glass icon button. Clients see the greeting with the
- * notification bell (a dot marks unread items); guests see the centre name with a sign-in button.
- * Search lives in the Explore tab.
- */
-export function HomeTopBar({ f600, isClient = true, dateLabel, greeting }: HomeTopBarProps) {
+export function HomeTopBar({ f600, isClient = true, avatarUrl, dateLabel, greeting }: HomeTopBarProps) {
   const colors = useSawaaColors();
   const router = useRouter();
   const dir = useDir();
   const { t } = useTranslation();
   const f700 = getFontName(dir.locale, '700');
-  const logo = <Image source={require('@/assets/sawa/logo.png')} resizeMode="contain" accessible={false} style={styles.logo} />;
+  const { width, fontScale } = useWindowDimensions();
+  const compactLogin = width < 350 || fontScale > 1.35;
+  const loginWidth = compactLogin ? 44 : Math.ceil(52 + (dir.isRTL ? 39 : 50) * fontScale);
+  const logo = <Image source={require('@/assets/sawa/logo.png')} resizeMode="contain" accessible={false} style={[styles.logo, { tintColor: colors.ink[900] }]} />;
+
+  const account = (
+    <IconButton accessibilityLabel={t('tabs.profile')} testID="home-account"
+      icon={color => avatarUrl && isClient
+        ? <Image source={{ uri: avatarUrl }} style={styles.avatar} />
+        : <CircleUserRound size={23} color={color} strokeWidth={1.75} />}
+      onPress={() => router.push(isClient ? '/(client)/account' : '/guest-account')} />
+  );
 
   if (isClient) {
     return (
@@ -63,6 +71,7 @@ export function HomeTopBar({ f600, isClient = true, dateLabel, greeting }: HomeT
             style={[styles.greeting, { fontFamily: f700, color: colors.ink[900], textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>{greeting}</Text>
         </View>
         <NotificationButton />
+        {account}
       </View>
     );
   }
@@ -74,21 +83,24 @@ export function HomeTopBar({ f600, isClient = true, dateLabel, greeting }: HomeT
         <Text accessibilityRole="header" numberOfLines={2}
           style={[styles.brandName, { fontFamily: f700, color: colors.ink[900], textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>{t('home.brandTitle')}</Text>
       </View>
-      <IconButton
-        live
-        icon={(color) => <LogIn size={22} color={color} strokeWidth={1.75} />}
-        accessibilityLabel={t('auth.login')}
-        onPress={() => router.push('/(auth)/login')}
-      />
+      <GlassSurface recipe="frost" live radius={sawaaRadius.pill}
+        accessibilityLabel={t('auth.login')} onPress={() => router.push('/(auth)/login')}
+        style={[styles.login, { flexDirection: dir.row, width: loginWidth }]}>
+        <LogIn size={18} color={colors.teal[700]} strokeWidth={1.75} />
+        {!compactLogin ? <Text style={{ color: colors.teal[700], fontFamily: f600 }}>{t('home.signInShort')}</Text> : null}
+      </GlassSurface>
+      {account}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   bar: { alignItems: 'center', gap: sawaaSpacing.bento, minHeight: BAR_HEIGHT },
+  login: { minHeight: 44, gap: 6, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 38, height: 38, borderRadius: 19 },
   logo: { width: LOGO, height: LOGO },
   title: { flex: 1, minWidth: 0 },
   date: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight },
   greeting: { fontSize: sawaaType.screenTitle.fontSize, lineHeight: sawaaType.screenTitle.lineHeight },
-  brandName: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
+  brandName: { fontSize: 17, lineHeight: sawaaType.subheading.lineHeight },
 });

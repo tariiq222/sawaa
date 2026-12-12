@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Image, Pressable, StyleSheet, Text, View,
   type ImageSourcePropType, type StyleProp, type ViewStyle,
@@ -33,8 +33,11 @@ export function PhotoTile({
   const dir = useDir();
   const { scheme } = useTheme();
   const roles = getSawaaRoles(scheme);
+  const [failedUri, setFailedUri] = useState<string>();
+  const uri = source && typeof source === 'object' && !Array.isArray(source) ? source.uri : undefined;
+  const hasImage = Boolean(source && (!uri || uri !== failedUri));
   const chipForeground = getGlassRecipe('photoChip', scheme).foreground;
-  const labelFont = { fontFamily: getFontName(dir.locale, '600'), writingDirection: dir.writingDirection };
+  const labelFont = { fontFamily: getFontName(dir.locale, '700'), textAlign: dir.textAlign, writingDirection: dir.writingDirection };
 
   const container: ViewStyle = {
     borderRadius: sawaaRadius.tile,
@@ -44,21 +47,23 @@ export function PhotoTile({
   };
   const body = (
     <>
-      {source ? (
-        <Image source={source} resizeMode="cover" style={styles.image} accessible={false} />
+      {hasImage && source ? (
+        <Image source={source} onError={uri ? () => setFailedUri(uri) : undefined} resizeMode="cover" style={styles.image} accessible={false} />
       ) : null}
       {label ? (
         <View pointerEvents="none" style={[styles.overlay, { alignItems: dir.alignStart }]}>
-          {source ? (
+          {hasImage ? (
             <View style={[styles.chipRow, { flexDirection: dir.row }]}>
-              <GlassSurface recipe="photoChip" radius={sawaaRadius.pill} style={styles.chip}>
+              <GlassSurface recipe="photoChip" radius={sawaaRadius.chip} style={styles.chip}>
                 <View style={styles.chipBody}>
-                  <Text numberOfLines={1} style={[styles.chipText, labelFont, { color: chipForeground }]}>{label}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
+                    style={[styles.chipText, labelFont, { color: chipForeground }]}>{label}</Text>
                 </View>
               </GlassSurface>
             </View>
           ) : (
-            <Text numberOfLines={2} style={[styles.fallbackText, labelFont, { color: roles.feature.foreground, textAlign: dir.textAlign }]}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
+              style={[styles.fallbackText, labelFont, { color: roles.feature.foreground, textAlign: dir.textAlign }]}>
               {label}
             </Text>
           )}
@@ -99,8 +104,8 @@ const styles = StyleSheet.create({
   // Row + alignSelf keep the chip content-height (a column child would be stretched by the glass body's flexGrow).
   chipRow: { alignSelf: 'stretch', alignItems: 'flex-start' },
   chip: { flexShrink: 1, alignSelf: 'flex-start' },
-  chipBody: { minHeight: CHIP_MIN_HEIGHT, paddingHorizontal: sawaaSpacing.md, justifyContent: 'center' },
-  chipText: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
+  chipBody: { minHeight: CHIP_MIN_HEIGHT, paddingVertical: sawaaSpacing.xs, paddingHorizontal: sawaaSpacing.sm, justifyContent: 'center' },
+  chipText: { fontSize: 15, lineHeight: 21 },
   fallbackText: {
     fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight, maxWidth: '100%',
   },

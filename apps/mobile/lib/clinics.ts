@@ -26,13 +26,9 @@ export function deriveClinics(
     nameAr: category.nameAr,
     nameEn: category.nameEn,
     imageUrl: category.imageUrl ?? null,
-    // Category has no description field. Never expose hidden DIRECT-service copy.
-    descriptionAr: entry.bookingMode === 'SERVICES'
-      ? catalog.services.find((service) => service.id === entry.serviceIds[0] && service.isHidden !== true)?.descriptionAr ?? null
-      : null,
-    descriptionEn: entry.bookingMode === 'SERVICES'
-      ? catalog.services.find((service) => service.id === entry.serviceIds[0] && service.isHidden !== true)?.descriptionEn ?? null
-      : null,
+    // A service description belongs to that service, not its parent clinic.
+    descriptionAr: null,
+    descriptionEn: null,
     ...entry,
   }));
 }

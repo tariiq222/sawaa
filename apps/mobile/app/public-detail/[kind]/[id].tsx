@@ -23,7 +23,7 @@ import { goBackOrHome } from '@/lib/navigation';
 type PublicKind = 'service' | 'package' | 'program' | 'therapist';
 
 export default function PublicDetailScreen() {
-  const { kind, id, clinicId, serviceId, steps } = useLocalSearchParams<{ kind?: string; id?: string; clinicId?: string; serviceId?: string; steps?: string }>();
+  const { kind, id, clinicId, serviceId, steps, branchId } = useLocalSearchParams<{ kind?: string; id?: string; clinicId?: string; serviceId?: string; steps?: string; branchId?: string }>();
   const router = useRouter();
   const { t } = useTranslation();
   const dir = useDir();
@@ -59,22 +59,22 @@ export default function PublicDetailScreen() {
 
   if (type === 'therapist') {
     return (
-      <AquaBackground>
-        <TherapistProfileView
-          employee={therapist.data}
-          loading={therapist.isLoading}
-          catalog={catalog.data}
-          catalogLoading={catalog.isLoading}
-          employeeError={therapist.isError}
-          catalogError={catalog.isError}
-          onRetryEmployee={() => void therapist.refetch()}
-          onRetryCatalog={() => void catalog.refetch()}
-          clinicId={clinicId}
-          serviceId={serviceId}
-          onBack={back}
-          onBook={startBooking}
-        />
-      </AquaBackground>
+      <TherapistProfileView
+        employee={therapist.data}
+        loading={therapist.isLoading}
+        catalog={catalog.data}
+        catalogLoading={catalog.isLoading}
+        employeeError={therapist.isError}
+        catalogError={catalog.isError}
+        onRetryEmployee={() => void therapist.refetch()}
+        onRetryCatalog={() => void catalog.refetch()}
+        clinicId={clinicId}
+        serviceId={serviceId}
+        onBack={back}
+        signedIn={signedIn}
+        steps={steps}
+        branchId={branchId}
+      />
     );
   }
 

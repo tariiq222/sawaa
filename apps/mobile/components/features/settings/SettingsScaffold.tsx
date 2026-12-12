@@ -34,7 +34,7 @@ export function SettingsScaffold({
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <ScreenHeader title={title} onBack={() => goBackOrHome(router, '/(client)/(tabs)/account')} />
+          <ScreenHeader title={title} onBack={() => goBackOrHome(router, '/(client)/account')} />
         </View>
         {children}
       </ScrollView>

@@ -36,7 +36,7 @@ export function PaymentOptionCell({
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, checked: selected }}
       style={({ pressed }) => [
         styles.cell,
         { flexDirection: dir.row, backgroundColor: c.backgroundColor, borderColor: c.borderColor },
@@ -58,7 +58,9 @@ export function PaymentOptionCell({
           </Text>
         ) : null}
       </View>
-      {selected ? <Check size={16} color={c.foreground} strokeWidth={2.5} /> : null}
+      <View style={[styles.indicator, { borderColor: selected ? c.foreground : c.muted }]}>
+        {selected ? <Check size={14} color={c.foreground} strokeWidth={2.5} /> : null}
+      </View>
     </Pressable>
   );
 }
@@ -80,6 +82,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  indicator: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   mid: { flex: 1, minWidth: 0 },
   label: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   description: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight },

@@ -11,11 +11,15 @@ export const availableDaysKeys = {
   list: (params: AvailableDaysParams) => [...availableDaysKeys.all, params] as const,
 };
 
-export function useAvailableDays(params: AvailableDaysParams, enabled = true) {
-  return useQuery({
+export function availableDaysQuery(params: AvailableDaysParams, enabled = true) {
+  return {
     meta: { silentError: true },
     queryKey: availableDaysKeys.list(params),
     queryFn: () => publicEmployeesService.getAvailableDays({ ...params, employeeId: params.employeeId!, branchId: params.branchId! }),
     enabled: enabled && Boolean(params.employeeId && params.branchId),
-  });
+  };
+}
+
+export function useAvailableDays(params: AvailableDaysParams, enabled = true) {
+  return useQuery(availableDaysQuery(params, enabled));
 }

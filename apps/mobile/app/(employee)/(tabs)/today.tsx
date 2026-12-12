@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AquaBackground } from '@/theme/sawaa';
 import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useTabScrollRef } from '@/hooks/useTabScrollRef';
 import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
 import { HomeBentoHeading } from '@/components/features/home/HomeBentoHeading';
 import { Tile } from '@/components/ui/Tile';
@@ -27,6 +28,7 @@ export default function TodayScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const tabBarInset = useTabBarInset();
+  const scrollRef = useTabScrollRef();
   const dir = useDir();
   const reduceMotion = useReduceMotion();
   const user = useAppSelector((s) => s.auth.user);
@@ -139,6 +141,7 @@ export default function TodayScreen() {
   return (
     <AquaBackground>
       <FlatList
+        ref={scrollRef}
         data={loading ? [] : bookings}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}

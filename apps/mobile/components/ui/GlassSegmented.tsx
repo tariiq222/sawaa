@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@/theme/useTheme';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { getGlassRecipe, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
-import { useReducedTransparency } from '@/hooks/useA11y';
+import { GlassSurface } from '@/theme/sawaa/GlassSurface';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 
@@ -37,20 +37,11 @@ export function GlassSegmented<T extends string>({
   const dir = useDir();
   const f600 = getFontName(dir.locale, '600');
   const styles = createStyles(colors, size);
-  // The track is the translucent `inset` pill; reduce-transparency swaps in its opaque fill.
-  const reduceTransparency = useReducedTransparency();
   const inset = getGlassRecipe('inset', scheme);
-  const railColor = reduceTransparency ? inset.opaque : inset.fill;
-  const railBorder = (reduceTransparency ? inset.opaqueBorder : inset.border) ?? 'transparent';
 
   return (
-    <View
-      accessibilityRole="tablist"
-      style={[
-        styles.track,
-        { flexDirection: dir.row, backgroundColor: railColor, borderColor: railBorder },
-      ]}
-    >
+    <GlassSurface recipe="inset" material="glass" radius={sawaaRadius.pill}
+      accessibilityRole="tablist" style={[styles.track, { flexDirection: dir.row }]}>
         {options.map((option) => {
           const isActive = option.value === value;
           return (
@@ -107,7 +98,7 @@ export function GlassSegmented<T extends string>({
             </Pressable>
           );
         })}
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -118,7 +109,6 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>, size: 'sm' | 'm
       padding: sawaaSpacing.xs,
       gap: sawaaSpacing.xs,
       borderRadius: sawaaRadius.pill,
-      borderWidth: StyleSheet.hairlineWidth,
     },
     tab: {
       flex: 1,

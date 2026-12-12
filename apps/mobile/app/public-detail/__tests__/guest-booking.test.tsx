@@ -1,5 +1,8 @@
 import React from 'react';
-import { fireEvent, render, within } from '@testing-library/react-native';
+jest.mock('@/features/booking/use-appointment-times', () => require('@/test-utils/appointment-times'));
+jest.mock('@/services/api', () => ({}));
+jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(), impactAsync: jest.fn(), ImpactFeedbackStyle: { Light: 'light' } }));
+import { fireEvent, render } from '@testing-library/react-native';
 
 const mockTherapistsRetry = jest.fn();
 let mockTherapistsError = false;
@@ -19,6 +22,11 @@ let mockCategoryKind = 'CLINIC';
 let mockBookingMode = 'SERVICES';
 let mockPackageExtra: Record<string, unknown> = {};
 
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  const chain = { delay: () => chain, duration: () => chain, easing: () => chain };
+  return { __esModule: true, default: { View }, FadeInDown: chain, Easing: { out: () => undefined, cubic: undefined } };
+});
 jest.mock('expo-router', () => ({
   useFocusEffect: (callback: () => void | (() => void)) => require('react').useEffect(callback, [callback]),
   useRouter: () => ({ push: mockPush, back: jest.fn(), canGoBack: () => false, replace: mockReplace }),
@@ -73,7 +81,7 @@ describe('public appointment discovery', () => {
     fireEvent.press(screen.getByText('common.tryAgain'));
     expect(mockCatalogRetry).toHaveBeenCalled();
     expect(screen.queryByText('employeeProfile.noServices')).toBeNull();
-    expect(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' })).toBeDisabled();
+    expect(screen.queryByText('booking.availableTimes')).toBeNull();
   });
 
   it('lets a guest choose a specialist and enter booking without signing in', () => {
@@ -86,68 +94,33 @@ describe('public appointment discovery', () => {
     });
   });
 
-  it('groups a specialist services under the clinic and retains clinic context', () => {
-    mockKind = 'therapist'; mockId = 'employee-1';
-    const screen = render(<PublicDetailScreen />);
-    expect(screen.getByText('employeeProfile.clinics')).toBeTruthy();
-    const clinic = within(screen.getByTestId('employee-clinic-clinic-42'));
-    expect(clinic.getByText('Clinic')).toBeTruthy();
-    expect(clinic.getByRole('radio', { name: 'Service' })).toBeTruthy();
-    fireEvent.press(screen.getByRole('radio', { name: 'Service' }));
-    fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/public-booking/[serviceId]',
-      params: { serviceId: 'service-1', employeeId: 'employee-1', clinicId: 'clinic-42', steps: '3' },
-    });
-  });
-
-  it('carries clinic and selected service context into guest booking', () => {
-    mockKind = 'therapist'; mockId = 'employee-1'; mockClinicId = 'clinic-42'; mockServiceId = 'service-1';
-    const screen = render(<PublicDetailScreen />);
-    fireEvent.press(screen.getByRole('radio', { name: 'Service' }));
-    fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/public-booking/[serviceId]',
-      params: { serviceId: 'service-1', employeeId: 'employee-1', clinicId: 'clinic-42', steps: '3' },
-    });
-  });
-
-  it('forwards steps from the therapist step to the guest time step', () => {
+  it.each([false, true])('carries clinic, service and step into review from a public practitioner profile (signed in %s)', signedIn => {
+    mockSignedIn = signedIn;
     mockKind = 'therapist'; mockId = 'employee-1'; mockClinicId = 'clinic-42'; mockServiceId = 'service-1'; mockSteps = '4';
     const screen = render(<PublicDetailScreen />);
-    fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/public-booking/[serviceId]',
-      params: { serviceId: 'service-1', employeeId: 'employee-1', clinicId: 'clinic-42', steps: '4' },
-    });
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(screen.getByText('Clinic')).toBeTruthy();
+    expect(screen.getByText('Service')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: /booking.online/ }));
+    expect(mockPush.mock.calls[0][0].pathname).toBe(signedIn ? '/(client)/booking/confirm' : '/public-booking/confirm');
+    expect(mockPush.mock.calls[0][0].params).toMatchObject({ serviceId: 'service-1', employeeId: 'employee-1', clinicId: 'clinic-42', steps: '4' });
   });
 
   it('shows a direct clinic once without exposing its internal service', () => {
     mockKind = 'therapist'; mockId = 'employee-1'; mockBookingMode = 'DIRECT';
     const screen = render(<PublicDetailScreen />);
-    expect(within(screen.getByTestId('employee-clinic-clinic-42')).getAllByText('Clinic')).toHaveLength(1);
+    expect(screen.getAllByText('Clinic')).toHaveLength(1);
     expect(screen.queryByText('Service')).toBeNull();
-    fireEvent.press(screen.getByRole('radio', { name: 'Clinic' }));
-    fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/public-booking/[serviceId]',
-      params: { serviceId: 'service-1', employeeId: 'employee-1', clinicId: 'clinic-42', steps: '3' },
-    });
+    fireEvent.press(screen.getByRole('button', { name: /booking.online/ }));
+    expect(mockPush.mock.calls[0][0].params).toMatchObject({ serviceId: 'service-1', employeeId: 'employee-1', clinicId: 'clinic-42' });
   });
 
   it('keeps service groups under services and does not send a clinic ID', () => {
     mockKind = 'therapist'; mockId = 'employee-1'; mockCategoryKind = 'SERVICE_GROUP';
     const screen = render(<PublicDetailScreen />);
-    expect(screen.queryByText('employeeProfile.clinics')).toBeNull();
-    expect(screen.getAllByText('employeeProfile.services')).toHaveLength(1); // the tab only
-    expect(screen.queryByText('employeeProfile.clinics')).toBeNull();
     expect(screen.getByText('Assessments')).toBeTruthy();
-    fireEvent.press(screen.getByRole('radio', { name: 'Service' }));
-    fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: '/public-booking/[serviceId]',
-      params: { serviceId: 'service-1', employeeId: 'employee-1', steps: '3' },
-    });
+    fireEvent.press(screen.getByRole('button', { name: /booking.online/ }));
+    expect(mockPush.mock.calls[0][0].params).not.toHaveProperty('clinicId');
   });
 
   it('keeps an invalid scoped clinic link empty', () => {

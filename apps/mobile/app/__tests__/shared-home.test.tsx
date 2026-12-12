@@ -3,14 +3,22 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
 const mockPush = jest.fn();
+const mockHistory = jest.fn();
+const mockCards = { data: [{ id: 'a', titleAr: 'بطاقة', titleEn: 'Admin card', destination: 'CLINICS' }], refetch: jest.fn() };
 const mockHome = jest.fn();
-const mockCards = jest.fn();
-const mockCardRefetch = jest.fn();
+const mockRefresh = jest.fn();
+const mockNavigate = jest.fn();
+const mockGroups = { data: [] as { isPublic: boolean; id?: string; nameEn?: string }[], isError: false, isStale: false, isFetching: false, refetch: mockRefresh };
+const mockPackages = { data: [] as { isPublic: boolean; isActive?: boolean; id?: string; nameEn?: string; imageUrl?: string }[], isError: false, refetch: jest.fn() };
+const mockCredits = { data: [{ status: 'ACTIVE', credits: [{ totalQuantity: 4, remaining: 2, serviceIsBookable: true, serviceId: 'scale', employeeId: 'p', durationOptionId: 'd' }] }], refetch: jest.fn() };
+const mockTherapists = { data: [{ id: 'p', nameEn: 'Sara', specialty: 'Family', slug: 'sara', serviceIds: ['scale'], isBookable: true }], refetch: jest.fn() };
+const mockCatalog = { data: { departments: [], categories: [{ id: 'tests', kind: 'SERVICE_GROUP', nameAr: 'القياس والتقويم', nameEn: null }],
+  services: [{ id: 'scale', nameEn: 'Assessment', categoryId: 'tests' }] }, refetch: jest.fn() };
 let mockSignedIn = false;
 let mockUserOverride: unknown = undefined;
 let mockFocusCallback: () => void;
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useFocusEffect: (callback: () => void) => { mockFocusCallback = callback; require('react').useEffect(callback, [callback]); } }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: mockNavigate }), useFocusEffect: (callback: () => void) => { mockFocusCallback = callback; require('react').useEffect(callback, [callback]); } }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ isRTL: false, locale: 'en', textAlign: 'left', row: 'row', writingDirection: 'ltr', alignStart: 'flex-start', alignEnd: 'flex-end' }) }));
@@ -31,36 +39,24 @@ jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true, useReducedTra
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/theme/ThemeProvider', () => ({ useTheme: () => ({ scheme: 'light' }) }));
 jest.mock('@/hooks/useUnreadCount', () => ({ useUnreadCount: () => ({ count: 0 }) }));
-jest.mock('@/theme/sawaa/useSawaaColors', () => ({ useSawaaColors: () => ({ teal: { 600: 'teal', 700: 'teal' }, ink: { 900: 'black' }, glass: { opaqueBg: 'white' } }) }));
+jest.mock('@/theme/sawaa/useSawaaColors', () => ({ useSawaaColors: () => require('@/theme/sawaa/tokens').getSawaaColors('light') }));
 jest.mock('@/theme/sawaa', () => ({ AquaBackground: ({ children }: { children: React.ReactNode }) => children }));
-jest.mock('@/theme/components/Glass', () => ({ Glass: ({ children, onPress }: { children: React.ReactNode; onPress?: () => void }) => onPress ? <>{children}</> : <>{children}</> }));
+jest.mock('@/theme/components/Glass', () => ({ Glass: require('react-native').View }));
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
   return { __esModule: true, default: { View }, Easing: { out: () => null, cubic: () => null }, FadeInDown: { duration: () => ({ easing: () => null, delay: () => ({ duration: () => ({ easing: () => null }) }) }), delay: () => ({ duration: () => ({ easing: () => null }) }) } };
 });
 jest.mock('@/hooks/queries', () => ({
+  useMobileHomeCards: () => mockCards,
+  useClientBookings: () => mockHistory(),
   useHome: (enabled: boolean) => mockHome(enabled),
-  useMobileHomeCards: () => mockCards(),
-  useTherapists: () => ({ data: [], refetch: jest.fn() }),
-  usePublicCatalog: () => ({ data: { services: [] }, refetch: jest.fn() }),
-  useClinics: () => ({ data: [], refetch: jest.fn() }),
-  usePackagePurchases: () => ({ data: [], refetch: jest.fn() }),
-  useGroupSessions: () => ({ data: [], refetch: jest.fn() }),
-  usePackageFamilies: () => ({ data: [], refetch: jest.fn() }),
+  useTherapists: () => mockTherapists,
+  usePublicCatalog: () => mockCatalog,
+  usePackagePurchases: () => mockCredits,
+  useGroupSessions: () => mockGroups,
+  usePackageFamilies: () => mockPackages,
   useClientEmailStatus: () => ({ data: undefined }),
 }));
-jest.mock('@/components/features/home/HomeAssessmentServices', () => ({ HomeAssessmentServices: () => null }));
-jest.mock('@/components/features/home/HomeTopBar', () => ({ HomeTopBar: () => null }));
-jest.mock('@/components/features/home/HomeCardsCarousel', () => ({ HomeCardsCarousel: ({ signedIn }: { signedIn: boolean }) => {
-  const { Text } = require('react-native');
-  return <Text>{signedIn ? 'cards-client' : 'cards-guest'}</Text>;
-} }));
-jest.mock('@/components/features/home/PackageBalanceCard', () => ({ PackageBalanceCard: () => { const { Text } = require('react-native'); return <Text>balance</Text>; } }));
-jest.mock('@/components/features/home/HomeServicesGrid', () => ({ HomeServicesGrid: () => null }));
-jest.mock('@/components/features/home/SupportSessions', () => ({ SupportSessions: () => null }));
-jest.mock('@/components/features/home/TherapistsRow', () => ({ TherapistsRow: () => null }));
-jest.mock('@/components/features/home/HomeSectionHeading', () => ({ HomeSectionHeading: () => null }));
-
 import HomeScreen from '../(client)/(tabs)/home';
 import { getTabBarInset } from '@/theme/sawaa/useTabBarInset';
 
@@ -74,22 +70,90 @@ describe('shared home', () => {
     jest.setSystemTime(new Date('2026-10-09T12:00:00Z'));
     mockSignedIn = false;
     mockUserOverride = undefined;
+    mockHistory.mockReset().mockReturnValue({ data: { items: [] } });
     mockHome.mockReset();
     mockHome.mockReturnValue({ data: undefined, isLoading: false, refetch: jest.fn() });
-    mockCardRefetch.mockReset();
-    mockCards.mockReset();
-    mockCards.mockReturnValue({ data: [{ id: 'fixture-card' }], refetch: mockCardRefetch });
+    mockGroups.data = [{ id: 'g', isPublic: true, nameEn: 'Group' }];
+    mockPackages.data = [{ id: 'b', isPublic: true, nameEn: 'Bundle', imageUrl: 'https://example.com/b.webp' }];
+    mockGroups.isError = false;
+    mockGroups.isStale = false;
+    mockGroups.isFetching = false;
+    mockRefresh.mockClear();
+    mockNavigate.mockClear();
     mockPush.mockClear();
   });
 
   afterEach(() => jest.useRealTimers());
 
-  it('renders public sections without a standalone login action or private portal request', () => {
+  it.each([false, true])('keeps the admin slider above shortcuts without mounting a directory (client %s)', signedIn => {
+    mockSignedIn = signedIn;
     const screen = render(<HomeScreen />);
-    expect(screen.queryByText('auth.login')).toBeNull();
-    expect(mockHome).toHaveBeenCalledWith(false);
-    expect(screen.getByText('cards-guest')).toBeTruthy();
-    expect(mockCards).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('home-results')).toBeNull();
+    expect(screen.queryByTestId('home-shortcut-clinic')).toBeNull();
+    const tree = JSON.stringify(screen.toJSON(), ['children', 'props', 'testID']);
+    expect(tree.indexOf('Admin card')).toBeGreaterThan(tree.indexOf('home-search'));
+    expect(tree.indexOf('Admin card')).toBeLessThan(tree.indexOf('home-shortcut-program'));
+    if (signedIn) expect(tree.indexOf('home.packageBalance')).toBeGreaterThan(tree.indexOf('home-shortcut-program'));
+    else expect(mockHistory).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByLabelText('tabs.profile'));
+    expect(mockPush).toHaveBeenLastCalledWith(signedIn ? '/(client)/account' : '/guest-account');
+    fireEvent.press(screen.getByTestId('home-shortcut-assessment'));
+    expect(screen.queryByText('Clinic')).toBeNull();
+    fireEvent.press(screen.getByText('Assessment'));
+    expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining(signedIn
+      ? { pathname: '/(client)/therapists', params: expect.objectContaining({ serviceId: 'scale' }) }
+      : { pathname: '/public-detail/[kind]/[id]', params: { kind: 'service', id: 'scale' } }));
+  });
+
+  it('offers booking from active credit without silently picking a package', () => {
+    mockSignedIn = true;
+    const view = render(<HomeScreen />);
+    fireEvent.press(view.getByText('packages.book'));
+    expect(mockPush).toHaveBeenCalledWith('/(client)/packages/purchases');
+    mockCredits.data[0].credits[0].remaining = 0;
+    view.rerender(<HomeScreen />);
+    expect(view.queryByText('packages.book')).toBeNull();
+    mockCredits.data[0].credits[0].remaining = 2;
+  });
+
+  it('rebooks an available previous practitioner and drops an obsolete choice', () => {
+    mockSignedIn = true;
+    const last = { employeeId: 'p', status: 'completed', serviceId: 'scale' };
+    mockHistory.mockReturnValue({ data: { items: [last] } });
+    const view = render(<HomeScreen />);
+    fireEvent.press(view.getByTestId('home-rebook'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/(client)/employee/[id]', params: { id: 'sara', serviceId: 'scale' } });
+    mockHistory.mockReturnValue({ data: { items: [{ ...last, employeeId: 'missing' }] } });
+    view.rerender(<HomeScreen />);
+    expect(view.queryByTestId('home-rebook')).toBeNull();
+  });
+
+  it('omits empty and nonpublic sections and keeps a failed shortcut available for recovery', () => {
+    mockGroups.data = [];
+    mockPackages.data = [{ isPublic: false }, { isPublic: true, isActive: false }];
+    const screen = render(<HomeScreen />);
+    expect(screen.queryByTestId('home-shortcut-program')).toBeNull();
+    expect(screen.queryByTestId('home-shortcut-package')).toBeNull();
+    expect(screen.getAllByTestId(/^home-shortcut-/)).toHaveLength(1);
+    mockGroups.isError = true;
+    screen.rerender(<HomeScreen />);
+    expect(screen.getByTestId('home-shortcut-program')).toBeTruthy();
+    mockGroups.isError = false;
+    mockGroups.data = [{ id: 'g', isPublic: true, nameEn: 'Group' }];
+    screen.rerender(<HomeScreen />);
+    expect(screen.getByTestId('home-shortcut-program')).toBeTruthy();
+  });
+
+  it('refreshes stale shortcut availability on return, without duplicating a pending read', () => {
+    const view = render(<HomeScreen />);
+    expect(mockRefresh).not.toHaveBeenCalled();
+    mockGroups.isStale = true;
+    act(() => { mockFocusCallback(); });
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
+    mockGroups.isFetching = true;
+    view.rerender(<HomeScreen />);
+    act(() => { mockFocusCallback(); });
+    expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
   it('shows private upcoming data for signed-in clients', () => {
@@ -98,9 +162,9 @@ describe('shared home', () => {
     const screen = render(<HomeScreen />);
     expect(mockHome).toHaveBeenCalledWith(true);
     expect(screen.getAllByText(/4:00 PM/).length).toBeGreaterThan(0);
-    expect(screen.getByText('balance')).toBeTruthy();
+    expect(screen.getByText('home.packageBalance')).toBeTruthy();
     expect(screen.queryByText('auth.login')).toBeNull();
-    expect(screen.getByText('cards-client')).toBeTruthy();
+    expect(screen.getByTestId('home-search')).toBeTruthy();
   });
 
   it('does not request private home data or render client upcoming sections for staff users', () => {
@@ -112,14 +176,14 @@ describe('shared home', () => {
 
     expect(mockHome).toHaveBeenCalledWith(false);
     expect(screen.queryByText('home.upcomingAppointment')).toBeNull();
-    expect(screen.queryByText('balance')).toBeNull();
-    expect(screen.getByText('cards-guest')).toBeTruthy();
+    expect(screen.queryByText('home.packageBalance')).toBeNull();
+    expect(screen.getByTestId('guest-home-tile')).toBeTruthy();
   });
 
-  it('refetches public home cards when the guest refreshes the home screen', async () => {
+  it('refetches shortcut availability when the guest refreshes the home screen', async () => {
     const screen = render(<HomeScreen />);
     fireEvent(screen.UNSAFE_getByType(RefreshControl), 'refresh');
-    await waitFor(() => expect(mockCardRefetch).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockRefresh).toHaveBeenCalledTimes(1));
   });
   it('skips stale and terminal bookings and shows the nearest future appointment from unsorted cached data', () => {
     mockSignedIn = true;
@@ -155,16 +219,12 @@ describe('shared home', () => {
     expect(mockPush).toHaveBeenCalledWith('/(client)/appointment/second');
   });
 
-  it('keeps the feature tile quiet, with no dead button, when no valid future appointment remains, and books from the new appointment tile', () => {
+  it('offers booking without a redundant empty appointment card', () => {
     mockSignedIn = true;
-    mockHome.mockReturnValue({ data: { upcomingBookings: [booking('past', '2026-10-09T11:00:00Z')] }, isLoading: false, refetch: jest.fn() });
     const screen = render(<HomeScreen />);
-    expect(screen.getByTestId('up-next-empty')).toBeTruthy();
-    expect(screen.getByText('home.noUpcoming')).toBeTruthy();
-    expect(screen.getByText('home.noUpcomingHint')).toBeTruthy();
-    expect(screen.queryByText('home.appointmentDetails')).toBeNull();
-    fireEvent.press(screen.getByText('home.newAppointment'));
-    expect(mockPush).toHaveBeenCalledWith('/(client)/clinics');
+    expect(screen.queryByTestId('up-next-empty')).toBeNull();
+    fireEvent.press(screen.getByTestId('home-new-appointment'));
+    expect(mockNavigate).toHaveBeenCalledWith('/(client)/(tabs)/clinics-tab');
   });
 
   it('keeps the cached appointment and shows an error row with retry when the home query fails', () => {
@@ -187,14 +247,23 @@ describe('shared home', () => {
     expect(screen.queryByTestId('up-next-error-row')).toBeNull();
   });
 
-  it('gives guests the sign-in tile and a new appointment entry that opens the public clinics list', () => {
+  it('offers one header login, one appointment entry and inline directory search for guests', () => {
     const screen = render(<HomeScreen />);
-    expect(screen.getByTestId('guest-home-tile')).toBeTruthy();
+    expect(mockHome).toHaveBeenCalledWith(false);
     expect(screen.queryByTestId('up-next-empty')).toBeNull();
-    fireEvent.press(screen.getByText('guest.signInOrRegister'));
+    expect(screen.queryByText('guest.signInOrRegister')).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'auth.login' }));
     expect(mockPush).toHaveBeenCalledWith('/(auth)/login');
-    fireEvent.press(screen.getByText('home.newAppointment'));
-    expect(mockPush).toHaveBeenCalledWith('/public-list/clinics');
+    fireEvent.press(screen.getByTestId('home-new-appointment'));
+    expect(mockNavigate).toHaveBeenCalledWith('/(guest)/clinics-tab');
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByTestId('home-search'));
+    fireEvent.changeText(screen.getByTestId('home-search-input'), 'Family');
+    expect(screen.getByText('Sara')).toBeTruthy();
+    expect(screen.queryByText('Clinic')).toBeNull();
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByText('Sara'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/public-detail/[kind]/[id]', params: { kind: 'therapist', id: 'sara' } });
   });
 
   it('pads the scroll content so the last section clears the floating tab bar, for guests and clients', () => {
@@ -216,7 +285,7 @@ describe('shared home', () => {
     act(() => { jest.setSystemTime(new Date('2026-10-09T12:45:00Z')); mockFocusCallback(); });
     // The 12:30 session is still running (ends 13:30), so it stays on the card as live.
     expect(screen.getByText('home.liveLabel')).toBeTruthy();
-    expect(screen.getByText('3:30 PM')).toBeTruthy();
+    expect(screen.getByText('3:30 PM – 4:30 PM')).toBeTruthy();
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 

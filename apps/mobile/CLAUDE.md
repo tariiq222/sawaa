@@ -10,7 +10,8 @@ React Native 0.83, Expo SDK 55, Expo Router (file-based), Redux Toolkit + redux-
 app/
 ├── (auth)/                # Login, registration, OTP
 ├── (client)/              # Client-facing flows
-│   ├── (tabs)/            # home, explore, appointments, account
+│   ├── (tabs)/            # home, clinics-tab, specialists-tab, packages-tab, appointments
+│   ├── account.tsx        # Pushed from the home avatar, guest equivalent at /guest-account
 │   ├── appointment/       # Client appointment detail
 │   ├── booking/           # Schedule, confirm, invoice, payment callbacks
 │   ├── clinic/            # Clinic info and branches
@@ -129,6 +130,10 @@ npm run test          # Jest + jest-expo
 
 Before closing any mobile app change (screen, component, behavior, content, configuration, or store build), update the dated entry under [`../../docs/mobile-app/releases/`](../../docs/mobile-app/releases/) with the exact change, Git state, checks, environment, build/delivery IDs when applicable, and unverified device flows. Follow and update the [mobile release runbook](../../docs/mobile-app/runbook.md) whenever the build or TestFlight sequence changes. Keep [`../../docs/mobile-app/README.md`](../../docs/mobile-app/README.md) aligned with the latest observed status. This documentation work does not authorize a commit, push, backend deployment, or App Review submission. Never copy credentials or customer data into these files.
 
+
+## Visitor navigation
+
+Guest and client tabs use the same VisitorTabs shell. DirectoryTabs owns the searchable top-level directories. Use directoryHref and router.navigate for an unfiltered tab switch, and keep scoped clinicId/serviceId selection in booking routes. Home search and the admin carousel share public destinations. Account screens use the enclosing stack. The employee tab shell stays independent.
 
 ## Clinic discovery and booking context
 

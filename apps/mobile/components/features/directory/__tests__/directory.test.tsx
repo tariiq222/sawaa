@@ -1,4 +1,5 @@
 import React from 'react';
+import { Image, StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light' }) }));
@@ -39,6 +40,22 @@ const clinic: ClinicEntry = {
 };
 
 describe('TherapistCard', () => {
+  it('uses the public portrait and resets a failed image when a new URL arrives', () => {
+    const onPress = jest.fn();
+    const renderCard = (uri: string | null) => <TherapistCard item={{ ...therapist, publicImageUrl: uri }} onPress={onPress} />;
+    const first = 'https://example.org/employee-1/image?v=1';
+    const updated = 'https://example.org/employee-1/image?v=2';
+    const view = render(renderCard(first));
+    expect(view.UNSAFE_getByType(Image).props.source).toEqual({ uri: first });
+    fireEvent(view.UNSAFE_getByType(Image), 'error');
+    expect(view.UNSAFE_queryByType(Image)).toBeNull();
+    expect(view.getByText('س', { includeHiddenElements: true })).toBeTruthy();
+    view.rerender(renderCard(updated));
+    expect(view.UNSAFE_getByType(Image).props.source).toEqual({ uri: updated });
+    view.rerender(renderCard(null));
+    expect(view.UNSAFE_queryByType(Image)).toBeNull();
+  });
+
   it('shows only real fields: name, specialty with title and the lowest price (no availability badge)', () => {
     const onPress = jest.fn();
     const screen = render(<TherapistCard item={therapist} onPress={onPress} />);
@@ -63,6 +80,14 @@ describe('TherapistCard', () => {
     expect(screen.queryByText(/therapists\.fromPrice/)).toBeNull();
   });
 
+  it('replaces a repeated name with a distinct admin specialty and omits a duplicate specialty', () => {
+    const item = { ...therapist, nameAr: 'د.سارة أحمد', title: ' د. سارة  أحمد ' };
+    expect(therapistDisplay(item, true, 'unknown').subtitle).toBe('إرشاد أسري');
+    const duplicate = { ...item, specialtyAr: 'د. سارة أحمد' };
+    expect(therapistDisplay(duplicate, true, 'unknown').subtitle).toBe('Family counselling');
+    expect(therapistDisplay({ ...duplicate, specialty: null }, true, 'unknown')).toMatchObject({ subtitle: null, specialty: null });
+  });
+
   it('falls back across locales for the display name', () => {
     expect(therapistDisplay({ ...therapist, nameAr: null, nameEn: 'Sara' }, true, 'unknown').name).toBe('Sara');
     expect(therapistDisplay({ ...therapist, nameAr: null, nameEn: null }, true, 'unknown').name).toBe('unknown');
@@ -70,6 +95,21 @@ describe('TherapistCard', () => {
 });
 
 describe('ClinicCard and filterClinics', () => {
+  it('clips the hero and caption together under one press target without an internal gutter', () => {
+    const onPress = jest.fn();
+    const view = render(<ClinicCard clinic={{ ...clinic, imageUrl: 'https://example.org/clinic.webp' }} onPress={onPress} />);
+    const card = view.getByRole('button');
+    const style = StyleSheet.flatten(card.props.style);
+    expect(style.overflow).toBe('hidden');
+    expect(style.borderRadius).toBeGreaterThan(0);
+    expect(style.gap ?? 0).toBe(0);
+    const hero = view.UNSAFE_getByType(Image);
+    expect(StyleSheet.flatten(hero.parent?.props.style).borderRadius).toBe(0);
+    fireEvent.press(hero);
+    fireEvent.press(view.getByText('وصف'));
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
+
   it('renders the real practitioner and service counts', () => {
     const screen = render(<ClinicCard clinic={clinic} onPress={jest.fn()} />);
     expect(screen.getByText('عيادة الأسرة')).toBeTruthy();

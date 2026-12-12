@@ -1,10 +1,12 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { GlassSurface } from '../GlassSurface';
 import { BlurTarget, BlurTargetProvider } from '../BlurTargetContext';
 import { getGlassRecipe } from '../tokens';
 
+let mockNativeGlass = true;
+let mockReduceMotion = false;
 let mockReduceTransparency = false;
 let mockIncreasedContrast = false;
 let mockScheme = 'light';
@@ -12,7 +14,7 @@ let mockScheme = 'light';
 jest.mock('../../../hooks/useA11y', () => ({
   useReducedTransparency: () => mockReduceTransparency,
   useIncreasedContrast: () => mockIncreasedContrast,
-  useReduceMotion: () => false,
+  useReduceMotion: () => mockReduceMotion,
 }));
 
 jest.mock('../../../theme/useTheme', () => ({
@@ -23,9 +25,9 @@ jest.mock('../../../theme/useTheme', () => ({
 }));
 
 jest.mock('expo-glass-effect', () => ({
-  GlassView: () => null,
+  GlassView: (props: object) => require('react').createElement(require('react-native').View, { ...props, testID: 'native-glass' }),
   isGlassEffectAPIAvailable: () => true,
-  isLiquidGlassAvailable: () => true,
+  isLiquidGlassAvailable: () => mockNativeGlass,
 }));
 
 jest.mock('expo-blur', () => {
@@ -45,6 +47,8 @@ function fillColors(root: ReturnType<typeof render>) {
 
 describe('GlassSurface recipes', () => {
   beforeEach(() => {
+    mockNativeGlass = true;
+    mockReduceMotion = false;
     mockReduceTransparency = false;
     mockIncreasedContrast = false;
     mockScheme = 'light';
@@ -56,12 +60,50 @@ describe('GlassSurface recipes', () => {
     expect(screen.queryByTestId('blur')).toBeNull();
     expect(fillColors(screen)).toContain(frost.fill);
     const style = StyleSheet.flatten(screen.getByTestId('tile').props.style);
-    expect(style.shadowOpacity).toBe(0.14);
+    expect(style.shadowOpacity).toBe(0.08);
     expect(style.elevation).toBeUndefined();
     expect(style.overflow).not.toBe('hidden');
   });
 
-  it('adds real backdrop blur for live surfaces on iOS', () => {
+  it('uses system glass on supported iOS instead of layering a second blur or shadow', () => {
+    const view = render(<GlassSurface recipe="frost" live testID="dock"><Text>bar</Text></GlassSurface>);
+    expect(view.getByTestId('native-glass').props.colorScheme).toBe('light');
+    expect(view.queryByTestId('blur')).toBeNull();
+    expect(fillColors(view)).not.toContain(getGlassRecipe('frost', 'light').fill);
+    expect(StyleSheet.flatten(view.getByTestId('dock').props.style).shadowOpacity).toBeUndefined();
+  });
+
+  it('respects motion preferences without disabling taps on native glass', () => {
+    const press = jest.fn();
+    mockReduceMotion = true;
+    const view = render(<GlassSurface recipe="tinted" onPress={press} accessibilityLabel="Book" />);
+    expect(view.getByTestId('native-glass').props).toMatchObject({
+      isInteractive: false, tintColor: getGlassRecipe('tinted', 'light').opaque,
+    });
+    fireEvent.press(view.getByRole('button', { name: 'Book' }));
+    expect(press).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses native glass for a shared control rail and an interactive header button, not static content', () => {
+    const view = render(<GlassSurface recipe="frost" material="glass" />);
+    expect(view.getByTestId('native-glass')).toBeTruthy();
+    view.rerender(<GlassSurface recipe="frost" onPress={jest.fn()} />);
+    expect(view.getByTestId('native-glass').props.isInteractive).toBe(true);
+    view.rerender(<GlassSurface recipe="frost" />);
+    expect(view.queryByTestId('native-glass')).toBeNull();
+  });
+
+  it('keeps the high-contrast fallback and the disabled state legible', () => {
+    mockIncreasedContrast = true;
+    const view = render(<GlassSurface recipe="frost" live />);
+    expect(view.queryByTestId('native-glass')).toBeNull();
+    mockIncreasedContrast = false;
+    view.rerender(<GlassSurface recipe="disabled" disabled onPress={jest.fn()} />);
+    expect(view.queryByTestId('native-glass')).toBeNull();
+  });
+
+  it('adds real backdrop blur for live surfaces on older iOS', () => {
+    mockNativeGlass = false;
     const screen = render(<GlassSurface recipe="frost" live testID="bar" />);
     expect(screen.getByTestId('blur').props).toMatchObject({ intensity: 22, tint: 'light' });
     expect(screen.getByTestId('blur').props.blurTarget).toBeUndefined();
@@ -84,6 +126,7 @@ describe('GlassSurface recipes', () => {
     const frost = getGlassRecipe('frost', 'light');
     const screen = render(<GlassSurface recipe="frost" live testID="bar" />);
     expect(screen.queryByTestId('blur')).toBeNull();
+    expect(screen.queryByTestId('native-glass')).toBeNull();
     expect(fillColors(screen)).toContain(frost.opaque);
     expect(fillColors(screen)).not.toContain(frost.fill);
   });
@@ -100,8 +143,8 @@ describe('GlassSurface recipes', () => {
   it('follows the dark scheme', () => {
     mockScheme = 'dark';
     const screen = render(<GlassSurface recipe="frost" live />);
-    expect(screen.getByTestId('blur').props.tint).toBe('dark');
-    expect(fillColors(screen)).toContain(getGlassRecipe('frost', 'dark').fill);
+    expect(screen.getByTestId('native-glass').props.colorScheme).toBe('dark');
+    expect(fillColors(screen)).not.toContain(getGlassRecipe('frost', 'dark').fill);
   });
 
   it('keeps pressable recipe surfaces accessible buttons', () => {

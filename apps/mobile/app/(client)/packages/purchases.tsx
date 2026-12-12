@@ -35,7 +35,7 @@ export default function PackagePurchasesScreen() {
   return (
     <AquaBackground>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + sawaaSpacing.lg }]}>
-        <ScreenHeader title={t('profile.myPackages')} onBack={() => goBackOrHome(router, '/(client)/(tabs)/account')} />
+        <ScreenHeader title={t('profile.myPackages')} onBack={() => goBackOrHome(router, '/(client)/account')} />
         <MenuGroup entries={[{ key: 'browse', icon: Store, label: t('packages.browse'), onPress: () => openOrReturnTo(router, navigation.getState(), 'packages/index', '/(client)/packages') }]} />
         {query.isLoading ? <Text style={[styles.message, { fontFamily: f600 }]}>{t('packages.loading')}</Text> : null}
         {!query.isLoading && query.isError ? (

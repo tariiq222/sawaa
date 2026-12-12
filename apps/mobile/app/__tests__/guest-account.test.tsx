@@ -17,7 +17,7 @@ jest.mock('@/components/features/account/AccountPreferences', () => ({ AccountPr
 jest.mock('@/components/features/account/CenterSupportSection', () => ({ CenterSupportSection: () => null }));
 jest.mock('@/components/features/settings/AboutSection', () => ({ AboutSection: () => null }));
 
-import GuestAccountScreen from '../(guest)/guest-account';
+import GuestAccountScreen from '../guest-account';
 import GuestAppointmentsScreen from '../(guest)/appointments';
 
 it('keeps the guest in account until they explicitly ask to sign in', () => {
@@ -29,7 +29,7 @@ it('keeps the guest in account until they explicitly ask to sign in', () => {
   expect(screen.queryByText('profile.edit')).toBeNull();
   expect(mockPush).not.toHaveBeenCalled();
   fireEvent.press(screen.getByRole('button', { name: 'guest.signInOrRegister' }));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/(auth)/login', params: { redirect: '/(client)/(tabs)/account' } });
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/(auth)/login', params: { redirect: '/(client)/account' } });
 });
 
 it('uses the same sign-in destination from guest appointments', () => {

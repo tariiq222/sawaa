@@ -8,6 +8,8 @@ import { SecondaryButton } from '../SecondaryButton';
 import { ThemedButton } from '@/theme/components/ThemedButton';
 import { OutlineButton } from '@/components/features/employee/OutlineButton';
 let mockScheme: 'light' | 'dark' = 'light';
+// Exercise the non-Liquid-Glass rendering path. Native iOS is covered by GlassSurface.recipe.
+jest.mock('expo-glass-effect', () => ({ isGlassEffectAPIAvailable: () => false, isLiquidGlassAvailable: () => false }));
 jest.mock('@/theme/useTheme', () => ({
   useTheme: () => ({ scheme: mockScheme, theme: { colors: { surface: '#F7F9FB', textPrimary: '#191C1E' } } }),
 }));

@@ -22,9 +22,10 @@ export const packageKeys = {
   purchase: (id: string) => [...packageKeys.purchases(), id] as const,
 };
 
-export function usePackageFamilies() {
+export function usePackageFamilies(enabled = true) {
   return useQuery<ClientPackageFamily[]>({
     queryKey: packageKeys.families(),
+    enabled,
     queryFn: () => clientPackagesService.listFamilies(),
   });
 }
@@ -37,11 +38,11 @@ export function usePackageFamily(id: string | undefined) {
   });
 }
 
-export function usePackagePurchases() {
+export function usePackagePurchases(enabled = true) {
   const clientId = useAppSelector((state) => state.auth.user?.id);
   return useQuery<ClientPackagePurchaseRow[]>({
     queryKey: [...packageKeys.purchases(), clientId],
-    enabled: Boolean(clientId),
+    enabled: enabled && Boolean(clientId),
     queryFn: () => clientPackagesService.listPurchases(),
   });
 }

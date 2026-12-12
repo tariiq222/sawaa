@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { View, Text, StyleSheet, Linking } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, Linking } from 'react-native';
 import { Lock } from 'lucide-react-native';
-import { AuthFormScaffold } from '@/components/features/auth/AuthFormScaffold';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AquaBackground } from '@/theme/sawaa';
 import { AppButton } from '@/components/ui/AppButton';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
-import { sawaaType, withAlpha } from '@/theme/sawaa/tokens';
+import { sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +15,7 @@ import { useBranding } from '@/hooks/queries';
 import { getFontName } from '@/theme/fonts';
 
 export default function SuspendedScreen() {
+  const insets = useSafeAreaInsets();
   const colors = useSawaaColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
@@ -29,8 +31,10 @@ export default function SuspendedScreen() {
   }
 
   return (
-    <AuthFormScaffold>
-      <View style={styles.container}>
+    <AquaBackground>
+      <ScrollView contentContainerStyle={[styles.container, {
+        paddingTop: insets.top + sawaaSpacing['2xl'], paddingBottom: insets.bottom + sawaaSpacing['2xl'],
+      }]}>
         <View style={styles.lockCircle}>
           <Lock size={44} color={colors.accent.amber} strokeWidth={1.75} />
         </View>
@@ -47,18 +51,17 @@ export default function SuspendedScreen() {
           <AppButton variant="secondary" label={t('suspended.continueAsGuest')}
             onPress={() => router.replace('/(guest)/home')} />
         </View>
-      </View>
-    </AuthFormScaffold>
+      </ScrollView>
+    </AquaBackground>
   );
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  container: { flexGrow: 1, alignItems: 'center' },
+  container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sawaaSpacing['2xl'] },
   lockCircle: {
     width: 96,
     height: 96,
     borderRadius: 48,
-    marginTop: 40,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: withAlpha(colors.accent.amber, 0.2),

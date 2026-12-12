@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';
 
 jest.mock('expo-router', () => require('@/test-utils/tabs-harness').expoRouterMock());
@@ -8,7 +8,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 20, left: 0, right: 0 }),
 }));
 jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light', theme: { colors: {} } }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => false }));
+jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => false, useReducedTransparency: () => false, useIncreasedContrast: () => false }));
 jest.mock('@/theme/sawaa/GlassSurface', () => {
   const { View } = require('react-native');
   return { GlassSurface: ({ children, recipe, live, style }: { children: React.ReactNode; recipe?: string; live?: boolean; style?: object }) => (
@@ -23,11 +23,10 @@ jest.mock('@/hooks/useDir', () => ({
 
 import { tabsHarness } from '@/test-utils/tabs-harness';
 import { getFontName } from '@/theme/fonts';
-import { getSawaaColors } from '@/theme/sawaa/tokens';
 import GuestTabsLayout from '../_layout';
 
-const NAMES = ['home', 'appointments', 'explore', 'guest-account'];
-const LABELS = ['tabs.home', 'tabs.appointments', 'tabs.explore', 'tabs.profile'];
+const NAMES = ['home', 'clinics-tab', 'specialists-tab', 'packages-tab', 'appointments'];
+const LABELS = ['tabs.home', 'clinics.title', 'guest.therapists', 'guest.packages', 'tabs.myAppointments'];
 
 describe('guest tab navigation', () => {
   beforeEach(() => {
@@ -35,7 +34,7 @@ describe('guest tab navigation', () => {
     mockIsRTL = true;
   });
 
-  it('declares the four tabs in logical order without a header', () => {
+  it('declares the five tabs in logical order without a header', () => {
     render(<GuestTabsLayout />);
     expect(tabsHarness.screenNames).toEqual(NAMES);
     expect(tabsHarness.screenOptions).toEqual({ headerShown: false });
@@ -44,7 +43,7 @@ describe('guest tab navigation', () => {
   it('renders every label as a tab button with the first one selected', () => {
     const screen = render(<GuestTabsLayout />);
     const tabs = screen.getAllByRole('tab');
-    expect(tabs).toHaveLength(4);
+    expect(tabs).toHaveLength(5);
     LABELS.forEach((label, i) => {
       expect(screen.getByText(label)).toBeTruthy();
       expect(tabs[i].props.accessibilityLabel).toBe(label);
@@ -55,22 +54,22 @@ describe('guest tab navigation', () => {
   it('uses the live frost glass bar and mirrors the row for Arabic', () => {
     const screen = render(<GuestTabsLayout />);
     expect(screen.getByTestId('glass').props.accessibilityHint).toBe('frost:true');
-    const row = screen.getByTestId('glass').children[0] as unknown as { props: { style: ViewStyle } };
+    const row = screen.getByTestId('tab-track');
     expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row-reverse');
   });
 
   it('keeps the English visual order', () => {
     mockIsRTL = false;
     const screen = render(<GuestTabsLayout />);
-    const row = screen.getByTestId('glass').children[0] as unknown as { props: { style: ViewStyle } };
+    const row = screen.getByTestId('tab-track');
     expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
     expect(tabsHarness.screenNames).toEqual(NAMES);
   });
 
-  it('paints the selected tab as the dark ink pill with the locale font', () => {
+  it('uses transparent tab targets and the selected locale font', () => {
     const screen = render(<GuestTabsLayout />);
     const [first, second] = screen.getAllByRole('tab');
-    expect(StyleSheet.flatten(first.props.style).backgroundColor).toBe(getSawaaColors('light').ink[900]);
+    expect(StyleSheet.flatten(first.props.style).backgroundColor).toBeUndefined();
     expect(StyleSheet.flatten(second.props.style).backgroundColor).toBeUndefined();
     const label = screen.getByText(LABELS[0]);
     expect(StyleSheet.flatten(label.props.style).fontFamily).toBe(getFontName('ar', '600'));

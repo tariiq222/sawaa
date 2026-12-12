@@ -102,12 +102,12 @@ it('moves the selected payment method on press and pays with the newly selected 
 
   const card = screen.getByRole('radio', { name: 'Cards' });
   const bank = screen.getByRole('radio', { name: 'Bank transfer' });
-  expect(card).toHaveProp('accessibilityState', { selected: true });
-  expect(bank).toHaveProp('accessibilityState', { selected: false });
+  expect(card).toHaveProp('accessibilityState', { selected: true, checked: true });
+  expect(bank).toHaveProp('accessibilityState', { selected: false, checked: false });
 
   fireEvent.press(bank);
-  expect(screen.getByRole('radio', { name: 'Bank transfer' })).toHaveProp('accessibilityState', { selected: true });
-  expect(screen.getByRole('radio', { name: 'Cards' })).toHaveProp('accessibilityState', { selected: false });
+  expect(screen.getByRole('radio', { name: 'Bank transfer' })).toHaveProp('accessibilityState', { selected: true, checked: true });
+  expect(screen.getByRole('radio', { name: 'Cards' })).toHaveProp('accessibilityState', { selected: false, checked: false });
 
   await act(async () => { fireEvent.press(screen.getByTestId('booking-payment-submit')); });
   await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));

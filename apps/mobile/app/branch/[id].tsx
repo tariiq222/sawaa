@@ -50,7 +50,7 @@ export default function BranchDetailScreen() {
   return (
     <AquaBackground>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40 }]}>
-        <ScreenHeader title={name || t('branches.title')} onBack={() => goBackOrHome(router)} />
+        <ScreenHeader title={t('branches.title')} onBack={() => goBackOrHome(router)} />
         {query.isLoading ? (
           <View style={styles.loading}>
             <Skeleton height={120} radius={sawaaRadius.tile} />

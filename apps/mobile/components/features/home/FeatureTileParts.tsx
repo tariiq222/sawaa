@@ -4,10 +4,10 @@ import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-na
 import { useDir, type DirState } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { GlassSurface } from '@/theme/sawaa/GlassSurface';
-import { getGlassRecipe, getSawaaRoles, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { getGlassRecipe, getSawaaRoles, sawaaColors, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-/** Height of the deep-teal feature tile and of the photo tile beside it. */
+/** Minimum height for client appointment tiles. */
 export const FEATURE_TILE_HEIGHT = 200;
 const ACTION_HEIGHT = 44;
 const CHIP_HEIGHT = 22;
@@ -31,21 +31,36 @@ export function useFeatureText(dirOverride?: DirState) {
   };
 }
 
-/** Small mint status chip at the logical end of the tile's first row. */
-export function FeatureChip({ label }: { label: string }) {
-  const { scheme } = useTheme();
+// Solid accents with the same dark ink on deep teal in either appearance.
+function featureStatusFill(status: string) {
+  switch (status) {
+    case 'cancelled':
+    case 'expired':
+    case 'no_show': return sawaaColors.accent.coral;
+    case 'pending':
+    case 'pending_group_fill':
+    case 'awaiting_payment':
+    case 'cancel_requested': return sawaaColors.accent.amber;
+    case 'completed': return sawaaColors.accent.sky;
+    case 'confirmed':
+    case 'deposit_paid':
+    case 'live': return sawaaColors.teal[300];
+    default: return sawaaColors.teal[100];
+  }
+}
+
+export function FeatureChip({ label, status }: { label: string; status: string }) {
   const dir = useDir();
-  const action = getSawaaRoles(scheme).action;
   return (
-    <View style={[styles.chip, { backgroundColor: action.fill }]}>
-      <Text style={[styles.chipText, { color: action.foreground, fontFamily: getFontName(dir.locale, '700'), writingDirection: dir.writingDirection }]}>{label}</Text>
+    <View testID="appointment-status" style={[styles.chip, { backgroundColor: featureStatusFill(status) }]}>
+      <Text style={[styles.chipText, { color: sawaaColors.ink[900], fontFamily: getFontName(dir.locale, '700'), writingDirection: dir.writingDirection }]}>{label}</Text>
     </View>
   );
 }
 
 /** Glass button inside the deep-teal tile (`onFeature` recipe), pinned to the tile bottom. */
-export function FeatureAction({ label, onPress, accessibilityLabel, accessibilityHint, testID }: {
-  label: string; onPress: () => void; accessibilityLabel?: string; accessibilityHint?: string; testID?: string;
+export function FeatureAction({ label, onPress, accessibilityLabel, accessibilityHint, testID, icon }: {
+  label: string; onPress: () => void; accessibilityLabel?: string; accessibilityHint?: string; testID?: string; icon?: React.ReactNode;
 }) {
   const { scheme } = useTheme();
   const dir = useDir();
@@ -61,8 +76,9 @@ export function FeatureAction({ label, onPress, accessibilityLabel, accessibilit
       testID={testID}
       style={styles.action}
     >
-      <View style={styles.actionBody}>
-        <Text numberOfLines={1} style={[styles.actionText, { color, fontFamily: getFontName(dir.locale, '700'), writingDirection: dir.writingDirection }]}>{label}</Text>
+      <View style={[styles.actionBody, { flexDirection: dir.row }]}>
+        {icon}
+        <Text style={[styles.actionText, { color, fontFamily: getFontName(dir.locale, '700'), writingDirection: dir.writingDirection }]}>{label}</Text>
       </View>
     </GlassSurface>
   );
@@ -82,9 +98,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, lineHeight: 20 },
   body: { fontSize: sawaaType.bodySm.fontSize, lineHeight: 18 },
   meta: { fontSize: sawaaType.caption.fontSize, lineHeight: sawaaType.caption.lineHeight },
-  chip: { minHeight: CHIP_HEIGHT, paddingHorizontal: sawaaSpacing.sm + 2, borderRadius: CHIP_HEIGHT / 2, justifyContent: 'center' },
+  chip: { flexShrink: 1, minHeight: CHIP_HEIGHT, paddingHorizontal: sawaaSpacing.sm + 2, borderRadius: CHIP_HEIGHT / 2, justifyContent: 'center' },
   chipText: { fontSize: sawaaType.caption.fontSize, lineHeight: CHIP_HEIGHT },
-  action: { marginTop: sawaaSpacing.sm, height: ACTION_HEIGHT },
-  actionBody: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sawaaSpacing.md },
-  actionText: { fontSize: 14, lineHeight: 20 },
+  action: { marginTop: sawaaSpacing.sm, minHeight: ACTION_HEIGHT },
+  actionBody: { gap: 6, flexGrow: 1, minHeight: ACTION_HEIGHT, paddingVertical: sawaaSpacing.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sawaaSpacing.md },
+  actionText: { flexShrink: 1, textAlign: 'center', fontSize: 14, lineHeight: 20 },
 });

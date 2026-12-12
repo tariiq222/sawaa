@@ -2,13 +2,16 @@ import React from 'react';
 import { Linking } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+let mockEmail: string | undefined;
 let mockPhone: string | null = '0558446605';
 let mockBranch: { id: string; latitude: number | null; longitude: number | null } | undefined = { id: 'main', latitude: 24.7244103, longitude: 46.6477824 };
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/queries', () => ({
-  useBranding: () => ({ data: { contactPhone: mockPhone } }),
-  usePublicBranches: () => ({ data: mockBranch ? [{ id: mockBranch.id, isMain: true }] : [] }),
+  useBranding: () => ({ data: { contactPhone: mockPhone, contactEmail: mockEmail } }),
+  usePublicBranches: () => ({ data: mockBranch ? [{ id: mockBranch.id, nameAr: 'الفرع الرئيسي', nameEn: 'Main branch', isMain: true }] : [] }),
   usePublicBranch: (id: string | undefined) => ({ data: id ? mockBranch : undefined }),
 }));
 jest.mock('@/components/ui/MenuGroup', () => {
@@ -20,7 +23,7 @@ jest.mock('@/components/ui/MenuGroup', () => {
 
 import { CenterSupportSection } from '../CenterSupportSection';
 
-beforeEach(() => { jest.restoreAllMocks(); mockPhone = '0558446605'; mockBranch = { id: 'main', latitude: 24.7244103, longitude: 46.6477824 }; });
+beforeEach(() => { jest.restoreAllMocks(); mockEmail = undefined; mockPhone = '0558446605'; mockBranch = { id: 'main', latitude: 24.7244103, longitude: 46.6477824 }; });
 
 it('offers a call and directions to the main branch in the maps app', async () => {
   jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
@@ -39,6 +42,17 @@ it('hides directions without coordinates and the whole card without any data', (
   expect(partial.queryByText('profile.directions.title')).toBeNull();
   expect(partial.getByText('profile.crisisSupport.title')).toBeTruthy();
   mockPhone = null;
+  mockBranch = undefined;
   const empty = render(<CenterSupportSection />);
   expect(empty.toJSON()).toBeNull();
+});
+
+it('preserves branch details and center email in account support', () => {
+  mockEmail = 'center@example.test';
+  const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  const view = render(<CenterSupportSection />);
+  fireEvent.press(view.getByText('الفرع الرئيسي'));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/branch/[id]', params: { id: 'main' } });
+  fireEvent.press(view.getByText('home.centerEmail'));
+  expect(open).toHaveBeenCalledWith('mailto:center@example.test');
 });

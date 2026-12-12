@@ -1,3 +1,4 @@
+import { StyleSheet } from 'react-native';
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { mapBookingRow } from '../../../../../backend/src/modules/bookings/booking-row.mapper';
@@ -30,7 +31,7 @@ it('uses the real home serializer and the detail formatter to show the same 4pm 
   const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
   const screen = render(<UpNextCard loading={false} booking={homeRow} dir={dir} f600="System" f700="System" />);
   expect(formatTimeOfDay(booking.scheduledAt.toISOString(), false)).toBe('4:00 PM');
-  expect(screen.getAllByText(/4:00 PM/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/4:00 PM/)).toHaveLength(1);
   expect(screen.getByText(/4:00 PM – 5:00 PM/)).toBeTruthy();
   fireEvent.press(screen.getByRole('button', { name: /home.appointmentDetails/ }));
   expect(mockPush).toHaveBeenCalledWith('/(client)/appointment/same-appointment');
@@ -40,14 +41,14 @@ it('reads legacy Riyadh wall time without interpreting it as UTC', () => {
   const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
   delete homeRow.scheduledAt;
   const screen = render(<UpNextCard loading={false} booking={homeRow} dir={dir} f600="System" f700="System" />);
-  expect(screen.getAllByText(/4:00 PM/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/4:00 PM/)).toHaveLength(1);
 });
 
 
 it('shows the Gregorian day and Riyadh time in Arabic', () => {
   const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
   const screen = render(<UpNextCard loading={false} booking={homeRow} dir={buildDirState('ar')} f600="System" f700="System" />);
-  expect(screen.getAllByText(/٤:٠٠ م/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/٤:٠٠ م/)).toHaveLength(1);
   expect(screen.getByText(/٩ أكتوبر/)).toBeTruthy();
 });
 
@@ -122,4 +123,39 @@ describe('without an upcoming appointment', () => {
     expect(screen.queryByTestId('up-next-error')).toBeNull();
     expect(screen.getByTestId('up-next-error-row')).toBeTruthy();
   });
+});
+
+it('distinguishes waiting, confirmed and cancelled states without losing their labels', () => {
+  const card = (status: string) => (
+    <UpNextCard loading={false} booking={liveRow({ status })} now={0} dir={dir} f600="System" f700="System" />
+  );
+  const screen = render(card('pending'));
+  const fill = () => StyleSheet.flatten(screen.getByTestId('appointment-status').props.style).backgroundColor;
+  const pending = fill();
+  screen.rerender(card('confirmed'));
+  const confirmed = fill();
+  expect(screen.getByText('appointments.confirmed')).toBeTruthy();
+  screen.rerender(card('cancelled'));
+  expect(screen.getByText('appointments.cancelledStatus')).toBeTruthy();
+  expect(new Set([pending, confirmed, fill()]).size).toBe(3);
+  screen.rerender(card('no_show'));
+  expect(screen.getByText('appointments.noShow')).toBeTruthy();
+  expect(fill()).not.toBe(confirmed);
+});
+
+it('keeps the cached card but disables repeated retry while refreshing', () => {
+  const retry = jest.fn();
+  const screen = render(<UpNextCard loading={false} booking={liveRow()} error retrying onRetry={retry} dir={dir} f600="System" f700="System" />);
+  const button = screen.getByRole('button', { name: 'common.retry' });
+  expect(button).toBeDisabled();
+  fireEvent.press(button);
+  expect(retry).not.toHaveBeenCalled();
+});
+
+it('keeps pending visible during the time window without inviting the client to join', () => {
+  const screen = render(<UpNextCard loading={false} booking={liveRow({ status: 'pending' })}
+    now={duringSession} dir={dir} f600="System" f700="System" />);
+  expect(screen.getByText('appointments.pending')).toBeTruthy();
+  expect(screen.queryByText('home.liveNow')).toBeNull();
+  expect(screen.queryByText(/^join:/)).toBeNull();
 });

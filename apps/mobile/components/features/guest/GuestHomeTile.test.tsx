@@ -9,10 +9,10 @@ jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 
 import { GuestHomeTile } from './GuestHomeTile';
 
-it('shows the welcome line and one sign-in action', () => {
-  const onSignIn = jest.fn();
-  const view = render(<GuestHomeTile onSignIn={onSignIn} />);
-  expect(view.getByText('guest.homeWelcome')).toBeTruthy();
-  fireEvent.press(view.getByRole('button', { name: 'guest.signInOrRegister' }));
-  expect(onSignIn).toHaveBeenCalledTimes(1);
+it('shows the counseling offer and starts booking without login', () => {
+  const onBook = jest.fn();
+  const view = render(<GuestHomeTile onBook={onBook} />);
+  expect(view.getByText('home.counselingTitle')).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'home.bookNow' }));
+  expect(onBook).toHaveBeenCalledTimes(1);
 });

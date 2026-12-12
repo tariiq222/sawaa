@@ -17,7 +17,7 @@ Source of truth for the "Mental Health Home" visual language.
 > (`theme/sawaa/glassRecipes.ts`). This supersedes the 2026-09-30 decision
 > "solid cards, glass only on the bottom bar". Sections 1, 2, 4, 5 and 6 below
 > describe the new system; the legacy `variant` / `material` props on
-> `GlassSurface` still work unchanged for existing callers.
+> `GlassSurface` remain available. The compact home uses native Liquid Glass for supported controls as described in section 6.
 
 ---
 
@@ -48,15 +48,15 @@ Consult [`apps/mobile/theme/sawaa/tokens.ts`](theme/sawaa/tokens.ts) for the can
 | Role | Light value | Use |
 |---|---|---|
 | `background` | `#EEF3F2` | Screen ground (dark: `#0a1f1e`) |
-| `action` | fill mint `#55CCB0`, foreground ink `#0A2A2A` | Primary CTA (dark text on mint, both appearances) |
-| `feature` | fill `#0E4B43`, foreground `#FFFFFF`, muted `#7CD8C2` | Deep teal bento tile and the text/icons on it |
-| `selection` | fill `#0E4B43`, foreground `#FFFFFF` | Selected segment / current choice |
+| `action` | fill `#106F66`, foreground `#FFFFFF` | Primary CTA. Dark mode uses ink on mint |
+| `feature` | fill `#105D55`, foreground `#FFFFFF`, muted `#BAECE2` | Deep teal bento tile and the text/icons on it |
+| `selection` | fill `#106F66`, foreground `#FFFFFF` | Selected segment / current choice |
 | `danger`, `destructive` | unchanged | Errors and destructive actions |
 
 ### Ground and ambient light
 
 `AquaBackground` paints the flat ground plus three soft radial blobs
-(`ambientBlobs`): `#55CCB0` at 0.45, `#14A89A` at 0.28, `#7CD8C2` at 0.40 (lower
+(`ambientBlobs`): `#55CCB0` at 0.29, `#14A89A` at 0.19, `#7CD8C2` at 0.26 (lower
 opacity in dark). They give glass something to refract. They are decorative,
 hidden from assistive tech, and use physical offsets so they do not mirror in RTL.
 The PNG wash is no longer used.
@@ -124,12 +124,12 @@ Only these values — no ad-hoc numbers.
 
 ## 5. Depth (shadow)
 
-Legacy surfaces (no `recipe`) use opaque semantic surfaces and restrained borders. Recipe surfaces use the shadow tokens, **on iOS only**; translucent surfaces never get Android `elevation`:
+Legacy surfaces (no `recipe`) use opaque semantic surfaces and restrained borders. Native Liquid Glass owns its depth. Fallback recipe surfaces use the light values below on iOS. Android translucent surfaces have no elevation.
 
 | Token | Value | Recipe |
 |---|---|---|
-| `glassShadows.glass` | y 10, blur 30, ink at 0.14 | `frost` |
-| `glassShadows.tinted` | y 10, blur 26, deep teal at 0.22 | `tinted` |
+| `glassShadows.glass` | y 5, blur 20, ink at 0.08 | `frost` |
+| `glassShadows.tinted` | y 5, blur 18, deep teal at 0.12 | `tinted` |
 
 Use `getGlassShadowStyle(name, scheme)`; avoid ad-hoc shadow styles. Spacing adds `bento` (10, gap between tiles) and `flow` (8, gap between flow rows).
 
@@ -142,17 +142,17 @@ Use `getGlassShadowStyle(name, scheme)`; avoid ad-hoc shadow styles. Spacing add
 | Recipe | Light fill | Blur | Border | Text | Use |
 |---|---|---|---|---|---|
 | `frost` | white 0.55 | 22 | white 0.75, top highlight 0.9 | ink 900 | Tab bar, floating sheet, header buttons, flow tiles |
-| `tinted` | mint 0.72 | 22 | white 0.6 | ink 900 | Primary CTA, current step |
-| `onFeature` | white 0.18 | 16 | white 0.35 | white | Button inside the deep teal tile |
-| `photoChip` | dark (6,28,27) 0.58 | 16 | white 0.28 | white | Chip over a photo |
+| `tinted` | teal 0.94 | 22 | white 0.6 | white | Primary CTA, current step |
+| `onFeature` | white 0.12 | 16 | white 0.35 | white | Button inside the deep teal tile |
+| `photoChip` | dark (6,28,27) 0.70 | 16 | white 0.28 | white | Chip over a photo |
 | `inset` | white 0.6 | none | white 0.8 | ink 900 | Cell inside a glass tile |
 | `disabled` | ink 0.06 | none | none | ink 500 | Disabled control |
 
 Every recipe has a dark counterpart and an opaque fallback (`getGlassRecipe(name, scheme).opaque`). Tests hold each foreground at 4.5:1 or better on that fallback.
 
-- **`live`**: real backdrop blur (expo-blur `BlurView` plus the tint fill and border). Use it only for surfaces that content scrolls under (tab bar, floating sheet). Same path on every iOS version; the native iOS 26 `GlassView` is not used for recipes.
-- **Static (default)**: tint fill, border and iOS shadow, no `BlurView`. Use it for everything else (tiles, chips, buttons).
-- **Reduce transparency**: the opaque fallback fill and `opaqueBorder` replace the glass. Increased contrast: 2px border in the recipe foreground.
+- **Native glass** uses `expo-glass-effect` when both runtime checks pass on iOS and transparency and contrast settings permit it. Floating controls, interactive frost/tinted/on-feature actions and explicitly marked rails use one system layer. Native surfaces skip the custom blur, shine and shadow.
+- **Fallback** uses real backdrop blur for `live` surfaces where available. Quiet content tiles and photo labels keep their static treatment.
+- **Accessibility** uses opaque fills for reduced transparency, a strong border for increased contrast and no interactive glass motion for reduced motion.
 - **Android live blur** needs a blur target. Wrap the screen in `BlurTargetProvider`, put the scrolling content in `<BlurTarget>`, and render live surfaces as siblings outside it. It uses the SDK 31+ method (`dimezisBlurViewSdk31Plus`). With no target, or below Android 12, a live surface uses the denser `raisedFill` instead (frost 0.55 becomes 0.86; `glassRaisedAlpha`).
 
 ```tsx
@@ -166,7 +166,7 @@ Legacy `variant` (`clear` / `regular` / `strong`) and `material="glass"` keep wo
 
 ### 6.1 Press feedback
 
-Handled by `<GlassSurface interactive />` (or any `onPress`).
+Native pressables use system interaction. On iOS 26 and newer, Home categories and bottom navigation use UIKit UITabBar through the SawaaTabs Expo module. UIKit owns symbol layout, selection, touch feedback and glass. Do not add a second lens or glass background. Android, older iOS versions and builds without the native module use GlassTabStrip, which respects reduced motion and reduced transparency. Home rows enter through a 7 pt translation over 240 ms staggered by 35 ms, without animating glass opacity. Respect Reduce Motion.
 
 ---
 

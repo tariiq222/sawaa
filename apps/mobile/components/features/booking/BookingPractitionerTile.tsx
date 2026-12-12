@@ -2,19 +2,15 @@ import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { PhotoTile } from '@/components/ui/PhotoTile';
-import { sawaaPhotos } from '@/assets/photos';
+import { InitialsDisc } from '@/components/features/directory/InitialsDisc';
+import { Tile } from '@/components/ui/Tile';
 import { therapistDisplay } from '@/components/features/directory/TherapistCard';
 import { resolveConfirmCatalogSelection } from '@/features/booking/confirm-catalog';
 import { useCatalogDepartments, usePublicCatalog, useTherapists } from '@/hooks/queries';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
-import { GlassSurface } from '@/theme/sawaa/GlassSurface';
-import { getGlassRecipe, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
-
-const PHOTO_HEIGHT = 110;
-const CHIP_INSET = 10;
 
 interface BookingPractitionerTileProps {
   clinicId?: string;
@@ -24,16 +20,12 @@ interface BookingPractitionerTileProps {
   durationMins?: number;
 }
 
-/**
- * Header tile of the time step: the bundled specialists photo with a glass chip
- * carrying the practitioner name and «service · duration». Reads the same cached
- * therapist and catalog queries as the confirm step.
- */
+/** Only the selected practitioner's public image or initials may represent them. */
 export function BookingPractitionerTile({ clinicId, serviceId, employeeId, durationMins }: BookingPractitionerTileProps) {
   const { t } = useTranslation();
   const dir = useDir();
   const { scheme } = useTheme();
-  const foreground = getGlassRecipe('photoChip', scheme).foreground;
+  const { foreground, muted } = getSawaaRoles(scheme).feature;
   const therapistsQuery = useTherapists();
   const catalogQuery = usePublicCatalog(Boolean(serviceId));
   const departmentsQuery = useCatalogDepartments(Boolean(!clinicId && serviceId));
@@ -53,32 +45,25 @@ export function BookingPractitionerTile({ clinicId, serviceId, employeeId, durat
   const subtitle = [serviceName, minutes].filter(Boolean).join(' · ');
   const textBase = { color: foreground, textAlign: dir.textAlign, writingDirection: dir.writingDirection } as const;
 
+  if (!name && !subtitle) return null;
   return (
-    <View testID="booking-practitioner-tile" style={styles.wrap}>
-      <PhotoTile source={sawaaPhotos.specialists} height={PHOTO_HEIGHT} />
-      {name || subtitle ? (
-        <View pointerEvents="none" style={styles.overlay}>
-          <GlassSurface recipe="photoChip" radius={sawaaRadius.chip} style={styles.chip}>
-            <View style={styles.chipBody}>
-              {name ? (
-                <Text numberOfLines={1} style={[styles.name, textBase, { fontFamily: getFontName(dir.locale, '700') }]}>{name}</Text>
-              ) : null}
-              {subtitle ? (
-                <Text numberOfLines={1} style={[styles.subtitle, textBase, { fontFamily: getFontName(dir.locale, '600') }]}>{subtitle}</Text>
-              ) : null}
-            </View>
-          </GlassSurface>
-        </View>
-      ) : null}
-    </View>
+    <Tile testID="booking-practitioner-tile" variant="feature" style={[styles.row, { flexDirection: dir.row }]}>
+      {name ? <InitialsDisc name={name} uri={therapist?.publicImageUrl} size={60} /> : null}
+      <View style={styles.details}>
+        {name ? (
+          <Text style={[styles.name, textBase, { fontFamily: getFontName(dir.locale, '700') }]}>{name}</Text>
+        ) : null}
+        {subtitle ? (
+          <Text style={[styles.subtitle, textBase, { color: muted, fontFamily: getFontName(dir.locale, '600') }]}>{subtitle}</Text>
+        ) : null}
+      </View>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { height: PHOTO_HEIGHT, borderRadius: sawaaRadius.tile, overflow: 'hidden' },
-  overlay: { ...StyleSheet.absoluteFillObject, padding: CHIP_INSET, justifyContent: 'flex-end' },
-  chip: { alignSelf: 'stretch' },
-  chipBody: { paddingHorizontal: sawaaSpacing.lg - 2, paddingVertical: sawaaSpacing.sm },
+  row: { alignItems: 'center', gap: sawaaSpacing.md },
+  details: { flex: 1, minWidth: 0, gap: sawaaSpacing.xs },
   name: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
-  subtitle: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.caption.lineHeight + 2 },
+  subtitle: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
 });

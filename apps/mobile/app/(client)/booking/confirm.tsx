@@ -32,6 +32,7 @@ import { useCatalogDepartments, useClinics, usePublicCatalog, useTherapists } fr
 import { therapistDisplay } from '@/components/features/directory/TherapistCard';
 import { resolveConfirmCatalogSelection, resolveConfirmPrice } from '@/features/booking/confirm-catalog';
 import { formatConfirmDate, formatConfirmTime } from '@/features/booking/confirm-format';
+import { useBookingOptions } from '@/hooks/queries/useBookingOptions';
 import { useBookingPayment } from '@/features/booking/use-booking-payment';
 import { getFontName } from '@/theme/fonts';
 import { formatCurrencyAmount } from '@/lib/currency-display';
@@ -92,6 +93,15 @@ export default function BookingConfirmScreen() {
   );
   const selectedDeliveryType = deliveryType ?? 'in_person';
   const isOnline = selectedDeliveryType === 'online';
+  // Show the duration from the same practitioner quote, including after guest sign-in.
+  const quote = useBookingOptions(durationOptionId ? serviceId : undefined, employeeId);
+  const duration = durationOptionId && !quote.isError ? quote.data?.options.find(option =>
+    option.durationOptionId === durationOptionId && option.deliveryType === (isOnline ? 'ONLINE' : 'IN_PERSON')
+  )?.durationMins : undefined;
+  const visitLabel = t(isOnline ? 'booking.online' : 'booking.inPerson');
+  const visitDescription = duration
+    ? [visitLabel, t('booking.minutes', { count: dir.isRTL ? duration.toLocaleString('ar-SA') : String(duration) })].join(' · ')
+    : visitLabel;
   // Prefer the practitioner's charged price (integer halalas) selected in the
   // previous step — this is the price the backend will actually invoice.
   const { subtotal, total } = resolveConfirmPrice(service, directClinic, chargedPrice);
@@ -150,7 +160,7 @@ export default function BookingConfirmScreen() {
     ...(serviceName ? [{ icon: Stethoscope, label: t('booking.service'), value: serviceName }] : []),
     ...(clinicName && !directClinic ? [{ icon: Building2, label: t('booking.clinic'), value: clinicName }] : []),
     ...(specialistName ? [{ icon: UserRound, label: t('booking.specialist'), value: specialistName }] : []),
-    { icon: isOnline ? Video : Building2, label: t('booking.visitType'), value: t(isOnline ? 'booking.online' : 'booking.inPerson') },
+    { icon: isOnline ? Video : Building2, label: t('booking.visitType'), value: visitDescription },
     { icon: Calendar, label: t('booking.date'), value: scheduledDate ? formatConfirmDate(scheduledDate, dir.isRTL) : '—' },
     { icon: Clock, label: t('booking.time'), value: scheduledDate ? formatConfirmTime(scheduledDate, dir.isRTL) : '—' },
   ];

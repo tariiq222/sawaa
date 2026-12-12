@@ -48,16 +48,6 @@ describe('applyTherapistFilters', () => {
     });
   });
 
-  describe('chip: available', () => {
-    it('shows only employees available today', () => {
-      const list = [
-        make({ isAvailableToday: true }),
-        make({ id: 'e2', isAvailableToday: false }),
-      ];
-      expect(applyTherapistFilters(list, '', 'available')).toHaveLength(1);
-    });
-  });
-
   describe('chip: women', () => {
     it('shows only female employees', () => {
       const list = [
@@ -66,16 +56,6 @@ describe('applyTherapistFilters', () => {
       ];
       expect(applyTherapistFilters(list, '', 'women')).toHaveLength(1);
       expect(applyTherapistFilters(list, '', 'women')[0].gender).toBe('FEMALE');
-    });
-  });
-
-  describe('chip: remote', () => {
-    it('shows only remote-type employees', () => {
-      const list = [
-        make({ employmentType: 'REMOTE' }),
-        make({ id: 'e2', employmentType: 'FULL_TIME' }),
-      ];
-      expect(applyTherapistFilters(list, '', 'remote')).toHaveLength(1);
     });
   });
 
@@ -91,10 +71,24 @@ describe('applyTherapistFilters', () => {
       expect(result[0].minServicePrice).toBe(20000);
     });
 
+    it('includes a configured free session in both directory and service-specific results', () => {
+      const list = [make({ minServicePrice: 0 }), make({ id: 'unpriced', minServicePrice: null })];
+      expect(applyTherapistFilters(list, '', 'under300').map(person => person.id)).toEqual(['e1']);
+      expect(applyTherapistFilters(list, '', 'under300', { e1: { price: 0, currency: 'SAR' } })
+        .map(person => person.id)).toEqual(['e1']);
+    });
+
     it('excludes an employee priced exactly at 300 SAR (exclusive ceiling)', () => {
       const list = [make({ minServicePrice: 30000 })];
       expect(applyTherapistFilters(list, '', 'under300')).toHaveLength(0);
     });
+  });
+
+  it('uses the selected service price for the ceiling, including unknown and disabled quotes', () => {
+    const list = [make({ id: 'expensive', minServicePrice: 10000 }), make({ id: 'cheap', minServicePrice: 50000 }),
+      make({ id: 'missing', minServicePrice: 5000 })];
+    const scoped = { expensive: { price: 40000, currency: 'SAR' }, cheap: { price: 24000, currency: 'SAR' } };
+    expect(applyTherapistFilters(list, '', 'under300', scoped).map(row => row.id)).toEqual(['cheap']);
   });
 
   describe('combined search + chip', () => {

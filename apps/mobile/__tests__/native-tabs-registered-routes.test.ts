@@ -27,7 +27,13 @@ function routeFiles(groupDir: string): string[] {
 
 describe.each(tabGroups)('%s native tab routes', (group) => {
   const groupDir = resolve(appRoot, group);
-  const triggers = declaredTriggers(readFileSync(resolve(groupDir, '_layout.tsx'), 'utf8'));
+  const layout = readFileSync(resolve(groupDir, '_layout.tsx'), 'utf8');
+  // Both visitor groups re-export the same layout. Still compare each folder
+  // independently so an extra route in either group fails this guard.
+  const source = layout.includes("export { default } from '@/components/features/navigation/VisitorTabs'")
+    ? readFileSync(resolve(appRoot, '../components/features/navigation/VisitorTabs.tsx'), 'utf8')
+    : layout;
+  const triggers = declaredTriggers(source);
 
   it('declares at least one trigger (guards the parser itself)', () => {
     expect(triggers.length).toBeGreaterThan(0);

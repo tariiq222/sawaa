@@ -29,7 +29,7 @@ export interface AppButtonProps {
 
 /**
  * Shared action renderer with the latest synchronous and asynchronous press lock.
- * Primary is static `tinted` glass with the recipe's ink label; secondary, ghost
+ * Primary is static `tinted` glass with the recipe's contrasting label; secondary, ghost
  * and soft are text-style; danger stays a solid fill.
  */
 export function AppButton({ label, onPress, variant = 'primary', size = 'md', disabled, loading,

@@ -6,14 +6,14 @@ import { useTranslation } from 'react-i18next';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { GlassSurface } from '@/theme/sawaa/GlassSurface';
-import { getGlassRecipe, getSawaaRoles, sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
+import { getGlassRecipe, sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { useTheme } from '@/theme/useTheme';
 
 const TILE_HEIGHT = 64;
 const PLUS = 40;
 
-/** Full-width mint tile: the single entry point to schedule a new appointment. */
+/** Full-width appointment action: the single entry point to schedule a new appointment. */
 export function HomeNewAppointmentTile({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   const dir = useDir();
@@ -34,8 +34,8 @@ export function HomeNewAppointmentTile({ onPress }: { onPress: () => void }) {
         <Text style={[styles.label, { color: foreground, fontFamily: getFontName(dir.locale, '700'), textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
           {t('home.newAppointment')}
         </Text>
-        <View style={[styles.plus, { backgroundColor: colors.ink[900] }]}>
-          <Plus size={22} color={getSawaaRoles(scheme).background} strokeWidth={1.75} />
+        <View style={[styles.plus, { backgroundColor: colors.teal[100] }]}>
+          <Plus size={22} color={colors.teal[700]} strokeWidth={1.75} />
         </View>
       </View>
     </GlassSurface>

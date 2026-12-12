@@ -38,6 +38,18 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
   const vatRate = packageVatRate(family);
   const localName = (candidate: { nameAr: string; nameEn?: string | null }) => (dir.isRTL ? candidate.nameAr : candidate.nameEn ?? candidate.nameAr);
   const description = (dir.isRTL ? family.descriptionAr : family.descriptionEn ?? family.descriptionAr)?.trim();
+  const summarize = (sessions: readonly { durationMins: number; deliveryType: string }[], showCount: boolean) => {
+    const counts = new Map<string, number>();
+    for (const session of sessions) {
+      const delivery = t(session.deliveryType === 'ONLINE' ? 'packages.online' : 'packages.inPerson');
+      const label = session.durationMins > 0
+        ? t('packages.durationMinutes', { minutes: session.durationMins, delivery }) : delivery;
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    const details = Array.from(counts, ([label, count]) => counts.size > 1 && count > 1 ? `${count} × ${label}` : label)
+      .join(dir.isRTL ? '، ' : ', ');
+    return showCount ? [t('packages.sessionCount', { count: sessions.length }), details].filter(Boolean).join(' · ') : details;
+  };
   const selectable = family.options.length > 1 && Boolean(onSelectOption);
 
   return (
@@ -106,14 +118,11 @@ export function PackageOverview({ family, selectedOptionId, onSelectOption }: Pa
                 <Text style={[styles.meta, { color: soft, fontFamily: f400, textAlign: dir.textAlign }]}>
                   {group.serviceNameAr || group.serviceNameEn
                     ? t('packages.groupComposition', {
-                      sessions: group.sessions.length,
                       service: dir.isRTL ? group.serviceNameAr : group.serviceNameEn ?? group.serviceNameAr,
                       practitioner: group.employeeName,
-                      durations: group.sessions.map((session) => session.durationMins > 0
-                        ? t('packages.durationMinutes', { minutes: session.durationMins, delivery: session.deliveryType === 'ONLINE' ? t('packages.online') : t('packages.inPerson') })
-                        : t('packages.sessionIncluded')).join(', '),
+                      durations: summarize(group.sessions, groups.length > 1),
                     })
-                    : t('packages.groupFallback', { sessions: group.sessions.length })}
+                    : summarize(group.sessions, groups.length > 1)}
                 </Text>
               </View>
             ))}

@@ -1,16 +1,18 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { CalendarDays } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { FeatureAction, FeatureChip, featureStyles, useFeatureText } from './FeatureTileParts';
 import { JoinVideoCallButton } from '@/components/features/JoinVideoCallButton';
+import { AppButton } from '@/components/ui/AppButton';
+import { STATUS_LABEL_MAP } from '@/lib/status-helpers';
 import { Tile } from '@/components/ui/Tile';
 import { formatDayMonth, formatDayWeekday, formatTimeOfDay } from '@/lib/session-format';
 import { isPortalBookingLive, portalBookingEndInstant, portalBookingInstant } from '@/lib/portal-booking-time';
 import { getFontName } from '@/theme/fonts';
-import { sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
+import { sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import type { DirState } from '@/hooks/useDir';
 import type { PortalBookingRow } from '@/services/client/portal';
@@ -28,6 +30,7 @@ interface UpNextCardProps {
   /** Cached home data exists; defaults to whether there is a booking. */
   hasData?: boolean;
   onRetry?: () => void;
+  retrying?: boolean;
 }
 
 /**
@@ -42,13 +45,13 @@ export function UpNextCard(props: UpNextCardProps) {
   return (
     <View style={styles.stack}>
       {tile}
-      <LoadErrorRow dir={props.dir} onRetry={props.onRetry} />
+      <LoadErrorRow dir={props.dir} onRetry={props.onRetry} retrying={props.retrying} />
     </View>
   );
 }
 
 /** Compact solid row shown under the tile when a refresh failed but cached data is on screen. */
-function LoadErrorRow({ dir, onRetry }: { dir: DirState; onRetry?: () => void }) {
+function LoadErrorRow({ dir, onRetry, retrying }: Pick<UpNextCardProps, 'dir' | 'onRetry' | 'retrying'>) {
   const { t } = useTranslation();
   const colors = useSawaaColors();
   return (
@@ -58,9 +61,8 @@ function LoadErrorRow({ dir, onRetry }: { dir: DirState; onRetry?: () => void })
           {t('home.sectionLoadError')}
         </Text>
         {onRetry ? (
-          <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel={t('common.retry')} hitSlop={8} style={styles.retry}>
-            <Text style={[styles.errorText, { color: colors.teal[700], fontFamily: getFontName(dir.locale, '700') }]}>{t('common.retry')}</Text>
-          </Pressable>
+          <AppButton size="sm" variant="soft" label={t('common.retry')} onPress={onRetry}
+            loading={retrying} style={styles.retry} labelStyle={styles.retryText} />
         ) : null}
       </View>
     </Tile>
@@ -110,7 +112,8 @@ function UpNextTile({ loading, booking, dir: dirProp, now, error = false, hasDat
     );
   }
 
-  const live = isPortalBookingLive(booking, now ?? Date.now());
+  const status = booking.status?.toLowerCase();
+  const live = (status === 'confirmed' || status === 'deposit_paid') && isPortalBookingLive(booking, now ?? Date.now());
   const endIso = portalBookingEndInstant(booking);
   const { weekday } = formatDayWeekday(iso, dir.isRTL)!;
   const { day, month } = formatDayMonth(iso, dir.isRTL)!;
@@ -124,13 +127,13 @@ function UpNextTile({ loading, booking, dir: dirProp, now, error = false, hasDat
   const deliveryType = booking.deliveryType ?? booking.type;
   const isOnline = deliveryType === 'online';
   const delivery = isOnline ? t('home.online') : deliveryType === 'in_person' ? t('home.inPerson') : '';
-  const status = booking.status?.toLowerCase();
-  const statusLabel = status === 'pending' ? t('appointments.pending') : status === 'confirmed' || status === 'deposit_paid' ? t('appointments.confirmed') : '';
+  const statusKey = Object.hasOwn(STATUS_LABEL_MAP, status)
+    ? STATUS_LABEL_MAP[status as keyof typeof STATUS_LABEL_MAP] : null;
+  const statusLabel = statusKey ? t(statusKey) : '';
   const chipLabel = live ? t('home.liveNow') : statusLabel;
   const durationMins = booking.service?.duration
     ?? (endIso ? Math.max(1, Math.round((new Date(endIso).getTime() - new Date(iso).getTime()) / 60_000)) : 60);
-  // Upcoming shows the date and the full window; live shows the running window.
-  const whenLine = [live ? timeRange : `${weekday} ${day} ${month} · ${timeRange}`, delivery].filter(Boolean).join(' · ');
+  const whenLine = [live ? null : `${weekday} ${day} ${month}`, delivery].filter(Boolean).join(' · ');
   const therapist = employeeName ? t('home.withTherapist', { name: employeeName }) : '';
   const detail = [serviceName, therapist, delivery].filter(Boolean).join(' · ');
   const a11yLabel = `${t('home.appointmentDetails')}. ${live ? t('home.liveLabel') : t('home.upcomingAppointment')}: ${weekday} ${day} ${month}, ${timeRange}. ${detail}`;
@@ -139,12 +142,12 @@ function UpNextTile({ loading, booking, dir: dirProp, now, error = false, hasDat
     <Tile variant="feature" padding={sawaaSpacing.md} style={featureStyles.tile} testID="up-next-feature">
       <View style={[featureStyles.topRow, { flexDirection: dir.row }]}>
         <Text style={text.kicker}>{live ? t('home.liveLabel') : t('home.upcomingAppointment')}</Text>
-        {chipLabel ? <FeatureChip label={chipLabel} /> : null}
+        {chipLabel ? <FeatureChip status={live ? 'live' : status} label={chipLabel} /> : null}
       </View>
-      <Text style={text.numeral} numberOfLines={1} adjustsFontSizeToFit>{time}</Text>
+      <Text style={text.numeral} numberOfLines={1} adjustsFontSizeToFit>{timeRange}</Text>
       {employeeName ? <Text style={text.title} numberOfLines={1}>{employeeName}</Text> : null}
       {serviceName ? <Text style={text.body} numberOfLines={1}>{serviceName}</Text> : null}
-      <Text style={text.meta} numberOfLines={2}>{whenLine}</Text>
+      {whenLine ? <Text style={text.meta} numberOfLines={2}>{whenLine}</Text> : null}
       <View style={featureStyles.spacer} />
       {live && isOnline ? (
         <JoinVideoCallButton
@@ -172,5 +175,6 @@ const styles = StyleSheet.create({
   stack: { gap: sawaaSpacing.sm },
   errorRow: { alignItems: 'center', justifyContent: 'space-between', gap: sawaaSpacing.sm },
   errorText: { flex: 1, fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
-  retry: { flexShrink: 0, minHeight: 44, justifyContent: 'center', paddingHorizontal: sawaaSpacing.sm, borderRadius: sawaaRadius.chip },
+  retry: { maxWidth: '60%', paddingHorizontal: sawaaSpacing.sm },
+  retryText: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
 });

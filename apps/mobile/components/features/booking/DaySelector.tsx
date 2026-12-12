@@ -1,3 +1,4 @@
+import { localeOf } from '@/lib/session-format';
 import { LocalizedHorizontalScroll } from '@/components/ui/LocalizedHorizontalScroll';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -10,6 +11,7 @@ import type { DirState } from '@/hooks/useDir';
 import { useBookingCell } from './useBookingCell';
 
 interface DaySelectorProps {
+  title?: string;
   days: Date[];
   dayIdx: number | null;
   /** Null while loading or after a failed probe; dates without slots cannot be selected. */
@@ -21,18 +23,25 @@ interface DaySelectorProps {
 }
 
 /** Horizontal strip of day cells (`inset` glass); the selected day uses the `selection` role. */
-export function DaySelector({ days, dayIdx, availabilityByDate, onSelect, dir, f500, f700 }: DaySelectorProps) {
+export function DaySelector({ title, days, dayIdx, availabilityByDate, onSelect, dir, f500, f700 }: DaySelectorProps) {
   const colors = useSawaaColors();
   const cellColors = useBookingCell();
   const selectedDay = days[dayIdx ?? 0];
-  const locale = dir.isRTL ? 'ar-SA' : 'en-US';
+  const locale = localeOf(dir.isRTL);
   const monthLabel = selectedDay ? new Intl.DateTimeFormat(locale, { calendar: 'gregory', month: 'short', year: 'numeric' }).format(selectedDay) : '';
 
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.month, { fontFamily: f500, color: colors.ink[500], textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
-        {monthLabel}
-      </Text>
+      <View style={[styles.heading, { flexDirection: dir.row }]}>
+        {title ? (
+          <Text accessibilityRole="header" style={[styles.title, { fontFamily: f700, color: colors.ink[900], textAlign: dir.textAlign }]}>
+            {title}
+          </Text>
+        ) : null}
+        <Text style={[styles.month, { fontFamily: f500, color: colors.ink[500], textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>
+          {monthLabel}
+        </Text>
+      </View>
       <LocalizedHorizontalScroll
         dir={dir}
         showsHorizontalScrollIndicator={false}
@@ -40,6 +49,7 @@ export function DaySelector({ days, dayIdx, availabilityByDate, onSelect, dir, f
       >
         {days.map((d, i) => {
           const isActive = i === dayIdx;
+          const otherMonth = selectedDay && selectedDay.getMonth() !== d.getMonth();
           const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           const canSelect = availabilityByDate === undefined || availabilityByDate?.[dateKey] === true;
           const c = cellColors({ selected: isActive, disabled: !canSelect });
@@ -68,6 +78,11 @@ export function DaySelector({ days, dayIdx, availabilityByDate, onSelect, dir, f
               <Text style={[styles.dayNum, { fontFamily: f700, color: c.foreground }]}>
                 {dir.isRTL ? d.getDate().toLocaleString('ar-SA') : d.getDate()}
               </Text>
+              {otherMonth ? (
+                <Text style={[styles.dayName, { fontFamily: f500, color: c.foreground }]}>
+                  {new Intl.DateTimeFormat(locale, { month: 'short', calendar: 'gregory' }).format(d)}
+                </Text>
+              ) : null}
               {isActive ? <Check size={14} color={c.foreground} /> : null}
             </Pressable>
           );
@@ -79,6 +94,8 @@ export function DaySelector({ days, dayIdx, availabilityByDate, onSelect, dir, f
 
 const styles = StyleSheet.create({
   wrap: { gap: sawaaSpacing.sm },
+  heading: { flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: sawaaSpacing.xs },
+  title: { fontSize: 16, lineHeight: sawaaType.subheading.lineHeight },
   month: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
   daysRow: { gap: sawaaSpacing.sm },
   dayCell: {

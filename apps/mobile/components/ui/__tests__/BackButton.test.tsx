@@ -18,6 +18,7 @@ jest.mock('@/hooks/useA11y', () => ({
 jest.mock('@/hooks/useDir', () => ({
   useDir: () => ({ isRTL: mockRTL, row: mockRTL ? 'row-reverse' : 'row' }),
 }));
+jest.mock('expo-glass-effect', () => ({ isGlassEffectAPIAvailable: () => false, isLiquidGlassAvailable: () => false }));
 jest.mock('expo-blur', () => {
   const ReactModule = require('react');
   const Native = require('react-native');
@@ -61,7 +62,7 @@ describe('BackButton', () => {
     expect(screen.getByText('left')).toBeTruthy();
   });
 
-  it('is a 44pt round frost glass button, static unless live', () => {
+  it('keeps the 44pt frost fallback on iOS without native glass', () => {
     const screen = render(<BackButton onPress={jest.fn()} testID="back" />);
     const style = StyleSheet.flatten(screen.getByTestId('back').props.style);
 

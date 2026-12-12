@@ -26,12 +26,15 @@ export function StatusPill({ status, label }: StatusPillProps) {
   const { locale } = useDir();
   const { theme } = useTheme();
   const palette = statusColors(theme.colors);
-  const bgColor = palette[status] ?? palette.pending;
+  const tone = status === 'no_show' || status === 'expired' ? 'cancelled'
+    : status === 'deposit_paid' ? 'confirmed'
+    : status === 'awaiting_payment' || status === 'pending_group_fill' ? 'pending' : status;
+  const bgColor = palette[tone] ?? palette.pending;
   // In light mode, use darker foreground shades for >=4.5:1 contrast on the
   // composited pill background (status color at 14% alpha over surface).
   // Dark mode accents are already bright enough — fall back to the bg color.
   const fgMap = theme.colors.statusForeground as Record<string, string> | null;
-  const textColor = fgMap?.[status === 'cancel_requested' ? 'pendingCancellation' : status] ?? bgColor;
+  const textColor = fgMap?.[tone === 'cancel_requested' ? 'pendingCancellation' : tone] ?? bgColor;
 
   return (
     <View

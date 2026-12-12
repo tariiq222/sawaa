@@ -70,7 +70,7 @@ export function AppointmentRowCard({ booking: b, onPress, showJoin, featured = f
         >
           <View style={[styles.featureTop, { flexDirection: dir.row }]}>
             <Text style={text.kicker}>{[t('appointments.upcoming'), weekday ? `${weekday} ${dateText}` : dateText].join(' · ')}</Text>
-            <FeatureChip label={statusLabel} />
+            <FeatureChip status={b.status} label={statusLabel} />
           </View>
           <Text style={text.numeral} numberOfLines={1} adjustsFontSizeToFit>{time}</Text>
           {serviceName ? <Text testID="appointment-service-name" style={text.title} numberOfLines={2}>{serviceName}</Text> : null}

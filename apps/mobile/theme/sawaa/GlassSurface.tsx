@@ -16,8 +16,10 @@ export type GlassSurfaceVariant = SurfaceVariant | 'regular' | 'clear';
 
 export type GlassSurfaceProps = Omit<PressableProps, 'style' | 'children' | 'onPress'> & {
   variant?: GlassSurfaceVariant;
-  /** Reserve the translucent material for the bottom navigation dock. */
+  /** Opt a control rail or floating panel into native glass where supported. */
   material?: 'surface' | 'glass';
+  /** Let the floating tab lens lift over the edge while keeping the material clipped. */
+  allowOverflow?: boolean;
   tint?: string;
   radius?: number;
   padding?: number | ViewStyle['padding'];
@@ -27,14 +29,11 @@ export type GlassSurfaceProps = Omit<PressableProps, 'style' | 'children' | 'onP
   pressed?: boolean;
   onPress?: PressableProps['onPress'];
   /**
-   * Named glass material (see glassRecipes.ts). When set, the surface ignores
-   * `variant`/`material` and renders the recipe instead.
+   * Named glass material (see glassRecipes.ts). Defines color and contrast on the fallback path.
    */
   recipe?: GlassRecipeName;
   /**
-   * With a `recipe`: true = real backdrop blur, for surfaces that content scrolls
-   * under (tab bar, floating sheet). False = static glass: tint, border and iOS
-   * shadow, no blur. Radius, padding and style apply as for the legacy surface.
+   * Use backdrop blur for floating surfaces when system glass is unavailable.
    */
   live?: boolean;
 };
@@ -56,6 +55,7 @@ function toSurfaceVariant(variant: GlassSurfaceVariant): SurfaceVariant {
 export function GlassSurface({
   variant = 'base',
   material = 'surface',
+  allowOverflow = false,
   tint,
   radius = sawaaRadius.xl,
   padding,
@@ -105,15 +105,20 @@ export function GlassSurface({
       : getSawaaRoles(glassScheme).surface;
   const useGlass = material === 'glass' && !reduceTransparency;
   const usePressable = Boolean(interactive || onPress || onPressIn || onPressOut || onLongPress);
+  // A single material per surface. Reading cards and photo captions stay quiet.
+  const glassControl = recipe === 'frost' || recipe === 'tinted' || recipe === 'onFeature';
+  const wantsNative = recipe
+    ? material === 'glass' || (glassControl && (live || usePressable))
+    : useGlass;
   const nativeGlass =
     Platform.OS === 'ios' &&
-    useGlass &&
+    wantsNative && !reduceTransparency && !increasedContrast && recipe !== 'disabled' &&
     isGlassEffectAPIAvailable() &&
     isLiquidGlassAvailable();
   const [pressedInternal, setPressedInternal] = useState(false);
   const pressed = pressedOverride ?? pressedInternal;
   const flat = StyleSheet.flatten(style) ?? {};
-  const pressTransform: ViewStyle | undefined = usePressable && pressed && !reduceMotion
+  const pressTransform: ViewStyle | undefined = usePressable && pressed && !reduceMotion && !nativeGlass
     ? { transform: [{ scale: 0.96 }] }
     : undefined;
   const wrapperTransition = Platform.OS === 'web' && usePressable && !reduceMotion
@@ -139,7 +144,7 @@ export function GlassSurface({
     const borderColor = increasedContrast ? def.foreground
       : reduceTransparency ? def.opaqueBorder : def.border;
     const borderWidth = increasedContrast ? 2 : borderColor ? 1 : 0;
-    const shadow = Platform.OS === 'ios' && def.shadow ? getGlassShadowStyle(def.shadow, glassScheme) : null;
+    const shadow = !nativeGlass && Platform.OS === 'ios' && def.shadow ? getGlassShadowStyle(def.shadow, glassScheme) : null;
     const recipeStyle = [
       { borderRadius: radius, position: 'relative' } as ViewStyle,
       style,
@@ -149,36 +154,47 @@ export function GlassSurface({
     ];
     const recipeBody = (
       <>
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, {
-            borderRadius: radius, overflow: 'hidden', borderWidth, borderColor: borderColor ?? 'transparent',
-          }]}
-        >
-          {canBlur ? (
-            <BlurView
-              intensity={def.blur}
-              tint={DARK_BLUR_RECIPES.includes(recipe) ? 'dark' : glassScheme}
-              blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : undefined}
-              blurTarget={Platform.OS === 'android' ? blurTarget ?? undefined : undefined}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null}
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: tintFill }]} />
-          {tint && !reduceTransparency ? (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: tint }]} />
-          ) : null}
-          {def.highlight && !reduceTransparency ? (
-            <View
-              style={{
-                position: 'absolute', top: 0, height: 1, left: radius / 2, right: radius / 2,
-                backgroundColor: def.highlight,
-              }}
-            />
-          ) : null}
-        </View>
+        {nativeGlass ? (
+          <GlassView
+            style={[StyleSheet.absoluteFillObject, { borderRadius: radius }]}
+            glassEffectStyle={variant === 'clear' ? 'clear' : 'regular'}
+            colorScheme={recipe === 'onFeature' ? 'dark' : glassScheme}
+            tintColor={tint ?? (recipe === 'tinted' ? def.opaque : undefined)}
+            isInteractive={usePressable && !disabled && !reduceMotion}
+            accessible={false}
+          />
+        ) : (
+          <View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, {
+              borderRadius: radius, overflow: 'hidden', borderWidth, borderColor: borderColor ?? 'transparent',
+            }]}
+          >
+            {canBlur ? (
+              <BlurView
+                intensity={def.blur}
+                tint={DARK_BLUR_RECIPES.includes(recipe) ? 'dark' : glassScheme}
+                blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : undefined}
+                blurTarget={Platform.OS === 'android' ? blurTarget ?? undefined : undefined}
+                style={StyleSheet.absoluteFill}
+              />
+            ) : null}
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: tintFill }]} />
+            {tint && !reduceTransparency ? (
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: tint }]} />
+            ) : null}
+            {def.highlight && !reduceTransparency ? (
+              <View
+                style={{
+                  position: 'absolute', top: 0, height: 1, left: radius / 2, right: radius / 2,
+                  backgroundColor: def.highlight,
+                }}
+              />
+            ) : null}
+          </View>
+        )}
         <View style={[
-          { position: 'relative', zIndex: 1, flexGrow: 1, flexShrink: 1, borderRadius: radius, overflow: 'hidden' },
+          { position: 'relative', zIndex: 1, flexGrow: 1, flexShrink: 1, borderRadius: radius, overflow: allowOverflow ? 'visible' : 'hidden' },
           flat.gap != null && { gap: flat.gap },
           flat.flexDirection != null && { flexDirection: flat.flexDirection },
           flat.alignItems != null && { alignItems: flat.alignItems },
@@ -231,7 +247,7 @@ export function GlassSurface({
           glassEffectStyle={surfaceVariant === 'soft' ? 'clear' : 'regular'}
           colorScheme={glassScheme}
           tintColor={tint ?? (isDark ? colors.glass.darkBg : undefined)}
-          isInteractive={usePressable}
+          isInteractive={usePressable && !disabled && !reduceMotion}
         />
       ) : useGlass ? (
         <>

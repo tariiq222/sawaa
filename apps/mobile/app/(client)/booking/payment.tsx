@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { createPaymentStyles as createStyles } from '@/components/features/booking/payment-styles';
 import { ScrollView, Text } from 'react-native';
-import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -265,7 +265,7 @@ export default function BookingPaymentScreen() {
             {availableMethods.map((m, i) => (
               <Animated.View
                 key={m.key}
-                entering={reduceMotion ? undefined : FadeInDown.delay(160 + i * 80).duration(700).easing(Easing.out(Easing.cubic))}
+                entering={reduceMotion ? undefined : FadeIn.delay(i * 45).duration(240).easing(Easing.out(Easing.cubic))}
               >
                 <PaymentOptionCell
                   label={dir.isRTL ? m.labelAr : m.labelEn}

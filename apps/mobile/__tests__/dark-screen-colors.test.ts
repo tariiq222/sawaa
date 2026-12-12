@@ -28,7 +28,7 @@ const backgroundExceptions = new Set([
   '(client)/settings.tsx', // Redirects to the account tab.
   '(client)/records.tsx', // Redirects to the appointments tab.
   '(guest)/home.tsx',
-  '(client)/(tabs)/account.tsx',
+  '(client)/account.tsx',
   'public-booking/[serviceId].tsx',
   'public-booking/service.tsx',
   'public-booking/schedule.tsx',
@@ -43,10 +43,13 @@ const backgroundExceptions = new Set([
 
 function paintsSharedBackground(source: string): boolean {
   return source.includes('<AquaBackground') ||
+    /<(Clinics|Specialists|Packages)Tab signedIn=/.test(source) ||
     source.includes('<SettingsScaffold') ||
     source.includes('<AccountScaffold') ||
     source.includes('<AuthFormScaffold') ||
     source.includes('<VideoCallScreen') ||
+    source.includes('<DirectoryFrame') ||
+    source.includes('<TherapistProfileView') ||
     source.includes('<BookingScreenFrame');
 }
 

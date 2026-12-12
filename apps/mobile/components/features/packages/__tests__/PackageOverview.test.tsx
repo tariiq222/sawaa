@@ -7,7 +7,12 @@ import { PackageOverview } from '../PackageOverview';
 
 jest.mock('@/theme/sawaa', () => jest.requireActual('@/theme/sawaa/tokens'));
 jest.mock('@/theme/ThemeProvider', () => ({ useTheme: () => ({ scheme: 'light' }) }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, vars?: Record<string, string>) => {
+  if (key === 'packages.durationMinutes') return `${vars?.minutes} min (${vars?.delivery})`;
+  if (key === 'packages.sessionCount') return `${vars?.count} sessions`;
+  if (key === 'packages.groupComposition') return vars?.durations;
+  return key;
+} }) }));
 jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReducedTransparency: () => true }));
 
 const option = (id: string, nameAr: string) => ({
@@ -31,4 +36,18 @@ it('paints the selected option with the selection fill, not the opaque inset fil
   expect(view.getByText('A')).toHaveStyle({ color: selection.foreground });
   fireEvent.press(idle);
   expect(onSelect).toHaveBeenCalledWith('opt-b');
+});
+
+it('summarizes matching package sessions without combining different delivery methods', () => {
+  const displayGroups = [{
+    key: 'one', label: 'Family', serviceNameAr: 'خدمة', serviceNameEn: 'Service', employeeName: 'Nora',
+    sessions: ['ONLINE', 'ONLINE', 'IN_PERSON', 'ONLINE'].map((deliveryType, position) => ({ position, deliveryType, durationMins: 60 })),
+  }];
+  const data = { ...family, options: [{ ...option('a', 'Four'), displayGroups }] } as unknown as ClientPackageFamily;
+  const screen = render(<PackageOverview family={data} />);
+  expect(screen.getByText('4 sessions')).toBeTruthy();
+  const text = screen.getByText(/60 min.*packages.online/).props.children;
+  expect(text.match(/packages.online/g)).toHaveLength(1);
+  expect(text).toContain('packages.inPerson');
+  expect(text).toContain('3 ×');
 });

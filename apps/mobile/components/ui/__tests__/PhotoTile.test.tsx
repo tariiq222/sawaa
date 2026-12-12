@@ -59,6 +59,13 @@ describe('PhotoTile', () => {
     expect(flat(view.getByText('د. سارة')).color).toBe(getSawaaRoles('light').feature.foreground);
   });
 
+  it.each([photo, null])('fits a long clinic name to one line and keeps the full accessible name', source => {
+    const name = 'عيادة التوافق والتكيف';
+    const view = render(<PhotoTile source={source} label={name} onPress={jest.fn()} />);
+    expect(view.getByText(name).props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });
+    expect(view.getByRole('button', { name })).toBeTruthy();
+  });
+
   it('presses as a button labelled by accessibilityLabel or the label', () => {
     const onPress = jest.fn();
     const view = render(<PhotoTile source={photo} label="د. سارة" onPress={onPress} />);

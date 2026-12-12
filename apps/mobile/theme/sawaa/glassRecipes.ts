@@ -37,7 +37,7 @@ const rgba = (rgb: Rgb, alpha: number) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${
 
 const WHITE: Rgb = [255, 255, 255];
 const INK: Rgb = [10, 42, 42];
-const MINT: Rgb = [85, 204, 176];
+const TEAL: Rgb = [16, 111, 102];
 /** Brighter mint for the dark scheme, so the primary action stays vivid over the dark ground. */
 const MINT_BRIGHT: Rgb = [124, 216, 194];
 const PHOTO: Rgb = [6, 28, 27];
@@ -47,8 +47,8 @@ const DARK_RAISED: Rgb = [17, 48, 47];
 /** Fill alpha when live blur is unavailable (frost 0.55 becomes 0.86). */
 export const glassRaisedAlpha = {
   frost: 0.86,
-  tinted: 0.94,
-  onFeature: 0.25,
+  tinted: 0.98,
+  onFeature: 0.16,
   photoChip: 0.82,
   inset: 0.6,
   disabled: 0.06,
@@ -63,17 +63,17 @@ const lightRecipes: Record<GlassRecipeName, GlassRecipe> = {
     foreground: INK_TEXT, shadow: 'glass',
   },
   tinted: {
-    fill: rgba(MINT, 0.72), raisedFill: rgba(MINT, glassRaisedAlpha.tinted), opaque: '#55CCB0',
-    blur: 22, border: rgba(WHITE, 0.6), opaqueBorder: '#3FBFA3', highlight: rgba(WHITE, 0.7),
-    foreground: INK_TEXT, shadow: 'tinted',
+    fill: rgba(TEAL, 0.94), raisedFill: rgba(TEAL, glassRaisedAlpha.tinted), opaque: '#106F66',
+    blur: 22, border: rgba(WHITE, 0.6), opaqueBorder: '#0D675E', highlight: rgba(WHITE, 0.7),
+    foreground: '#FFFFFF', shadow: 'tinted',
   },
   onFeature: {
-    fill: rgba(WHITE, 0.18), raisedFill: rgba(WHITE, glassRaisedAlpha.onFeature), opaque: '#2B6B61',
+    fill: rgba(WHITE, 0.12), raisedFill: rgba(WHITE, glassRaisedAlpha.onFeature), opaque: '#2B6B61',
     blur: 16, border: rgba(WHITE, 0.35), opaqueBorder: '#5E968C', highlight: null,
     foreground: '#FFFFFF', shadow: null,
   },
   photoChip: {
-    fill: rgba(PHOTO, 0.58), raisedFill: rgba(PHOTO, glassRaisedAlpha.photoChip), opaque: '#061C1B',
+    fill: rgba(PHOTO, 0.7), raisedFill: rgba(PHOTO, glassRaisedAlpha.photoChip), opaque: '#061C1B',
     blur: 16, border: rgba(WHITE, 0.28), opaqueBorder: '#3B5553', highlight: rgba(WHITE, 0.25),
     foreground: '#FFFFFF', shadow: null,
   },
@@ -106,7 +106,7 @@ const darkRecipes: Record<GlassRecipeName, GlassRecipe> = {
     foreground: '#FFFFFF', shadow: null,
   },
   photoChip: {
-    fill: rgba(PHOTO, 0.62), raisedFill: rgba(PHOTO, glassRaisedAlpha.photoChip), opaque: '#061C1B',
+    fill: rgba(PHOTO, 0.7), raisedFill: rgba(PHOTO, glassRaisedAlpha.photoChip), opaque: '#061C1B',
     blur: 16, border: rgba(WHITE, 0.24), opaqueBorder: '#3B5553', highlight: rgba(WHITE, 0.2),
     foreground: '#FFFFFF', shadow: null,
   },
@@ -133,12 +133,12 @@ export function getGlassRecipe(name: GlassRecipeName, scheme: GlassScheme): Glas
 /** `blur` is the CSS blur radius from the mockup; RN's shadowRadius is about half. */
 export const glassShadows = {
   light: {
-    glass: { offsetY: 10, blur: 30, color: '#0A2A2A', opacity: 0.14 },
-    tinted: { offsetY: 10, blur: 26, color: '#0E4B43', opacity: 0.22 },
+    glass: { offsetY: 5, blur: 20, color: '#0A2A2A', opacity: 0.08 },
+    tinted: { offsetY: 5, blur: 18, color: '#0E4B43', opacity: 0.12 },
   },
   dark: {
-    glass: { offsetY: 10, blur: 30, color: '#000000', opacity: 0.35 },
-    tinted: { offsetY: 10, blur: 26, color: '#000000', opacity: 0.3 },
+    glass: { offsetY: 5, blur: 20, color: '#000000', opacity: 0.22 },
+    tinted: { offsetY: 5, blur: 18, color: '#000000', opacity: 0.2 },
   },
 } as const;
 
@@ -181,6 +181,6 @@ const blobShapes = [
 
 /** Light: 0.45 / 0.28 / 0.40. Dark: the same blobs at lower opacity. */
 export const ambientBlobs: Record<GlassScheme, readonly AmbientBlob[]> = {
-  light: blobShapes.map((blob, i) => ({ ...blob, opacity: [0.45, 0.28, 0.4][i] })),
+  light: blobShapes.map((blob, i) => ({ ...blob, opacity: [0.29, 0.19, 0.26][i] })),
   dark: blobShapes.map((blob, i) => ({ ...blob, opacity: [0.22, 0.14, 0.18][i] })),
 };

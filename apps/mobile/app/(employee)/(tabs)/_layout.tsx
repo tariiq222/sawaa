@@ -2,6 +2,7 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { tabScreenLayout } from '@/hooks/useTabScrollRef';
 import { FloatingTabBar, tabBarIconFor } from '@/components/ui/FloatingTabBar';
 import { tabIcons } from '@/theme/sawaa/tabIcons';
 
@@ -17,7 +18,7 @@ export default function EmployeeTabsLayout() {
   ];
 
   return (
-    <Tabs tabBar={(props) => <FloatingTabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tabs screenLayout={tabScreenLayout} tabBar={(props) => <FloatingTabBar {...props} />} screenOptions={{ headerShown: false }}>
       {tabs.map((tab) => (
         <Tabs.Screen
           key={tab.name}

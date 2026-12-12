@@ -26,7 +26,7 @@ it('translates payment choices independently of RTL and exposes the selected rad
   await act(async () => { await i18n.changeLanguage('en'); });
   const select = jest.fn();
   const screen = render(<PaymentMethods methods={['apple_pay', 'bank_transfer']} selected="bank_transfer" onSelect={select} dir={dir} />);
-  expect(screen.getByRole('radio', { name: 'Bank transfer' })).toHaveProp('accessibilityState', { selected: true });
+  expect(screen.getByRole('radio', { name: 'Bank transfer' })).toHaveProp('accessibilityState', { selected: true, checked: true });
   expect(screen.getByText('Pay with one touch')).toBeTruthy();
   fireEvent.press(screen.getByRole('radio', { name: 'Apple Pay' }));
   expect(select).toHaveBeenCalledWith('apple_pay');

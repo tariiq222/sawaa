@@ -144,17 +144,12 @@ const lightRoles = {
   background: '#EEF3F2', surface: '#F7F9FB', surfaceLow: '#F2F4F6', surfaceHigh: '#E6E8EA',
   accent: '#E7DBC4', focus: '#098a7d',
   danger: { fill: '#991B1B', foreground: '#FFFFFF' },
-  /** Mint CTA with dark ink text (owner decision 2026-12-12). */
-  action: { fill: '#55CCB0', gradient: ['#55CCB0', '#3FBFA3'] as const, foreground: '#0A2A2A', sheen: 'rgba(255,255,255,0.06)' },
+  /** One teal for actions and selected controls in light mode. */
+  action: { fill: '#106F66', gradient: ['#106F66', '#0D675E'] as const, foreground: '#FFFFFF', sheen: 'rgba(255,255,255,0.06)' },
   /** Deep teal bento tile; `muted` is the secondary text and icon tint on it. */
-  feature: { fill: '#0E4B43', foreground: '#FFFFFF', muted: '#7CD8C2' },
+  feature: { fill: '#105D55', foreground: '#FFFFFF', muted: '#BAECE2' },
   destructive: { fill: '#B42318', foreground: '#FFFFFF' },
-  /**
-   * Selected pill on a segmented track. Kept apart from `action`: a CTA keeps its
-   * dark fill in both appearances, but a selection has to separate from the track
-   * behind it, which the dark surface does not allow (2.50:1).
-   */
-  selection: { fill: '#0E4B43', foreground: '#FFFFFF' },
+  selection: { fill: '#106F66', foreground: '#FFFFFF' },
   /**
    * On/off switch. The off track must read as a shape against a near-white card
    * (the old `surfaceLow` track was 1.04:1 — invisible), and the knob must read
@@ -167,7 +162,7 @@ const lightRoles = {
 const darkRoles = {
   background: '#0a1f1e', surface: '#0c2424', surfaceLow: '#0e2927', surfaceHigh: '#173632',
   accent: '#dfc89f', focus: darkSawaaColors.teal[600],
-  action: lightRoles.action,
+  action: { fill: '#7CD8C2', gradient: ['#7CD8C2', '#65CDB4'] as const, foreground: '#0A2A2A', sheen: lightRoles.action.sheen },
   feature: { fill: '#1B4A42', foreground: '#FFFFFF', muted: '#7CD8C2' },
   destructive: { fill: darkSawaaColors.accent.coral, foreground: sawaaColors.ink[900] },
   danger: { fill: darkSawaaColors.accent.coral, foreground: darkSawaaColors.teal[50] },

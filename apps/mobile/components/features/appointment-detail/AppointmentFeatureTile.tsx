@@ -17,6 +17,7 @@ interface JoinProps {
 
 interface AppointmentFeatureTileProps {
   dir: DirState;
+  status: string;
   statusLabel: string;
   /** Start time, or the "to be scheduled" copy. */
   timeLabel: string;
@@ -33,7 +34,7 @@ interface AppointmentFeatureTileProps {
  * practitioner, service and date, with the join button when the session is online.
  */
 export function AppointmentFeatureTile({
-  dir: dirProp, statusLabel, timeLabel, therapistName, serviceName, whenLine, join,
+  dir: dirProp, status, statusLabel, timeLabel, therapistName, serviceName, whenLine, join,
 }: AppointmentFeatureTileProps) {
   const { t } = useTranslation();
   const text = useFeatureText(dirProp);
@@ -41,7 +42,7 @@ export function AppointmentFeatureTile({
   return (
     <Tile variant="feature" padding={sawaaSpacing.md} style={styles.tile} testID="appointment-feature-tile">
       <View style={[featureStyles.topRow, styles.chipRow, { flexDirection: dir.row }]}>
-        <FeatureChip label={statusLabel} />
+        <FeatureChip status={status} label={statusLabel} />
       </View>
       <Text style={text.numeral} numberOfLines={1} adjustsFontSizeToFit>{timeLabel}</Text>
       <Text style={text.title}>{t('appointments.with', { name: therapistName })}</Text>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { goBackOrHome } from '@/lib/navigation';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ticket } from 'lucide-react-native';
@@ -21,7 +22,7 @@ function formatLastVisit(iso: string | null, isRTL: boolean): string {
 }
 
 /**
- * Client account tab. Everything the client owns sits on this one screen:
+ * Client account screen. Everything the client owns sits on this one screen:
  * identity (opens personal details), packages balance, preferences, support,
  * about, and sign-out. Only personal details and packages open a new page.
  */
@@ -51,7 +52,7 @@ export default function AccountTabScreen() {
   ];
 
   return (
-    <AccountScaffold title={t('profile.title')} refreshing={refreshing} onRefresh={() => { void onRefresh(); }}>
+    <AccountScaffold onBack={() => goBackOrHome(router, '/(client)/(tabs)/home')} title={t('profile.title')} refreshing={refreshing} onRefresh={() => { void onRefresh(); }}>
       <AccountHeaderCard
         name={displayName}
         secondary={user?.phone ?? undefined}

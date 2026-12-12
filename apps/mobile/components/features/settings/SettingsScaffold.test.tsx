@@ -15,7 +15,7 @@ beforeEach(() => { jest.clearAllMocks(); mockHistory = false; });
 it('returns a cold settings link to the client account', () => {
  const view = render(<SettingsScaffold title="Profile" keyboardSafe><Text>Last field</Text></SettingsScaffold>);
  fireEvent.press(view.getByLabelText('a11y.buttonBack'));
- expect(mockReplace).toHaveBeenCalledWith('/(client)/(tabs)/account');
+ expect(mockReplace).toHaveBeenCalledWith('/(client)/account');
  expect(mockBack).not.toHaveBeenCalled();
 });
 it('returns through existing history', () => {

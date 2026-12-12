@@ -4,14 +4,7 @@ import { View, ScrollView, Linking, Alert } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import {
-  Building2,
-  Video,
-  Calendar,
-  ClipboardList,
-  Clock,
-  Check,
-} from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 
@@ -19,7 +12,7 @@ import { AquaBackground, PrimaryButton } from '@/theme/sawaa';
 import { sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { FloatingCta } from '@/components/ui/FloatingCta';
-import { InfoRows, type InfoRow } from '@/components/ui/InfoRows';
+import { formatLongDate } from '@/lib/session-format';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { BackButton } from '@/components/ui/BackButton';
 import { EmployeeAppointmentFeatureTile } from '@/components/features/employee/EmployeeAppointmentFeatureTile';
@@ -117,7 +110,6 @@ export default function DoctorAppointmentDetailScreen() {
   const deliveryType = resolveDeliveryType(booking.deliveryType);
   const isOnline = deliveryType === 'online';
   const canShowZoom = hasZoomMeetingAccess(booking);
-  const TypeIcon = isOnline ? Video : Building2;
 
   const handleMarkComplete = () => {
     if (actionPending || actionLock.current) return;
@@ -231,17 +223,12 @@ export default function DoctorAppointmentDetailScreen() {
 
   const serviceName = getServiceName(booking, dir.isRTL);
   const durationMins = getAppointmentDurationMins(booking);
-  const dateLabel = new Date(booking.date).toLocaleDateString(dir.isRTL ? 'ar-SA' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const infoRows: InfoRow[] = [
-    { icon: Calendar, label: t('doctor.detailAppointment'), value: `${dateLabel} · ${booking.startTime}` },
-    ...(serviceName ? [{ icon: ClipboardList, label: t('doctor.detailService'), value: serviceName }] : []),
-    ...(durationMins !== null ? [{ icon: Clock, label: t('doctor.detailDuration'), value: t('doctor.durationMinutes', { count: durationMins }) }] : []),
-    {
-      icon: TypeIcon,
-      label: t('doctor.detailType'),
-      value: t(`booking.${isOnline ? 'online' : bookingType === 'walk_in' ? 'walkIn' : bookingType === 'group' ? 'group' : 'inPerson'}`),
-    },
-  ];
+  const dateLabel = formatLongDate(booking.date, dir.isRTL) ?? t('appointments.toBeScheduled');
+  const visitKind = bookingType === 'walk_in' ? t('booking.walkIn') : bookingType === 'group' ? t('booking.group') : null;
+  const metaLine = [
+    serviceName, visitKind, t(isOnline ? 'doctor.deliveryOnline' : 'doctor.deliveryInPerson'),
+    durationMins !== null ? t('doctor.durationMinutes', { count: durationMins }) : null,
+  ].filter(Boolean).join(' · ');
   const clientName = booking.client
     ? `${booking.client.firstName} ${booking.client.lastName}`
     : t('doctor.clientRecord');
@@ -259,11 +246,11 @@ export default function DoctorAppointmentDetailScreen() {
 
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(60).duration(600).easing(Easing.out(Easing.cubic))}>
           <EmployeeAppointmentFeatureTile
+            status={booking.status}
             statusLabel={t(getStatusLabel(booking.status))}
             timeLabel={booking.startTime}
             dateLabel={dateLabel}
-            clientName={clientName}
-            metaLine={[serviceName, t(isOnline ? 'doctor.deliveryOnline' : 'doctor.deliveryInPerson'), durationMins !== null ? t('doctor.durationMinutes', { count: durationMins }) : null].filter(Boolean).join(' · ')}
+            metaLine={metaLine}
             action={canShowZoom && meetingStart ? (
               <JoinVideoCallButton
                 url={meetingStart.startUrl}
@@ -283,14 +270,8 @@ export default function DoctorAppointmentDetailScreen() {
           <AppointmentClientCard
             name={clientName}
             avatarUrl={booking.client?.avatarUrl}
-            status={booking.status}
-            statusLabel={t(getStatusLabel(booking.status))}
             onPress={booking.clientId ? () => router.push(`/(employee)/client/${booking.clientId}`) : undefined}
           />
-        </Animated.View>
-
-        <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(140).duration(600).easing(Easing.out(Easing.cubic))}>
-          <InfoRows rows={infoRows} />
         </Animated.View>
 
         {!(canShowZoom && meetingStart) && canShowZoom && booking.zoomLink ? (

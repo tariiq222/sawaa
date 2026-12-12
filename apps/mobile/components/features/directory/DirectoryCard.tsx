@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react-native';
 
+import { AppButton } from '@/components/ui/AppButton';
 import { Pill, type PillTone } from '@/components/ui/Pill';
 import { Thumb } from '@/components/ui/Thumb';
 import { Tile } from '@/components/ui/Tile';
@@ -28,7 +29,7 @@ export interface DirectoryCardProps {
   meta?: { icon: LucideIcon; text: string } | null;
   onPress: () => void;
   /** Separately pressable link under the card text (e.g. "View profile"); does not trigger `onPress`. */
-  secondaryAction?: { label: string; onPress: () => void; accessibilityLabel?: string } | null;
+  secondaryAction?: { primaryLabel: string; label: string; onPress: () => void; accessibilityLabel?: string } | null;
   accessibilityLabel?: string;
   testID?: string;
 }
@@ -44,12 +45,12 @@ export function DirectoryCard({
   const dir = useDir();
   const Forward = dir.isRTL ? ChevronLeft : ChevronRight;
   const MetaIcon = meta?.icon;
-  return (
+  const identity = (
     <Tile
       onPress={onPress}
       accessibilityLabel={accessibilityLabel ?? [title, subtitle].filter(Boolean).join(', ')}
       testID={testID}
-      padding={sawaaSpacing.md}
+      padding={secondaryAction ? 0 : sawaaSpacing.md}
     >
       <View style={[styles.row, { flexDirection: dir.row }]}>
         {placeholderIcon ? (
@@ -77,21 +78,35 @@ export function DirectoryCard({
               <Text numberOfLines={1} style={[styles.metaText, { color: colors.ink[700], fontFamily: getFontName(dir.locale, '400') }]}>{meta.text}</Text>
             </View>
           ) : null}
-          {secondaryAction ? (
-            <Pressable
-              onPress={secondaryAction.onPress}
-              accessibilityRole="link"
-              accessibilityLabel={secondaryAction.accessibilityLabel ?? secondaryAction.label}
-              hitSlop={sawaaSpacing.sm}
-              style={[styles.link, { alignSelf: dir.isRTL ? 'flex-end' : 'flex-start' }]}
-            >
-              <Text style={[styles.linkText, { color: colors.teal[700], fontFamily: getFontName(dir.locale, '600') }]}>
-                {secondaryAction.label}
-              </Text>
-            </Pressable>
-          ) : null}
         </View>
-        <Forward size={18} color={colors.ink[500]} strokeWidth={1.75} />
+        {!secondaryAction ? <Forward size={18} color={colors.ink[500]} strokeWidth={1.75} /> : null}
+      </View>
+    </Tile>
+  );
+  if (!secondaryAction) return identity;
+
+  return (
+    <Tile padding={sawaaSpacing.md}>
+      {identity}
+      <View style={[styles.actions, { flexDirection: dir.row }]}>
+        <AppButton
+          size="sm"
+          label={secondaryAction.primaryLabel}
+          accessibilityLabel={`${secondaryAction.primaryLabel}, ${title}`}
+          onPress={onPress}
+          style={styles.book}
+          labelStyle={styles.bookText}
+        />
+        <Pressable
+          onPress={secondaryAction.onPress}
+          accessibilityRole="link"
+          accessibilityLabel={secondaryAction.accessibilityLabel ?? secondaryAction.label}
+          style={styles.link}
+        >
+          <Text style={[styles.linkText, { color: colors.teal[700], fontFamily: getFontName(dir.locale, '600') }]}>
+            {secondaryAction.label}
+          </Text>
+        </Pressable>
       </View>
     </Tile>
   );
@@ -104,7 +119,10 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
   pills: { flexWrap: 'wrap', gap: 6 },
   meta: { alignItems: 'center', gap: 6 },
-  link: { minHeight: 44, justifyContent: 'center' },
+  actions: { alignItems: 'center', gap: sawaaSpacing.md, marginTop: sawaaSpacing.sm, flexWrap: 'wrap' },
+  book: { flexGrow: 1, flexBasis: 144 },
+  bookText: { fontSize: 15 },
+  link: { flexGrow: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   linkText: { fontSize: 14, textDecorationLine: 'underline' },
   metaText: { flexShrink: 1, fontSize: 13 },
 });

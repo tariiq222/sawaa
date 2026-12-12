@@ -1,70 +1,61 @@
 import React from 'react';
-import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTranslation } from 'react-i18next';
 
-import { HomeBentoHeading } from './HomeBentoHeading';
-import { sawaaPhotos, type SawaaPhotoKey } from '@/assets/photos';
+import { directoryPhoto } from '@/assets/photos/directoryPhoto';
+import { InitialsDisc } from '@/components/features/directory/InitialsDisc';
 import { PhotoTile } from '@/components/ui/PhotoTile';
-import { useClinics } from '@/hooks/queries';
-import { useAppSelector } from '@/hooks/use-redux';
+import { Tile } from '@/components/ui/Tile';
 import { useDir } from '@/hooks/useDir';
-import { sawaaSpacing } from '@/theme/sawaa/tokens';
+import type { DirectoryResult } from '@/lib/home-directory';
+import { getFontName } from '@/theme/fonts';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
-const TILE_HEIGHT = 106;
-/** Bundled photos used, in turn, for clinics that have no image of their own. */
-const FALLBACK_PHOTOS: readonly SawaaPhotoKey[] = ['change', 'happiness', 'growth', 'support'];
-
-/** Photo for the tile at `index`: the clinic's own image, else a bundled photo picked by position. */
-export function servicePhotoSource(imageUrl: string | null | undefined, index: number): ImageSourcePropType {
-  if (imageUrl) return { uri: imageUrl };
-  return sawaaPhotos[FALLBACK_PHOTOS[index % FALLBACK_PHOTOS.length]];
-}
-
-/** "الخدمات": two-column grid of clinic photo tiles with a name chip; each tile opens its clinic. */
-export function HomeServicesGrid() {
+/** Only the active category is mounted. A person is never represented by a stock face. */
+export function HomeServicesGrid({ items, signedIn }: { items: DirectoryResult[]; signedIn: boolean }) {
   const router = useRouter();
   const dir = useDir();
-  const { t } = useTranslation();
-  const signedIn = useAppSelector((state) => Boolean(state.auth.token));
-  const clinics = useClinics().data ?? [];
-  if (clinics.length === 0) return null;
-  const rows: (typeof clinics)[] = [];
-  for (let i = 0; i < clinics.length; i += 2) rows.push(clinics.slice(i, i + 2));
+  const colors = useSawaaColors();
+  const { width, fontScale } = useWindowDimensions();
+  const columns = width / Math.max(1, fontScale) < 300 ? 1 : width >= 760 && fontScale <= 1.2 ? 3 : 2;
+  const rows = [];
+  for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
   return (
-    <View style={styles.section}>
-      <HomeBentoHeading
-        title={t('home.services')}
-        actionLabel={t('home.seeAll')}
-        onActionPress={() => router.push(signedIn ? '/(client)/clinics' : '/public-list/clinics')}
-      />
-      <View style={styles.grid}>
-        {rows.map((row, rowIndex) => (
-          <View key={row[0].id} style={[styles.row, { flexDirection: dir.row }]}>
-            {row.map((clinic, column) => {
-              const name = dir.isRTL ? clinic.nameAr : clinic.nameEn ?? clinic.nameAr;
+    <View style={styles.grid} testID="home-results">
+      {rows.map(row => (
+        <View key={row[0].kind + row[0].id} style={[styles.row, { flexDirection: dir.row }]}>
+          {row.map(item => {
+            const key = item.kind + '-' + item.id;
+            const onPress = () => router.push(signedIn ? item.route : item.guestRoute);
+            const detail = item.detail?.trim() !== item.title.trim() ? item.detail?.trim() : '';
+            if (item.kind === 'therapist') {
               return (
-                <PhotoTile
-                  key={clinic.id}
-                  source={servicePhotoSource(clinic.imageUrl, rowIndex * 2 + column)}
-                  height={TILE_HEIGHT}
-                  label={name}
-                  accessibilityLabel={name}
-                  style={styles.cell}
-                  onPress={() => router.push({ pathname: signedIn ? '/(client)/clinic/[id]' : '/public-clinic/[id]', params: { id: clinic.id } })}
-                />
+                <Tile key={key} testID={'home-item-' + key} onPress={onPress}
+                  accessibilityLabel={[item.title, detail].filter(Boolean).join(', ')} style={styles.person}>
+                  <InitialsDisc name={item.title} uri={item.imageUrl} size={62} />
+                  <Text style={[styles.name, { color: colors.ink[900], fontFamily: getFontName(dir.locale, '700') }]}>{item.title}</Text>
+                  {detail ? <Text style={[styles.subtitle, { color: colors.ink[700], fontFamily: getFontName(dir.locale, '400') }]}>{detail}</Text> : null}
+                </Tile>
               );
-            })}
-          </View>
-        ))}
-      </View>
+            }
+            return (
+              <PhotoTile key={key} source={directoryPhoto(item)} height={Math.max(112, Math.ceil(86 * fontScale))}
+                label={item.title} testID={'home-item-' + key} accessibilityLabel={item.title}
+                style={styles.cell} onPress={onPress} />
+            );
+          })}
+        </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 6 },
   grid: { gap: sawaaSpacing.bento },
   row: { gap: sawaaSpacing.bento },
   cell: { flex: 1, minWidth: 0 },
+  person: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: sawaaSpacing.xs },
+  name: { fontSize: 16, lineHeight: 23, textAlign: 'center' },
+  subtitle: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight, textAlign: 'center' },
 });

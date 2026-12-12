@@ -25,7 +25,7 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 jest.mock('@/hooks/queries/usePushPreference', () => ({ usePushPreference: () => ({ query: { data: { enabled: true, permitted: true }, isPending: false, isError: false, refetch: jest.fn() }, mutation: { mutateAsync: jest.fn(), isPending: false } }) }));
 jest.mock('@/hooks/queries/useClientProfile', () => ({ useUpdateClientProfile: () => ({ mutateAsync: jest.fn() }) }));
 import i18n from '@/i18n';
-import ClientProfile from '../../app/(client)/(tabs)/account';
+import ClientProfile from '../../app/(client)/account';
 import EmployeeProfile from '../../app/(employee)/(tabs)/profile';
 import Notifications from '../../app/(client)/notifications';
 

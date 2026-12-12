@@ -48,7 +48,7 @@ export function EmployeeAppointmentCard({ booking, onPress, labelPrefix, feature
       <Tile variant="feature" padding={sawaaSpacing.md} onPress={onPress} accessibilityLabel={a11yLabel} style={styles.featureTile} testID="employee-feature-tile">
         <View style={[styles.featureTop, { flexDirection: dir.row }]}>
           {duration !== null ? <Text style={feature.kicker}>{t('doctor.durationMinutes', { count: duration })}</Text> : <View style={styles.flex} />}
-          <FeatureChip label={statusLabel} />
+          <FeatureChip status={booking.status} label={statusLabel} />
         </View>
         <Text style={[feature.numeral, { writingDirection: 'ltr' }]} numberOfLines={1} adjustsFontSizeToFit>{booking.startTime}</Text>
         <Text style={feature.title} numberOfLines={2}>{clientName}</Text>

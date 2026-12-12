@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { useTabScrollRef } from '@/hooks/useTabScrollRef';
 import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
 import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
@@ -29,6 +30,7 @@ export default function AppointmentsScreen() {
   const styles = useMemo(() => createAppointmentsStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const tabBarInset = useTabBarInset();
+  const scrollRef = useTabScrollRef();
   const dir = useDir();
   const { t } = useTranslation();
   const reduceMotion = useReduceMotion();
@@ -113,7 +115,7 @@ export default function AppointmentsScreen() {
         title={emptyTitle}
         description={t('appointments.noAppointmentsHint')}
         actionLabel={t('appointments.bookNew')}
-        onAction={() => router.push('/(client)/clinics')}
+        onAction={() => router.navigate('/(client)/(tabs)/clinics-tab')}
       />
     );
   }, [styles, emptyTitle, isError, isLoading, refetch, router, t]);
@@ -121,6 +123,7 @@ export default function AppointmentsScreen() {
   return (
     <AquaBackground>
       <FlatList
+        ref={scrollRef}
         data={items}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}

@@ -127,6 +127,16 @@ describe('employee appointment detail states', () => {
       endTime: '11:00',
     };
   });
+  it('keeps a single summary and one actionable client name', () => {
+    mockData = { ...mockData, clientId: 'c1', client: { firstName: 'Nora', lastName: 'A' } };
+    const screen = render(<EmployeeAppointmentDetail />);
+    expect(screen.getAllByText(/10:00/)).toHaveLength(1);
+    expect(screen.getAllByText('Nora A')).toHaveLength(1);
+    expect(screen.getByText('doctor.viewClientRecord')).toBeTruthy();
+    expect(screen.getAllByText(/doctor.durationMinutes/)).toHaveLength(1);
+    expect(screen.getAllByText(/doctor.deliveryInPerson/)).toHaveLength(1);
+  });
+
   describe('loading state', () => {
     it('shows loading skeleton without crashing', () => {
       mockIsLoading = true;

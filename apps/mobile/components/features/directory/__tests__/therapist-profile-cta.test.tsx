@@ -36,79 +36,66 @@ const employee = (serviceIds: string[]): PublicEmployeeItem => ({
   serviceIds, isBookable: true, minServicePrice: 10000, isAvailableToday: false,
 });
 
-function renderProfile(serviceIds: string[], onBook = jest.fn()) {
-  const screen = render(
-    <TherapistProfileView
-      employee={employee(serviceIds)}
-      loading={false}
-      catalog={catalog(serviceIds)}
-      catalogLoading={false}
-      onBack={jest.fn()}
-      onBook={onBook}
-    />,
-  );
-  return { screen, onBook };
-}
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  const chain = { delay: () => chain, duration: () => chain, easing: () => chain };
+  return { __esModule: true, default: { View }, FadeInDown: chain, Easing: { out: () => undefined, cubic: undefined } };
+});
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('@/features/booking/use-appointment-times', () => require('@/test-utils/appointment-times'));
+jest.mock('@/services/api', () => ({}));
+jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn() }));
 
-describe('TherapistProfileView booking button', () => {
-  it('opens on services with a disabled choose-to-continue button until a row is selected', () => {
-    const { screen, onBook } = renderProfile(['a', 'b']);
+const base = {
+  signedIn: false, employee: employee(['a']), loading: false, catalog: catalog(['a']),
+  catalogLoading: false, onBack: jest.fn(),
+};
+beforeEach(() => mockPush.mockClear());
 
-    expect(screen.getByTestId('employee-service-a')).toBeTruthy();
-    expect(screen.queryByText('نبذة')).toBeNull();
-    expect(screen.queryByText('employeeProfile.bookAppointment')).toBeNull();
-    const disabled = screen.getByText('employeeProfile.chooseToContinue');
-    fireEvent.press(disabled);
-    expect(onBook).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'employeeProfile.chooseToContinue' }).props.accessibilityState?.disabled).toBe(true);
-
-    fireEvent.press(screen.getByTestId('employee-service-b'));
-
-    // The therapist has a bio, yet the list must stay on screen after the choice.
-    expect(screen.getByTestId('employee-service-b')).toBeTruthy();
-    expect(screen.queryByText('نبذة')).toBeNull();
-    expect(screen.queryByText('employeeProfile.chooseToContinue')).toBeNull();
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(onBook).toHaveBeenCalledWith('b', 'employee-1');
-  });
-
-  it('books immediately when there is a single option', () => {
-    const { screen, onBook } = renderProfile(['a']);
-
-    expect(screen.getByText('نبذة')).toBeTruthy();
-    fireEvent.press(screen.getByText('employeeProfile.bookAppointment'));
-    expect(onBook).toHaveBeenCalledTimes(1);
-    expect(onBook).toHaveBeenCalledWith('a', 'employee-1');
-  });
+it('switches services inline and never carries the old quote into the new selection', () => {
+  const props = { ...base, employee: employee(['a', 'b']), catalog: catalog(['a', 'b']) };
+  const view = render(<TherapistProfileView {...props} />);
+  expect(view.queryAllByRole('tab')).toHaveLength(0);
+  expect(view.queryByText('booking.availableTimes')).toBeNull();
+  fireEvent.press(view.getByTestId('employee-service-b'));
+  expect(view.getByText('booking.availableTimes')).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'booking.changeService' }));
+  expect(view.queryByText('booking.availableTimes')).toBeNull();
+  fireEvent.press(view.getByTestId('employee-service-a'));
+  expect(mockPush).not.toHaveBeenCalled();
+  fireEvent.press(view.getByRole('button', { name: /booking.online/ }));
+  expect(mockPush.mock.calls[0][0].params).toMatchObject({ serviceId: 'a', employeeId: 'employee-1' });
 });
 
-it('shows failed scoped services and retries without booking a fallback service', () => {
-  const retry = jest.fn(); const book = jest.fn();
-  const screen = render(<TherapistProfileView employee={employee(['a'])} loading={false} catalog={undefined} catalogLoading={false} catalogError onRetryCatalog={retry} clinicId="gone" onBack={jest.fn()} onBook={book} />);
-  fireEvent.press(screen.getByText('employeeProfile.services'));
-  expect(screen.queryByText('employeeProfile.noServices')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'common.tryAgain' }));
-  expect(retry).toHaveBeenCalledTimes(1); expect(book).not.toHaveBeenCalled();
+it('keeps the single option visible when the biography is expanded', () => {
+  const view = render(<TherapistProfileView {...base} />);
+  expect(view.queryByText('نبذة')).toBeNull();
+  fireEvent.press(view.getByText('employeeProfile.about'));
+  expect(view.getByText('نبذة')).toBeTruthy();
+  expect(view.getByText('booking.availableTimes')).toBeTruthy();
+  expect(mockPush).not.toHaveBeenCalled();
 });
-it('retries an unavailable employee read without booking', () => {
-  const retry = jest.fn(); const book = jest.fn();
-  const screen = render(<TherapistProfileView employee={undefined} loading={false} employeeError onRetryEmployee={retry} catalog={undefined} catalogLoading={false} onBack={jest.fn()} onBook={book} />);
-  fireEvent.press(screen.getByRole('button', { name: 'common.tryAgain' }));
-  expect(retry).toHaveBeenCalledTimes(1); expect(book).not.toHaveBeenCalled();
+
+it.each(['employee', 'catalog'])('blocks stale %s content from booking and retries the failed query', kind => {
+  const retry = jest.fn();
+  const view = render(<TherapistProfileView {...base} catalogError={kind === 'catalog'} employeeError={kind === 'employee'}
+    onRetryCatalog={retry} onRetryEmployee={retry} />);
+  expect(view.queryByText('employeeProfile.noServices')).toBeNull();
+  expect(view.queryByText('booking.availableTimes')).toBeNull();
+  fireEvent.press(view.getByRole('button', { name: 'common.tryAgain' }));
+  expect(retry).toHaveBeenCalledTimes(1);
+  expect(mockPush).not.toHaveBeenCalled();
 });
-it('blocks booking from cached scoped services when their refresh fails', () => {
-  const screen = render(<TherapistProfileView employee={employee(['a'])} loading={false} catalog={catalog(['a'])} catalogLoading={false} catalogError onRetryCatalog={jest.fn()} onBack={jest.fn()} onBook={jest.fn()} />);
-  fireEvent.press(screen.getByText('employeeProfile.services'));
-  expect(screen.queryByTestId('employee-service-a')).toBeNull();
-  expect(screen.getByRole('button', { name: 'common.tryAgain' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' })).toBeDisabled();
+
+it.each([undefined, 'invalid-clinic'])('keeps an empty or invalid scope unbookable (%s)', clinicId => {
+  const view = render(<TherapistProfileView {...base} catalog={catalog(clinicId ? ['a'] : [])} clinicId={clinicId} />);
+  expect(view.getByText('employeeProfile.noServices')).toBeTruthy();
+  expect(view.queryByText('booking.availableTimes')).toBeNull();
 });
-it.each([undefined, 'invalid-clinic'])('keeps a genuinely empty or invalid clinic scope unbookable (%s)', (clinicId) => {
-  const book = jest.fn();
-  const screen = render(<TherapistProfileView employee={employee(['a'])} loading={false} catalog={catalog(clinicId ? ['a'] : [])} catalogLoading={false} clinicId={clinicId} onBack={jest.fn()} onBook={book} />);
-  fireEvent.press(screen.getByText('employeeProfile.services'));
-  expect(screen.getByText('employeeProfile.noServices')).toBeTruthy();
-  expect(screen.queryByTestId('employee-service-a')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'employeeProfile.bookAppointment' }));
-  expect(book).not.toHaveBeenCalled();
+
+it('never offers a time for a practitioner who is no longer bookable', () => {
+  const view = render(<TherapistProfileView {...base} employee={{ ...base.employee, isBookable: false }} />);
+  expect(view.queryByText('booking.availableTimes')).toBeNull();
+  expect(view.getByText('employeeProfile.unavailable')).toBeTruthy();
 });

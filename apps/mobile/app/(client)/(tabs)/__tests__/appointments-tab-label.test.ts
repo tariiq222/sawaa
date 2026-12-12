@@ -6,7 +6,7 @@ describe('appointment tab labels', () => {
     const en = i18n.getFixedT('en');
     expect([ar('appointments.upcoming'), ar('appointments.past'), ar('appointments.cancelled')])
       .toEqual(['القادمة', 'السابقة', 'الملغاة']);
-    expect(ar('appointments.bookNew')).toBe('احجز موعدًا');
+    expect(ar('appointments.bookNew')).toBe('حدّد موعدًا');
     expect([en('appointments.upcoming'), en('appointments.past'), en('appointments.cancelled')])
       .toEqual(['Upcoming', 'Past', 'Cancelled']);
   });

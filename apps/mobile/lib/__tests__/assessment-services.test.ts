@@ -4,7 +4,7 @@ import type { PublicCatalogRaw } from '@/services/client/catalog';
 const catalog: PublicCatalogRaw = {
   departments: [],
   categories: [
-    { id: 'assessment', departmentId: null, nameAr: 'القياس والتقويم', nameEn: 'Assessment & Evaluation', sortOrder: 0 },
+    { id: 'assessment', kind: 'SERVICE_GROUP', departmentId: null, nameAr: 'القياس والتقويم', nameEn: 'Assessment & Evaluation', sortOrder: 0 },
     { id: 'clinic', departmentId: null, nameAr: 'عيادة', nameEn: 'Clinic', sortOrder: 1 },
   ],
   services: [
@@ -14,6 +14,11 @@ const catalog: PublicCatalogRaw = {
 };
 it('joins the named production group by category ID, not service title', () => {
   expect(getAssessmentServices(catalog).map((service) => service.id)).toEqual(['real-assessment']);
+});
+it('never treats an admin-defined clinic as an assessment group even when its name matches', () => {
+  for (const kind of ['CLINIC' as const, undefined]) {
+    expect(getAssessmentServices({ ...catalog, categories: [{ ...catalog.categories[0], kind }] })).toEqual([]);
+  }
 });
 it('excludes hidden, inactive, archived, and direct booking entries', () => {
   for (const change of [{ isHidden: true }, { isActive: false }, { archivedAt: '2026-09-27' }]) {

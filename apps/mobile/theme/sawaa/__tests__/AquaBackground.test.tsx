@@ -29,7 +29,7 @@ describe('AquaBackground appearance', () => {
     expect(ambient.props.pointerEvents).toBe('none');
     expect(ambient.props.accessibilityElementsHidden).toBe(true);
     expect(ambient.props.importantForAccessibility).toBe('no-hide-descendants');
-    expect(blobPeakOpacities(screen)).toEqual([0.45, 0.28, 0.4]);
+    expect(blobPeakOpacities(screen)).toEqual([0.29, 0.19, 0.26]);
     expect(screen.getByText('المحتوى')).toBeTruthy();
   });
 

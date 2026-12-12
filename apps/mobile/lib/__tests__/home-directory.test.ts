@@ -1,4 +1,4 @@
-import { buildExploreResults, filterExploreResults } from '../explore-directory';
+import { buildDirectoryResults, filterDirectoryResults } from '../home-directory';
 import type { PackageFamily } from '@sawaa/shared/types';
 import type { PublicCatalogRaw } from '@/services/client/catalog';
 import type { PublicEmployeeItem } from '@/services/client/employees';
@@ -49,9 +49,9 @@ const programs: Program[] = [{
   status: 'PUBLISHED', isPublic: true, isFull: false, spotsLeft: 10,
 }];
 
-describe('Explore directory results', () => {
+describe('Directory directory results', () => {
   it('preserves clinic and service ids in service result routes and excludes hidden catalog entries', () => {
-    const results = buildExploreResults({
+    const results = buildDirectoryResults({
       clinics: [clinic], catalog, therapists, packages: [], programs: [], locale: 'en',
     });
 
@@ -67,14 +67,14 @@ describe('Explore directory results', () => {
   });
 
   it('searches result names and specialist specialties across categories', () => {
-    const results = buildExploreResults({ clinics: [clinic], catalog, therapists, packages: [], programs: [], locale: 'en' });
-    expect(filterExploreResults(results, 'all', 'family').map((entry) => entry.kind)).toEqual(['clinic', 'service', 'therapist']);
-    expect(filterExploreResults(results, 'therapist', 'family').map((entry) => entry.id)).toEqual(['employee-1']);
-    expect(filterExploreResults(results, 'service', 'family').map((entry) => entry.id)).toEqual(['service-1']);
+    const results = buildDirectoryResults({ clinics: [clinic], catalog, therapists, packages: [], programs: [], locale: 'en' });
+    expect(filterDirectoryResults(results, 'all', 'family').map((entry) => entry.kind)).toEqual(['clinic', 'service', 'therapist']);
+    expect(filterDirectoryResults(results, 'therapist', 'family').map((entry) => entry.id)).toEqual(['employee-1']);
+    expect(filterDirectoryResults(results, 'service', 'family').map((entry) => entry.id)).toEqual(['service-1']);
   });
 
   it('opens package and program results in their authenticated client flows', () => {
-    const results = buildExploreResults({
+    const results = buildDirectoryResults({
       clinics: [], catalog, therapists: [], locale: 'ar',
       packages: packageFamilies,
       programs,

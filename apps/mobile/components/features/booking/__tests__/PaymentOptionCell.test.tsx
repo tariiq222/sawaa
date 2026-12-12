@@ -18,7 +18,7 @@ describe('PaymentOptionCell', () => {
       <PaymentOptionCell label="Cards" description="Visa, Mastercard" selected={false} onPress={onPress} accessibilityLabel="Cards" dir={dir} />,
     );
     const radio = screen.getByRole('radio', { name: 'Cards' });
-    expect(radio).toHaveProp('accessibilityState', { selected: false });
+    expect(radio).toHaveProp('accessibilityState', { selected: false, checked: false });
     expect(screen.getByText('Visa, Mastercard')).toBeTruthy();
     fireEvent.press(radio);
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -26,7 +26,7 @@ describe('PaymentOptionCell', () => {
 
   it('reports the selected state', () => {
     const screen = render(<PaymentOptionCell label="Cards" selected onPress={jest.fn()} accessibilityLabel="Cards" dir={dir} />);
-    expect(screen.getByRole('radio', { name: 'Cards' })).toHaveProp('accessibilityState', { selected: true });
+    expect(screen.getByRole('radio', { name: 'Cards' })).toHaveProp('accessibilityState', { selected: true, checked: true });
   });
 });
 
@@ -35,4 +35,14 @@ describe('PaymentMethods', () => {
     const screen = render(<PaymentMethods methods={[]} selected="card" onSelect={jest.fn()} dir={dir} />);
     expect(screen.toJSON()).toBeNull();
   });
+});
+
+it('exposes the radio checked state to assistive technology in both directions', () => {
+  const renderChoice = (selected: boolean) => (
+    <PaymentOptionCell label="Bank" selected={selected} onPress={jest.fn()} accessibilityLabel="Bank" dir={dir} />
+  );
+  const screen = render(renderChoice(false));
+  expect(screen.getByRole('radio', { checked: false })).toBeTruthy();
+  screen.rerender(renderChoice(true));
+  expect(screen.getByRole('radio', { checked: true })).toBeTruthy();
 });

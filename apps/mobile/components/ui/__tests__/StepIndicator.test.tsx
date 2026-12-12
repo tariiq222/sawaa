@@ -38,18 +38,17 @@ describe('StepIndicator', () => {
 
   it('styles done, current and upcoming steps differently', () => {
     const view = render(<StepIndicator labels={labels} current={1} />);
-    const roles = getSawaaRoles('light');
     const done = flat(view.getByTestId('step-0'));
-    expect(done.backgroundColor).toBe(roles.selection.fill);
+    expect(done.backgroundColor).toBe(getSawaaColors('light').teal[50]);
     expect(done.height).toBe(34);
-    expect(flat(view.getByText('الخدمة')).color).toBe(roles.selection.foreground);
+    expect(flat(view.getByText('الخدمة')).color).toBe(getSawaaColors('light').teal[700]);
     expect(view.UNSAFE_getAllByType(Check)).toHaveLength(1);
 
     expect(flat(view.getByText('الموعد')).color).toBe(getGlassRecipe('tinted', 'light').foreground);
     const currentFills = view.UNSAFE_getAllByType(View).map((node: { props: { style?: unknown } }) => flat(node).backgroundColor);
     expect(currentFills).toContain(getGlassRecipe('tinted', 'light').fill);
 
-    expect(flat(view.getByTestId('step-2')).backgroundColor).toBe(roles.surface);
+    expect(flat(view.getByTestId('step-2')).backgroundColor).toBe(getSawaaRoles('light').surface);
     expect(flat(view.getByText('التأكيد')).color).toBe(getSawaaColors('light').ink[500]);
   });
 

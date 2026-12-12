@@ -64,13 +64,13 @@ describe('glass recipes', () => {
       highlight: 'rgba(255,255,255,0.9)', foreground: '#0A2A2A',
     });
     expect(getGlassRecipe('tinted', 'light')).toMatchObject({
-      fill: 'rgba(85,204,176,0.72)', blur: 22, border: 'rgba(255,255,255,0.6)', foreground: '#0A2A2A',
+      fill: 'rgba(16,111,102,0.94)', blur: 22, border: 'rgba(255,255,255,0.6)', foreground: '#FFFFFF',
     });
     expect(getGlassRecipe('onFeature', 'light')).toMatchObject({
-      fill: 'rgba(255,255,255,0.18)', blur: 16, border: 'rgba(255,255,255,0.35)', foreground: '#FFFFFF',
+      fill: 'rgba(255,255,255,0.12)', blur: 16, border: 'rgba(255,255,255,0.35)', foreground: '#FFFFFF',
     });
     expect(getGlassRecipe('photoChip', 'light')).toMatchObject({
-      fill: 'rgba(6,28,27,0.58)', blur: 16, border: 'rgba(255,255,255,0.28)', foreground: '#FFFFFF',
+      fill: 'rgba(6,28,27,0.7)', blur: 16, border: 'rgba(255,255,255,0.28)', foreground: '#FFFFFF',
     });
     expect(getGlassRecipe('inset', 'light')).toMatchObject({
       fill: 'rgba(255,255,255,0.6)', blur: 0, border: 'rgba(255,255,255,0.8)',
@@ -114,9 +114,8 @@ describe('glass recipes', () => {
   });
 
   it.each(SCHEMES)('keeps the photo chip readable over a bright photo in %s', (scheme) => {
-    // 0.58 alpha reads down to a very bright photo; a pure white one is below 4.5:1 in light.
     const { fill, foreground } = getGlassRecipe('photoChip', scheme);
-    expect(contrast(rgbOf(foreground), over(fill, [225, 225, 225]))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(rgbOf(foreground), over(fill, [255, 255, 255]))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -124,10 +123,10 @@ describe('feature, action and selection roles', () => {
   it('uses the approved light values', () => {
     const roles = getSawaaRoles('light');
     expect(roles.background).toBe('#EEF3F2');
-    expect(roles.feature).toEqual({ fill: '#0E4B43', foreground: '#FFFFFF', muted: '#7CD8C2' });
-    expect(roles.selection).toEqual({ fill: '#0E4B43', foreground: '#FFFFFF' });
-    expect(roles.action.fill).toBe('#55CCB0');
-    expect(roles.action.foreground).toBe('#0A2A2A');
+    expect(roles.feature).toEqual({ fill: '#105D55', foreground: '#FFFFFF', muted: '#BAECE2' });
+    expect(roles.selection).toEqual({ fill: '#106F66', foreground: '#FFFFFF' });
+    expect(roles.action.fill).toBe(roles.selection.fill);
+    expect(roles.action.foreground).toBe('#FFFFFF');
   });
 
   it.each(SCHEMES)('keeps feature text and muted tint readable on the feature tile in %s', (scheme) => {
@@ -145,17 +144,17 @@ describe('feature, action and selection roles', () => {
 describe('shadow, ambient and scale tokens', () => {
   it('describes the glass and tinted shadows for iOS', () => {
     expect(getGlassShadowStyle('glass', 'light')).toEqual({
-      shadowColor: '#0A2A2A', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.14, shadowRadius: 15,
+      shadowColor: '#0A2A2A', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.08, shadowRadius: 10,
     });
     expect(getGlassShadowStyle('tinted', 'light')).toMatchObject({
-      shadowColor: '#0E4B43', shadowOpacity: 0.22, shadowRadius: 13,
+      shadowColor: '#0E4B43', shadowOpacity: 0.12, shadowRadius: 9,
     });
     expect(Object.keys(getGlassShadowStyle('glass', 'dark'))).not.toContain('elevation');
   });
 
   it('keeps the three ambient blobs, softer in dark mode', () => {
     expect(ambientBlobs.light.map((b) => [b.color, b.opacity])).toEqual([
-      ['#55CCB0', 0.45], ['#14A89A', 0.28], ['#7CD8C2', 0.4],
+      ['#55CCB0', 0.29], ['#14A89A', 0.19], ['#7CD8C2', 0.26],
     ]);
     ambientBlobs.dark.forEach((blob, i) => expect(blob.opacity).toBeLessThan(ambientBlobs.light[i].opacity));
   });

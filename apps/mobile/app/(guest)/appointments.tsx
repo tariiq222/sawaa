@@ -45,7 +45,7 @@ export default function GuestAppointmentsScreen() {
         <AppButton label={t('guest.signInForAppointments')}
           onPress={() => router.push({ pathname: '/(auth)/login', params: { redirect: '/(client)/(tabs)/appointments' } })} />
         <AppButton label={t('home.bookNow')} variant="ghost" size="sm"
-          onPress={() => router.push({ pathname: '/public-list/[kind]', params: { kind: 'clinics' } })} />
+          onPress={() => router.navigate('/(guest)/clinics-tab')} />
       </Tile>
     </AccountScaffold>
   );

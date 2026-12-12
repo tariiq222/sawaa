@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 
 import { AquaBackground } from '@/theme/sawaa';
 import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useTabScrollRef } from '@/hooks/useTabScrollRef';
 import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
 import { HomeBentoHeading } from '@/components/features/home/HomeBentoHeading';
 import { Tile } from '@/components/ui/Tile';
@@ -29,6 +30,7 @@ export default function CalendarScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const tabBarInset = useTabBarInset();
+  const scrollRef = useTabScrollRef();
   const dir = useDir();
   const reduceMotion = useReduceMotion();
   const f700 = getFontName(dir.locale, '700');
@@ -73,6 +75,7 @@ export default function CalendarScreen() {
   return (
     <AquaBackground>
       <FlatList
+        ref={scrollRef}
         data={isLoading || isError ? [] : dayBookings}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[styles.list, { paddingTop: insets.top + sawaaSpacing.sm, paddingBottom: tabBarInset }]}

@@ -6,11 +6,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
-  Building2,
-  Calendar,
   Clock,
   MapPin,
-  Video,
 } from 'lucide-react-native';
 
 import { AquaBackground, PrimaryButton, sawaaSpacing, sawaaType } from '@/theme/sawaa';
@@ -77,16 +74,10 @@ export default function AppointmentDetailScreen() {
     : '—';
 
   const rows: InfoRow[] = [
-    { icon: Calendar, label: t('appointments.date'), value: scheduledDate ?? t('appointments.toBeScheduled') },
     {
       icon: Clock,
       label: t('appointments.duration'),
       value: t('appointments.durationMins', { count: booking?.durationMins ?? 0 }),
-    },
-    {
-      icon: isOnline ? Video : Building2,
-      label: t('appointments.sessionType'),
-      value: isOnline ? t('appointments.remoteSession') : t('appointments.inPerson'),
     },
     ...(isOnline ? [] : [{ icon: MapPin, label: t('appointments.location'), value: branchLocation }]),
   ];
@@ -125,11 +116,12 @@ export default function AppointmentDetailScreen() {
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500).easing(Easing.out(Easing.cubic))}>
           <AppointmentFeatureTile
             dir={dir}
+            status={booking.status}
             statusLabel={STATUS_LABEL_MAP[booking.status] ? t(STATUS_LABEL_MAP[booking.status]) : '—'}
             timeLabel={scheduledTime ?? t('appointments.toBeScheduled')}
             therapistName={therapistName}
             serviceName={serviceName}
-            whenLine={[scheduledDate ?? t('appointments.toBeScheduled'), t(isOnline ? 'appointments.remoteSession' : 'appointments.inPerson')].join(' · ')}
+            whenLine={[scheduledDate, t(isOnline ? 'appointments.remoteSession' : 'appointments.inPerson')].filter(Boolean).join(' · ')}
             join={canShowZoom ? {
               url: booking.zoomJoinUrl ?? booking.zoomLink ?? null,
               scheduledAt: booking.scheduledAt,
@@ -141,7 +133,7 @@ export default function AppointmentDetailScreen() {
 
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(80).duration(500).easing(Easing.out(Easing.cubic))} style={styles.section}>
           <InfoRows rows={rows} layout="stacked" />
-          {isOnline ? (
+          {isOnline && !canShowZoom ? (
             <Text style={[styles.hint, { color: colors.ink[500], fontFamily: f400, textAlign: dir.textAlign }]}>
               {t('appointments.locationRemote')}
             </Text>

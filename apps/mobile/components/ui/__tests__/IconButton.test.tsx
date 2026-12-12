@@ -2,6 +2,8 @@ import React from 'react';
 import { StyleSheet, Text , type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 
+// Exercise the non-Liquid-Glass rendering path. Native iOS is covered by GlassSurface.recipe.
+jest.mock('expo-glass-effect', () => ({ isGlassEffectAPIAvailable: () => false, isLiquidGlassAvailable: () => false }));
 jest.mock('@/theme/useTheme', () => ({
   useTheme: () => ({ scheme: 'light', theme: { colors: { surface: '#F7F9FB', textPrimary: '#191C1E' } } }),
 }));
