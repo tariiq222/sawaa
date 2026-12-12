@@ -9,7 +9,7 @@ import type { PublicMobileHomeCard, MobileHomeDestination } from '@/services/mob
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { getSawaaRoles, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useTheme } from '@/theme/useTheme';
-import { Glass } from '@/theme/components/Glass';
+import { Tile } from '@/components/ui/Tile';
 import { getFontName } from '@/theme/fonts';
 
 const destinationRoutes: Record<MobileHomeDestination, { guest: Href; client: Href }> = {
@@ -127,20 +127,16 @@ export function HomeCardsCarousel({ cards, signedIn = false }: HomeCardsCarousel
         {...panResponder.panHandlers}
         style={[styles.viewport, { opacity, transform: [{ translateX: offsetX }] }]}
       >
-        <Glass
-          variant="strong"
-          radius={20}
+        <Tile
+          padding={0}
           style={styles.card}
           onPress={onPress}
-          interactive={Boolean(onPress)}
-          accessibilityRole={onPress ? 'button' : undefined}
           accessibilityLabel={onPress ? [
             title,
             ...(description && description !== title ? [description] : []),
             ...(activeCard.imageUrl && imageAlt !== title && imageAlt !== description ? [imageAlt] : []),
           ].join('. ') : undefined}
           accessibilityHint={onPress ? t('home.mobileCardOpenHint') : undefined}
-          padding={0}
         >
           <View style={styles.cardContent}>
             {canShowImage ? (
@@ -166,7 +162,7 @@ export function HomeCardsCarousel({ cards, signedIn = false }: HomeCardsCarousel
               ) : null}
             </View>
           </View>
-        </Glass>
+        </Tile>
       </Animated.View>
       {cards.length > 1 ? (
         <View style={[styles.pagination, { flexDirection: dir.row }]}>

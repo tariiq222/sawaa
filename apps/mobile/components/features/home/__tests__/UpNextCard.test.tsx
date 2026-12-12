@@ -16,7 +16,6 @@ jest.mock('@/components/features/JoinVideoCallButton', () => ({
     return <Text>{`join:${props.url}:${props.durationMins}:${props.status}`}</Text>;
   },
 }));
-jest.mock('@/theme/components/Glass', () => ({ Glass: ({ children }: { children: React.ReactNode }) => children }));
 
 const dir = buildDirState('en');
 const booking = {
@@ -32,7 +31,7 @@ it('uses the real home serializer and the detail formatter to show the same 4pm 
   const screen = render(<UpNextCard loading={false} booking={homeRow} dir={dir} f600="System" f700="System" />);
   expect(formatTimeOfDay(booking.scheduledAt.toISOString(), false)).toBe('4:00 PM');
   expect(screen.getByText(/4:00 PM/)).toBeTruthy();
-  fireEvent.press(screen.getByRole('button', { name: /home.upcomingAppointment:/ }));
+  fireEvent.press(screen.getByRole('button', { name: /home.appointmentDetails/ }));
   expect(mockPush).toHaveBeenCalledWith('/(client)/appointment/same-appointment');
 });
 
@@ -48,7 +47,7 @@ it('shows the Gregorian day and Riyadh time in Arabic', () => {
   const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
   const screen = render(<UpNextCard loading={false} booking={homeRow} dir={buildDirState('ar')} f600="System" f700="System" />);
   expect(screen.getByText(/٤:٠٠ م/)).toBeTruthy();
-  expect(screen.getByText('٩')).toBeTruthy();
+  expect(screen.getByText(/٩ أكتوبر/)).toBeTruthy();
 });
 
 const liveRow = (overrides: Partial<PortalBookingRow> = {}) => ({
@@ -77,4 +76,37 @@ it('shows the status pill and no join button before the session starts', () => {
   expect(screen.getByText('home.upcomingAppointment')).toBeTruthy();
   expect(screen.getByText('appointments.pending')).toBeTruthy();
   expect(screen.queryByText(/^join:/)).toBeNull();
+});
+
+describe('without an upcoming appointment', () => {
+  it('keeps the feature tile with a plain line and no button', () => {
+    const screen = render(<UpNextCard loading={false} booking={null} dir={dir} f600="System" f700="System" />);
+    expect(screen.getByTestId('up-next-empty')).toBeTruthy();
+    expect(screen.getByText('home.upcomingAppointment')).toBeTruthy();
+    expect(screen.getByText('home.noUpcoming')).toBeTruthy();
+    expect(screen.getByText('home.noUpcomingHint')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByText('home.appointmentDetails')).toBeNull();
+  });
+
+  it('shows a spinner tile while the home data loads', () => {
+    const screen = render(<UpNextCard loading booking={null} dir={dir} f600="System" f700="System" />);
+    expect(screen.getByTestId('up-next-loading')).toBeTruthy();
+    expect(screen.queryByText('home.noUpcoming')).toBeNull();
+  });
+
+  it('explains a failed load and retries from the tile', () => {
+    const onRetry = jest.fn();
+    const screen = render(<UpNextCard loading={false} error onRetry={onRetry} booking={null} dir={dir} f600="System" f700="System" />);
+    expect(screen.getByText('home.sectionLoadError')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'common.retry' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('prefers cached appointment data over the error state', () => {
+    const homeRow = JSON.parse(JSON.stringify(mapBookingRow(booking, relations))) as PortalBookingRow;
+    const screen = render(<UpNextCard loading={false} error booking={homeRow} dir={dir} f600="System" f700="System" />);
+    expect(screen.getByTestId('up-next-feature')).toBeTruthy();
+    expect(screen.queryByText('home.sectionLoadError')).toBeNull();
+  });
 });

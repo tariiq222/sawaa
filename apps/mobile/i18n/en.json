@@ -246,7 +246,10 @@
     "sar": "﷼",
     "from": "from",
     "rating": "rating",
-    "sectionLoadError": "Could not load this section"
+    "sectionLoadError": "Could not load this section",
+    "newAppointment": "New appointment",
+    "appointmentDetails": "Appointment details",
+    "noUpcomingHint": "Your next appointment will appear here."
   },
   "clinics": {
     "title": "Clinics",
@@ -698,6 +701,7 @@
     "service": "Service",
     "date": "Date",
     "time": "Time",
+    "stepConfirm": "Confirmation",
     "total": "Total",
     "processing": "Processing…",
     "signInOrRegisterToContinue": "Sign in or register to continue",
@@ -1090,6 +1094,7 @@
     "benefitTrack": "Follow your upcoming and past appointments",
     "benefitPackages": "See your packages and notifications",
     "signInOrRegister": "Sign in or create an account",
+    "homeWelcome": "Sign in to schedule and follow your appointments",
     "appointmentsTitle": "Your appointments in one place",
     "appointmentsIntro": "Sign in to see and follow your upcoming and past appointments.",
     "appointmentsBenefitTrack": "Follow your next appointment and its details",

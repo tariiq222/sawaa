@@ -45,16 +45,18 @@ export function PhotoTile({
   const body = (
     <>
       {source ? (
-        <Image source={source} resizeMode="cover" style={StyleSheet.absoluteFill} accessible={false} />
+        <Image source={source} resizeMode="cover" style={styles.image} accessible={false} />
       ) : null}
       {label ? (
         <View pointerEvents="none" style={[styles.overlay, { alignItems: dir.alignStart }]}>
           {source ? (
-            <GlassSurface recipe="photoChip" radius={sawaaRadius.pill} style={styles.chip}>
-              <View style={styles.chipBody}>
-                <Text numberOfLines={1} style={[styles.chipText, labelFont, { color: chipForeground }]}>{label}</Text>
-              </View>
-            </GlassSurface>
+            <View style={[styles.chipRow, { flexDirection: dir.row }]}>
+              <GlassSurface recipe="photoChip" radius={sawaaRadius.pill} style={styles.chip}>
+                <View style={styles.chipBody}>
+                  <Text numberOfLines={1} style={[styles.chipText, labelFont, { color: chipForeground }]}>{label}</Text>
+                </View>
+              </GlassSurface>
+            </View>
           ) : (
             <Text numberOfLines={2} style={[styles.fallbackText, labelFont, { color: roles.feature.foreground, textAlign: dir.textAlign }]}>
               {label}
@@ -92,7 +94,11 @@ export function PhotoTile({
 
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, padding: CHIP_INSET, justifyContent: 'flex-end' },
-  chip: { maxWidth: '100%' },
+  // Explicit 100% size: a bundled asset would otherwise lay out at its natural size from the corner.
+  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  // Row + alignSelf keep the chip content-height (a column child would be stretched by the glass body's flexGrow).
+  chipRow: { alignSelf: 'stretch', alignItems: 'flex-start' },
+  chip: { flexShrink: 1, alignSelf: 'flex-start' },
   chipBody: { minHeight: CHIP_MIN_HEIGHT, paddingHorizontal: sawaaSpacing.md, justifyContent: 'center' },
   chipText: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
   fallbackText: {

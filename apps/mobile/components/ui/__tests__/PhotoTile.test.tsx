@@ -28,6 +28,7 @@ describe('PhotoTile', () => {
     const image = view.UNSAFE_getByType(Image);
     expect(image.props.resizeMode).toBe('cover');
     expect(image.props.source).toEqual(photo);
+    expect(flat(image)).toMatchObject({ width: '100%', height: '100%' });
     const style = flat(view.getByTestId('tile'));
     expect(style.height).toBe(120);
     expect(style.borderRadius).toBe(sawaaRadius.tile);
