@@ -1,45 +1,33 @@
 import React from 'react';
 import { View } from 'react-native';
-import { FloatingCta } from './FloatingCta';
+import { FloatingCta, type FloatingCtaProps } from './FloatingCta';
 import { useDir } from '@/hooks/useDir';
-import { Glass } from '@/theme/components/Glass';
 import type { GlassVariant } from '@/theme/components/Glass';
-import { sawaaRadius, sawaaSpacing } from '@/theme/sawaa/tokens';
-import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { sawaaSpacing } from '@/theme/sawaa/tokens';
 
-interface FloatingActionBarProps {
+interface FloatingActionBarProps extends Omit<FloatingCtaProps, 'children'> {
   children: React.ReactNode;
+  /** Kept for compatibility; the sheet is always the `frost` recipe. */
   variant?: GlassVariant;
+  /** Kept for compatibility; the sheet clips its content. */
   allowOverflow?: boolean;
+  /** Kept for compatibility; the sheet already has a solid fallback for reduced transparency. */
   opaqueBackdrop?: boolean;
 }
 
 /**
  * Bottom-floating action container for tab-bar-less screens. Lays children
- * out in a logical row inside a strong glass surface; callers control each
+ * out in a logical row inside the floating frost sheet; callers control each
  * child's flex.
  */
-export function FloatingActionBar({ children, variant = 'strong', allowOverflow = false, opaqueBackdrop = false }: FloatingActionBarProps) {
+export function FloatingActionBar({ children, onHeightChange, summary, secondaryAction }: FloatingActionBarProps) {
   const { row } = useDir();
-  const colors = useSawaaColors();
 
   return (
-    <FloatingCta>
-      <Glass variant={variant} radius={sawaaRadius.xl} padding={sawaaSpacing.md}
-        style={{
-          ...(allowOverflow ? { overflow: 'visible' as const } : {}),
-          ...(opaqueBackdrop ? { backgroundColor: colors.glass.opaqueBg } : {}),
-        }}>
-        <View
-          style={{
-            flexDirection: row,
-            alignItems: 'center',
-            gap: sawaaSpacing.md,
-          }}
-        >
-          {children}
-        </View>
-      </Glass>
+    <FloatingCta onHeightChange={onHeightChange} summary={summary} secondaryAction={secondaryAction}>
+      <View style={{ flexDirection: row, alignItems: 'center', gap: sawaaSpacing.md }}>
+        {children}
+      </View>
     </FloatingCta>
   );
 }

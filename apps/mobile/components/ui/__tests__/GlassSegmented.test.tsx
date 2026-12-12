@@ -16,6 +16,7 @@ jest.mock('@/hooks/useDir', () => ({
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/theme/components/Glass', () => ({ Glass: require('react-native').View }));
 
+import { getSawaaRoles } from '@/theme/sawaa/tokens';
 import { GlassSegmented } from '../GlassSegmented';
 
 const OPTIONS = [
@@ -83,8 +84,8 @@ describe('GlassSegmented', () => {
     const inactiveStyle = StyleSheet.flatten(inactive.props.style);
     const selectedText = screen.getByText('العربية');
 
-    expect(selectedStyle.backgroundColor).toBe('#087a6f');
+    expect(selectedStyle.backgroundColor).toBe(getSawaaRoles('light').selection.fill);
     expect(inactiveStyle.backgroundColor).toBeUndefined();
-    expect(StyleSheet.flatten(selectedText.props.style).color).toBe('#FFFFFF');
+    expect(StyleSheet.flatten(selectedText.props.style).color).toBe(getSawaaRoles('light').selection.foreground);
   });
 });

@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
-import { Glass } from '@/theme/components/Glass';
-import { AquaBackground, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
+import { Tile } from '@/components/ui/Tile';
+import { AquaBackground, sawaaSpacing, sawaaType } from '@/theme/sawaa';
 import { useDir } from '@/hooks/useDir';
 import { usePackagePurchases } from '@/hooks/queries';
 import { getFontName } from '@/theme/fonts';
@@ -45,7 +45,7 @@ export default function PackagePurchasesScreen() {
           </>
         ) : null}
         {(query.data ?? []).map((purchase) => (
-          <Glass key={purchase.id} variant="strong" radius={sawaaRadius.lg} style={styles.purchase}>
+          <Tile key={purchase.id} style={styles.purchase}>
             <Text style={[styles.purchaseName, { fontFamily: f700, textAlign: dir.textAlign }]}>
               {purchase.offerSnapshot
                 ? (dir.isRTL ? purchase.offerSnapshot.familyNameAr : purchase.offerSnapshot.familyNameEn ?? purchase.offerSnapshot.familyNameAr)
@@ -76,7 +76,7 @@ export default function PackagePurchasesScreen() {
                 } })}
               />
             ))}
-          </Glass>
+          </Tile>
         ))}
         {!query.isLoading && !query.isError && query.data?.length === 0 ? (
           <Text style={[styles.message, { fontFamily: f600 }]}>{t('packages.noPurchases')}</Text>
@@ -87,9 +87,9 @@ export default function PackagePurchasesScreen() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  content: { paddingHorizontal: sawaaSpacing.lg, paddingBottom: 120, gap: sawaaSpacing.md },
+  content: { paddingHorizontal: sawaaSpacing.lg, paddingBottom: 120, gap: sawaaSpacing.bento },
   message: { color: colors.ink[500], textAlign: 'center', marginTop: sawaaSpacing['3xl'] },
-  purchase: { padding: sawaaSpacing.lg, gap: sawaaSpacing.sm },
+  purchase: { gap: sawaaSpacing.sm },
   purchaseName: { color: colors.ink[900], fontSize: sawaaType.subheading.fontSize },
   purchaseMeta: { flexWrap: 'wrap', gap: sawaaSpacing.sm, justifyContent: 'space-between' },
   metaText: { color: colors.ink[500], fontSize: sawaaType.caption.fontSize },

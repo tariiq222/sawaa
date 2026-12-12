@@ -1,13 +1,13 @@
 import React from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { render } from '@testing-library/react-native';
-import { getSawaaColors, sawaaColors, withAlpha } from '@/theme/sawaa/tokens';
+import { getSawaaColors, getSawaaRoles, sawaaColors, withAlpha } from '@/theme/sawaa/tokens';
 import { buildTheme } from '@/theme/tokens';
 
 const mockDark = getSawaaColors('dark');
 let mockScheme: 'light' | 'dark' = 'light';
 jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ theme: require('@/theme/tokens').buildTheme(null, mockScheme), scheme: mockScheme }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true, default: { View: require('react-native').View },
   useSharedValue: (value: number) => ({ value }), useAnimatedStyle: (factory: () => unknown) => factory(),
@@ -44,8 +44,9 @@ it('updates empty title and supporting copy when appearance changes', () => {
 
 it('uses appearance-aware initials and preserves caller color overrides', () => {
   mockPalette = mockDark;
+  mockScheme = 'dark';
   const view = render(<Avatar name="Test Person" />);
-  expect(StyleSheet.flatten(view.getByText('TP').props.style).color).toBe(mockDark.teal[700]);
+  expect(StyleSheet.flatten(view.getByText('TP').props.style).color).toBe(getSawaaRoles('dark').selection.fill);
   view.rerender(<Avatar name="Test Person" color="purple" />);
   expect(StyleSheet.flatten(view.getByText('TP').props.style).color).toBe('purple');
 });
@@ -71,10 +72,11 @@ it('updates reduced-motion skeleton fill on appearance change', () => {
 it('updates progress colors while retaining bounded accessible progress', () => {
   const view = render(<ProgressBar progress={2} />);
   mockPalette = mockDark;
+  mockScheme = 'dark';
   view.rerender(<ProgressBar progress={2} />);
   const track = view.getByRole('progressbar');
   expect(track.props.accessibilityValue).toEqual({ min: 0, max: 1, now: 1 });
-  expect(StyleSheet.flatten(track.props.style).backgroundColor).toBe(withAlpha(mockDark.teal[700], 0.12));
+  expect(StyleSheet.flatten(track.props.style).backgroundColor).toBe(withAlpha(getSawaaRoles('dark').selection.fill, 0.14));
 });
 
 it('uses dark status colors and preserves its visible status label', () => {

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
 import { BookingStepHeader } from '@/components/features/booking/BookingStepHeader';
 import { PackageOverview } from '@/components/features/packages/PackageOverview';
 import { FloatingCta } from '@/components/ui/FloatingCta';
@@ -14,7 +15,7 @@ import { useAppSelector } from '@/hooks/use-redux';
 import { useDir } from '@/hooks/useDir';
 import { goBackOrHome } from '@/lib/navigation';
 import { getFontName } from '@/theme/fonts';
-import { AquaBackground, sawaaSpacing } from '@/theme/sawaa';
+import { sawaaSpacing } from '@/theme/sawaa';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
@@ -57,8 +58,14 @@ export function PackageDetailsStep({ familyId }: { familyId?: string }) {
     });
   };
 
+  const footer = query.data ? (
+    <FloatingCta onHeightChange={setFooterHeight}>
+      <PrimaryButton label={t('common.continue')} fontFamily={f700} disabled={!option} onPress={onContinue} />
+    </FloatingCta>
+  ) : null;
+
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: query.data ? footerHeight + sawaaSpacing.lg : insets.bottom + sawaaSpacing.lg }]}
         showsVerticalScrollIndicator={false}
@@ -80,16 +87,11 @@ export function PackageDetailsStep({ familyId }: { familyId?: string }) {
           <PackageOverview family={query.data} selectedOptionId={option?.id} onSelectOption={setSelectedId} />
         ) : null}
       </ScrollView>
-      {query.data ? (
-        <FloatingCta onHeightChange={setFooterHeight}>
-          <PrimaryButton label={t('common.continue')} fontFamily={f700} disabled={!option} onPress={onContinue} />
-        </FloatingCta>
-      ) : null}
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.lg },
+  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.flow },
   message: { textAlign: 'center', marginTop: sawaaSpacing['3xl'] },
 });

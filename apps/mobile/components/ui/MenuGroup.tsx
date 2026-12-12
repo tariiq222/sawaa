@@ -7,7 +7,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useDir } from '@/hooks/useDir';
 import { useTheme } from '@/theme/useTheme';
 import { getFontName } from '@/theme/fonts';
-import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 export interface MenuEntry {
@@ -38,9 +38,9 @@ export function MenuGroup({ title, entries, footer }: { title?: string; entries:
   return (
     <View style={styles.section}>
       {title ? <SectionHeader title={title} /> : null}
-      <Glass variant="strong" radius={sawaaRadius.lg} padding={0}>
+      <Glass recipe="frost" radius={sawaaRadius.tile} padding={0}>
         {entries.map(({ key, ...entry }, index) => (
-          <View key={key} style={index > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.ink[400] } : undefined}>
+          <View key={key} style={index > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: withAlpha(colors.ink[900], 0.1) } : undefined}>
             <MenuRow {...entry} />
           </View>
         ))}
@@ -55,7 +55,7 @@ function MenuRow({ icon: Icon, label, description, value, valueDirection = 'auto
   const dir = useDir();
   const Chevron = dir.isRTL ? ChevronLeft : ChevronRight;
   const { scheme } = useTheme();
-  const tint = danger ? getSawaaRoles(scheme).danger.fill : colors.teal[700];
+  const tint = danger ? getSawaaRoles(scheme).danger.fill : getSawaaRoles(scheme).selection.fill;
   const content = (
     <>
       <View style={styles.icon}><Icon size={22} color={tint} strokeWidth={1.75} /></View>

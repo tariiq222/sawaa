@@ -6,6 +6,7 @@ import { AquaBackground } from '@/theme/sawaa';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 
 /** Tab-root chrome shared by the client and employee account tabs. */
@@ -16,12 +17,13 @@ export function AccountScaffold({ title, children, refreshing, onRefresh }: {
   onRefresh?: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const dir = useDir();
   const colors = useSawaaColors();
   return (
     <AquaBackground>
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.xl, paddingBottom: 140 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.sm, paddingBottom: tabBarInset }]}
         showsVerticalScrollIndicator={false}
         refreshControl={onRefresh ? <RefreshControl refreshing={Boolean(refreshing)} onRefresh={onRefresh} tintColor={colors.teal[600]} /> : undefined}
       >
@@ -35,6 +37,6 @@ export function AccountScaffold({ title, children, refreshing, onRefresh }: {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.xl },
-  title: { fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.bento },
+  title: { fontSize: sawaaType.screenTitle.fontSize, lineHeight: sawaaType.screenTitle.lineHeight, marginBottom: sawaaSpacing.xs },
 });

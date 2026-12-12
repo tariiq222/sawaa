@@ -82,7 +82,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, options?: import('i18next').TOptions) => require('@/test-utils/translation').translatedTestMessage(key, 'en', options) }),
 }));
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: 'en', isRTL: false, row: 'row', textAlign: 'left', writingDirection: 'ltr' }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('@/hooks/use-redux', () => ({ useAppSelector: (select: (state: { auth: { token: string | null; user: { id: string } | null } }) => unknown) => {
   const signedIn = (globalThis as { __mockSignedIn?: boolean }).__mockSignedIn === true;
   return select({ auth: { token: signedIn ? 'test-token' : null, user: signedIn ? { id: 'client-1' } : null } });

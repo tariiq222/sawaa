@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Glass } from '@/theme/components/Glass';
 import { useTheme } from '@/theme/useTheme';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa';
+import { getGlassRecipe, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
+import { useReducedTransparency } from '@/hooks/useA11y';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 
@@ -24,12 +24,12 @@ export function GlassSegmented<T extends string>({
   value,
   onChange,
   size = 'md',
-  appearance = 'default',
 }: {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
   size?: 'sm' | 'md';
+  /** Kept for compatibility: both appearances now render the same inset track. */
   appearance?: 'default' | 'navigation';
 }) {
   const { theme, scheme } = useTheme();
@@ -37,18 +37,20 @@ export function GlassSegmented<T extends string>({
   const dir = useDir();
   const f600 = getFontName(dir.locale, '600');
   const styles = createStyles(colors, size);
-  // A neutral grey rail reads as foreign on the aqua page; use the same
-  // teal tint as the brand pills in light mode. The dark rail is already teal-toned.
-  const railColor = scheme === 'dark' ? theme.colors.surfaceHigh : withAlpha(colors.teal[500], 0.14);
+  // The track is the translucent `inset` pill; reduce-transparency swaps in its opaque fill.
+  const reduceTransparency = useReducedTransparency();
+  const inset = getGlassRecipe('inset', scheme);
+  const railColor = reduceTransparency ? inset.opaque : inset.fill;
+  const railBorder = (reduceTransparency ? inset.opaqueBorder : inset.border) ?? 'transparent';
 
   return (
-    <Glass variant={appearance === 'navigation' ? 'strong' : 'regular'} radius={sawaaRadius.pill}>
-      <View
-        style={[
-          styles.track,
-          { flexDirection: dir.row, backgroundColor: railColor },
-        ]}
-      >
+    <View
+      accessibilityRole="tablist"
+      style={[
+        styles.track,
+        { flexDirection: dir.row, backgroundColor: railColor, borderColor: railBorder },
+      ]}
+    >
         {options.map((option) => {
           const isActive = option.value === value;
           return (
@@ -71,7 +73,7 @@ export function GlassSegmented<T extends string>({
                     writingDirection: dir.writingDirection,
                     color: isActive
                       ? theme.colors.primarySelectionForeground
-                      : colors.ink[700],
+                      : inset.foreground,
                   },
                 ]}
               >
@@ -105,8 +107,7 @@ export function GlassSegmented<T extends string>({
             </Pressable>
           );
         })}
-      </View>
-    </Glass>
+    </View>
   );
 }
 
@@ -117,6 +118,7 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>, size: 'sm' | 'm
       padding: sawaaSpacing.xs,
       gap: sawaaSpacing.xs,
       borderRadius: sawaaRadius.pill,
+      borderWidth: StyleSheet.hairlineWidth,
     },
     tab: {
       flex: 1,
@@ -126,7 +128,7 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>, size: 'sm' | 'm
       alignItems: 'center',
       justifyContent: 'center',
       gap: sawaaSpacing.xs,
-      paddingVertical: size === 'md' ? sawaaSpacing.md : sawaaSpacing.sm,
+      paddingVertical: sawaaSpacing.sm,
       paddingHorizontal: sawaaSpacing.md,
       borderRadius: sawaaRadius.pill,
       overflow: 'hidden',

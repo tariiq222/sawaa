@@ -2,10 +2,11 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Building2, CalendarPlus } from 'lucide-react-native';
+import { CalendarPlus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { getCategoryBookingServices } from '@sawaa/shared/catalog';
 
+import { BookingScreenFrame } from '@/components/features/booking/BookingScreenFrame';
 import { ClinicProfileHeader } from '@/components/features/directory/ClinicProfileHeader';
 import { ServiceRow } from '@/components/features/directory/ServiceRow';
 import { TherapistCard } from '@/components/features/directory/TherapistCard';
@@ -15,12 +16,13 @@ import { FloatingCta } from '@/components/ui/FloatingCta';
 import { GlassSegmented } from '@/components/ui/GlassSegmented';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Tile } from '@/components/ui/Tile';
 import { useAppSelector } from '@/hooks/use-redux';
 import { useClinics, usePublicCatalog, useTherapists } from '@/hooks/queries';
 import { useDir } from '@/hooks/useDir';
 import { goBackOrHome } from '@/lib/navigation';
 import { getFontName } from '@/theme/fonts';
-import { AquaBackground, sawaaRadius } from '@/theme/sawaa';
+import { sawaaRadius } from '@/theme/sawaa';
 import { PrimaryButton } from '@/theme/sawaa/PrimaryButton';
 import { getSawaaRoles, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
@@ -121,9 +123,11 @@ export default function ClinicDetailScreen() {
   const renderTab = () => {
     if (activeTab === 'about') {
       return (
-        <Text style={[styles.about, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>
-          {description ?? t('clinics.noAbout')}
-        </Text>
+        <Tile>
+          <Text style={[styles.about, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>
+            {description ?? t('clinics.noAbout')}
+          </Text>
+        </Tile>
       );
     }
     if (activeTab === 'services') {
@@ -179,8 +183,8 @@ export default function ClinicDetailScreen() {
     if (clinicsQuery.isLoading) {
       return (
         <View style={styles.list}>
-          <Skeleton height={152} radius={sawaaRadius.xl} />
-          <Skeleton height={56} radius={sawaaRadius.lg} />
+          <Skeleton height={152} radius={sawaaRadius.tile} />
+          <Skeleton height={56} radius={sawaaRadius.cell} />
         </View>
       );
     }
@@ -207,7 +211,7 @@ export default function ClinicDetailScreen() {
     }
     return (
       <>
-        <ClinicProfileHeader clinic={clinic} placeholderIcon={Building2} />
+        <ClinicProfileHeader clinic={clinic} photoIndex={Math.max((clinicsQuery.data ?? []).indexOf(clinic), 0)} />
         <View onLayout={(event) => { tabsY.current = event.nativeEvent.layout.y; }}>
           <GlassSegmented options={tabs} value={activeTab} onChange={setTab} />
         </View>
@@ -216,8 +220,25 @@ export default function ClinicDetailScreen() {
     );
   };
 
+  const footer = clinic && entry ? (
+    <FloatingCta>
+      {entry.kind === 'misconfigured' ? (
+        <Text style={[styles.body, { color: colors.ink[500], fontFamily: f400, textAlign: 'center' }]}>
+          {t('clinics.bookingSetupMissing')}
+        </Text>
+      ) : null}
+      <PrimaryButton
+        label={t('employeeProfile.bookAppointment')}
+        fontFamily={getFontName(dir.locale, '700')}
+        icon={<CalendarPlus size={22} color={getSawaaRoles(scheme).action.foreground} strokeWidth={1.75} />}
+        disabled={entry.kind === 'misconfigured'}
+        onPress={startBooking}
+      />
+    </FloatingCta>
+  ) : null;
+
   return (
-    <AquaBackground>
+    <BookingScreenFrame footer={footer}>
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 180 }]}
@@ -226,24 +247,7 @@ export default function ClinicDetailScreen() {
         <ScreenHeader title={t('clinics.profileTitle')} onBack={() => goBackOrHome(router, signedIn ? '/(client)/clinics' : '/public-list/clinics')} />
         {renderBody()}
       </ScrollView>
-
-      {clinic && entry ? (
-        <FloatingCta>
-          {entry.kind === 'misconfigured' ? (
-            <Text style={[styles.body, { color: colors.ink[500], fontFamily: f400, textAlign: 'center' }]}>
-              {t('clinics.bookingSetupMissing')}
-            </Text>
-          ) : null}
-          <PrimaryButton
-            label={t('employeeProfile.bookAppointment')}
-            fontFamily={getFontName(dir.locale, '700')}
-            icon={<CalendarPlus size={22} color={getSawaaRoles(scheme).action.foreground} strokeWidth={1.75} />}
-            disabled={entry.kind === 'misconfigured'}
-            onPress={startBooking}
-          />
-        </FloatingCta>
-      ) : null}
-    </AquaBackground>
+    </BookingScreenFrame>
   );
 }
 

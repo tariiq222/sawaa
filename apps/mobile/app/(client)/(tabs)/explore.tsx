@@ -8,16 +8,19 @@ import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { AquaBackground } from '@/theme/sawaa';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
 
 export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
   const { t } = useTranslation();
   const dir = useDir();
   const colors = useSawaaColors();
 
   return (
     <AquaBackground>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 110 }]}>
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: insets.top + sawaaSpacing.sm, paddingBottom: tabBarInset }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.ink[900], fontFamily: getFontName(dir.locale, '700'), textAlign: dir.textAlign }]}>
           {t('tabs.explore')}
         </Text>
@@ -28,6 +31,6 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 16, gap: 20 },
-  title: { fontSize: 28, lineHeight: 38 },
+  content: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.bento },
+  title: { fontSize: sawaaType.screenTitle.fontSize, lineHeight: sawaaType.screenTitle.lineHeight, marginBottom: sawaaSpacing.xs },
 });

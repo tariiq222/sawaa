@@ -7,18 +7,20 @@ import { Mail, MapPin, Phone } from 'lucide-react-native';
 import { MenuGroup } from '@/components/ui/MenuGroup';
 import { Pill } from '@/components/ui/Pill';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Tile } from '@/components/ui/Tile';
 import { useBranding, usePublicBranches } from '@/hooks/queries';
 import { useDir } from '@/hooks/useDir';
-import { Glass } from '@/theme/components/Glass';
 import { getFontName } from '@/theme/fonts';
-import { sawaaRadius, sawaaType } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { useTheme } from '@/theme/useTheme';
 
 /** Branch list at the bottom of the overview; hidden until there is at least one branch. */
 export function ExploreBranches() {
   const { t } = useTranslation();
   const router = useRouter();
   const colors = useSawaaColors();
+  const roles = getSawaaRoles(useTheme().scheme);
   const dir = useDir();
   const branches = usePublicBranches().data ?? [];
   if (branches.length === 0) return null;
@@ -29,26 +31,25 @@ export function ExploreBranches() {
         const name = dir.locale === 'ar' ? branch.nameAr : branch.nameEn || branch.nameAr;
         const place = [branch.city, dir.locale === 'ar' ? branch.addressAr : null].filter(Boolean).join(dir.isRTL ? '، ' : ', ');
         return (
-          <Glass
+          <Tile
             key={branch.id}
-            variant="strong"
-            radius={sawaaRadius.lg}
-            interactive
+            padding={sawaaSpacing.md}
             onPress={() => router.push({ pathname: '/branch/[id]', params: { id: branch.id } })}
-            accessibilityRole="button"
             accessibilityLabel={name}
             testID={`explore-branch-${branch.id}`}
             style={styles.branch}
           >
             <View style={[styles.branchRow, { flexDirection: dir.row }]}>
-              <MapPin size={22} color={colors.teal[700]} strokeWidth={1.75} />
+              <View style={[styles.iconCell, { backgroundColor: roles.surfaceLow }]}>
+                <MapPin size={22} color={roles.selection.fill} strokeWidth={1.75} />
+              </View>
               <View style={[styles.branchText, { alignItems: dir.alignStart }]}>
                 <Text numberOfLines={2} style={[styles.name, { color: colors.ink[900], fontFamily: getFontName(dir.locale, '700'), textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>{name}</Text>
                 {place ? <Text numberOfLines={2} style={[styles.place, { color: colors.ink[500], fontFamily: getFontName(dir.locale, '400'), textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>{place}</Text> : null}
                 {branch.isMain ? <Pill label={t('branches.main')} tone="brand" /> : null}
               </View>
             </View>
-          </Glass>
+          </Tile>
         );
       })}
     </View>
@@ -70,9 +71,10 @@ export function ExploreCenter() {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 10 },
-  branch: { minHeight: 68, justifyContent: 'center', padding: 15 },
-  branchRow: { alignItems: 'center', gap: 12 },
+  section: { gap: sawaaSpacing.bento },
+  branch: { minHeight: 68, justifyContent: 'center' },
+  branchRow: { alignItems: 'center', gap: sawaaSpacing.md },
+  iconCell: { width: 44, height: 44, borderRadius: sawaaRadius.cell, alignItems: 'center', justifyContent: 'center' },
   branchText: { flex: 1, minWidth: 0, gap: 4 },
   name: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   place: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },

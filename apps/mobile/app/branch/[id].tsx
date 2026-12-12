@@ -12,13 +12,13 @@ import { Pill } from '@/components/ui/Pill';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Tile } from '@/components/ui/Tile';
 import { usePublicBranch } from '@/hooks/queries';
 import { useDir } from '@/hooks/useDir';
 import { goBackOrHome } from '@/lib/navigation';
 import { openInMaps } from '@/lib/maps-link';
 import { formatTimeOfDay, localeOf } from '@/lib/session-format';
 import type { PublicBranchDetail } from '@/services/client/branches';
-import { Glass } from '@/theme/components/Glass';
 import { getFontName } from '@/theme/fonts';
 import { AquaBackground } from '@/theme/sawaa';
 import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
@@ -53,8 +53,8 @@ export default function BranchDetailScreen() {
         <ScreenHeader title={name || t('branches.title')} onBack={() => goBackOrHome(router)} />
         {query.isLoading ? (
           <View style={styles.loading}>
-            <Skeleton height={120} radius={sawaaRadius.lg} />
-            <Skeleton height={200} radius={sawaaRadius.lg} />
+            <Skeleton height={120} radius={sawaaRadius.tile} />
+            <Skeleton height={200} radius={sawaaRadius.tile} />
           </View>
         ) : query.isError || !branch ? (
           <EmptyState icon="cloud-offline-outline" tone="danger" title={t('branches.loadError')} actionLabel={t('common.retry')} onAction={() => { void query.refetch(); }} />
@@ -79,7 +79,7 @@ function BranchBody({ branch, name }: { branch: PublicBranchDetail; name: string
 
   return (
     <View style={styles.body}>
-      <Glass variant="strong" radius={sawaaRadius.xl} style={styles.hero}>
+      <Tile>
         <View style={[styles.heroRow, { flexDirection: dir.row }]}>
           <MapPin size={24} color={colors.teal[700]} strokeWidth={1.75} />
           <View style={[styles.heroText, { alignItems: dir.alignStart }]}>
@@ -89,14 +89,14 @@ function BranchBody({ branch, name }: { branch: PublicBranchDetail; name: string
             {branch.isMain ? <Pill label={t('branches.main')} /> : null}
           </View>
         </View>
-      </Glass>
+      </Tile>
 
       {branch.phone ? <InfoRows rows={[{ icon: Phone, label: t('branches.phone'), value: `⁦${branch.phone}⁩` }]} /> : null}
 
       {hours.length > 0 ? (
         <View style={styles.hours}>
           <SectionHeader title={t('branches.hours')} />
-          <Glass variant="base" radius={sawaaRadius.lg} padding={0}>
+          <Tile padding={0}>
             {hours.map((day, index) => (
               <View
                 key={day.dayOfWeek}
@@ -109,7 +109,7 @@ function BranchBody({ branch, name }: { branch: PublicBranchDetail; name: string
                 </Text>
               </View>
             ))}
-          </Glass>
+          </Tile>
         </View>
       ) : null}
 
@@ -131,7 +131,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, gap: sawaaSpacing.lg },
   loading: { gap: sawaaSpacing.md },
   body: { gap: sawaaSpacing.lg },
-  hero: { padding: sawaaSpacing.lg },
   heroRow: { alignItems: 'flex-start', gap: sawaaSpacing.md },
   heroText: { flex: 1, minWidth: 0, gap: 6 },
   heroName: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },

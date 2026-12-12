@@ -6,10 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { usePublicCatalog } from '@/hooks/queries';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
-import { SectionHeader } from '@/components/ui/SectionHeader';
+import { HomeBentoHeading } from './HomeBentoHeading';
 import { HomeSectionState } from './HomeSectionState';
-import { Glass } from '@/theme/components/Glass';
-import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { Tile } from '@/components/ui/Tile';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { useAppSelector } from '@/hooks/use-redux';
 import { getAssessmentServices } from '@/lib/assessment-services';
@@ -29,7 +29,7 @@ export function HomeAssessmentServices() {
   const Arrow = dir.isRTL ? ChevronLeft : ChevronRight;
   return (
     <HomeSectionState loading={catalog.isLoading} error={catalog.isError} hasData={allServices.length > 0} onRetry={() => { void catalog.refetch(); }}><View style={styles.section}>
-      <SectionHeader
+      <HomeBentoHeading
         title={t('home.assessmentServices')}
         {...(allServices.length > HOME_ASSESSMENT_LIMIT ? {
           actionLabel: t('home.seeAllCount', { count: allServices.length }),
@@ -37,7 +37,7 @@ export function HomeAssessmentServices() {
         } : {})}
       />
       {services.map((service) => (
-        <Glass key={service.id} variant="strong" radius={sawaaRadius.lg} padding={sawaaSpacing.lg} interactive
+        <Tile key={service.id} padding={sawaaSpacing.lg}
           accessibilityLabel={dir.isRTL ? service.nameAr : service.nameEn ?? service.nameAr}
           onPress={() => router.push({ pathname: '/public-detail/[kind]/[id]', params: { kind: 'service', id: service.id } })}>
           <View style={[styles.row, { flexDirection: dir.row }]}>
@@ -45,13 +45,13 @@ export function HomeAssessmentServices() {
             <Text style={[styles.name, { fontFamily: regular, color: colors.ink[900], textAlign: dir.textAlign }]}>{dir.isRTL ? service.nameAr : service.nameEn ?? service.nameAr}</Text>
             <Arrow size={17} color={colors.teal[700]} />
           </View>
-        </Glass>
+        </Tile>
       ))}
     </View></HomeSectionState>
   );
 }
 const styles = StyleSheet.create({
-  section: { gap: 12 },
+  section: { gap: sawaaSpacing.bento },
   row: { alignItems: 'center', gap: 10, minHeight: 24 },
   name: { flex: 1, fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
 });

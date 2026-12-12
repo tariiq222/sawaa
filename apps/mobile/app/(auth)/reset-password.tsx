@@ -4,12 +4,10 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 
-import { Glass } from '@/theme/components/Glass';
 import { AuthFormScaffold } from '@/components/features/auth/AuthFormScaffold';
 import { ThemedText } from '@/theme/components/ThemedText';
 import { AppButton } from '@/components/ui/AppButton';
 import { sawaaSpacing } from '@/theme/sawaa/tokens';
-import { sawaaTokens } from '@/theme/sawaa/tokens';
 import { useDir } from '@/hooks/useDir';
 import { LabeledInput } from '@/components/ui/LabeledInput';
 import { authService } from '@/services/auth';
@@ -97,8 +95,7 @@ export default function ResetPasswordScreen() {
 
   return <AuthFormScaffold title={t(step === 'verify' ? 'auth.resetPassword.verifyCode' : 'auth.resetPassword.newPasswordLabel')} onBack={() => router.back()}>
     <ThemedText variant="body">{t(step === 'verify' ? 'auth.resetPassword.otpStepSubtitle' : 'auth.resetPassword.passwordStepSubtitle', { identifier })}</ThemedText>
-    <Glass variant="regular" radius={sawaaTokens.radius.lg} style={[styles.form, { marginTop: 24 }]}>
-      <View style={styles.formInner}>
+    <View style={styles.formInner}>
         {step === 'verify' ? (
           <>
             <LabeledInput
@@ -166,13 +163,12 @@ export default function ResetPasswordScreen() {
             <ThemedText variant="body">{t('auth.loginNow')}</ThemedText>
           </Pressable>
         </View>
-      </View>
-    </Glass>
+    </View>
   </AuthFormScaffold>;
 }
 
 const styles = StyleSheet.create({
-  form: { padding: sawaaSpacing.lg }, formInner: { gap: sawaaSpacing.lg },
+  formInner: { gap: sawaaSpacing.lg },
   loginRow: { alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: sawaaSpacing.xs, marginTop: sawaaSpacing.sm },
   loginLink: { minHeight: 44, justifyContent: 'center' },
 });

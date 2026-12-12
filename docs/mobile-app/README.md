@@ -1,5 +1,7 @@
 # تطبيق سواء — سجل العمل والإصدار
 
+Template 6 visual redesign implemented on branch feat/mobile-t6-redesign, pushed with a PR into develop opened on the owner's words, not merged, not built, awaiting owner device review. **2026-12-12**: [milestones 1 to 4 and the checks](releases/2026-12-12-t6-bento-glass-redesign.md).
+
 تحديث اعتماديات الجوال — **2026-12-11**. عولجت نتائج Trivy في قفل الجوال المستقل ضمن مسودة #351. [التغييرات والأدلة](releases/2026-12-11-dependency-security.md).
 
 تحديث App Review — **2026-10-13، 15:02 بتوقيت الرياض**: نُشر إصلاح OTP الثابت للحساب الاصطناعي المحدد على **الإنتاج** عند `3b1a53ca3fcf` (النشر `dep_PomPSX2-xbAqwBCg`)، وثبت نجاح دخوله بالرمز وكلمة المرور ودخول الممارس بكلمة المرور عبر API الإنتاج. حُفظ الرمز في ملاحظات Apple الخاصة مع تحقق قراءة مطابق، وأُضيف موقع سواء وتوضيح أن المركز يقدم الخدمات وطارق مسؤول عن البرمجة والنشر. البناء المرسل بقي **44** من المصدر الثابت `dc93436620d3` ويتصل بالإنتاج؛ حالة Apple **WAITING_FOR_REVIEW** والإصدار يدوي. [سجل الإرسال وتحديث الخادم](releases/2026-10-13-app-review-build44.json). السطر التالي يوثق إرسال الصباح قبل تحديث الخادم.

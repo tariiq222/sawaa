@@ -6,12 +6,11 @@ import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { Check } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 
-import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
-import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import { useTheme } from '@/theme/useTheme';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { DirState } from '@/hooks/useDir';
+import { useBookingCell } from './useBookingCell';
 
 export interface Slot {
   startTime: string;
@@ -30,7 +29,7 @@ export function slotGridLayout(width: number, fontScale: number): { columns: num
 }
 
 const SKELETON_SLOTS = 6;
-const SLOT_SKELETON_HEIGHT = 48;
+const SLOT_SKELETON_HEIGHT = 44;
 
 interface TimeSlotsGridProps {
   loading: boolean;
@@ -58,18 +57,16 @@ export function TimeSlotsGrid({
 }: TimeSlotsGridProps) {
   const { t } = useTranslation();
   const { width: windowWidth, fontScale } = useWindowDimensions();
-  const [width, setWidth] = useState(Math.max(0, windowWidth - 2 * sawaaSpacing.lg));
+  const [width, setWidth] = useState(Math.max(0, windowWidth - 2 * (sawaaSpacing.lg + sawaaSpacing.md)));
   const { cellWidth } = slotGridLayout(width, fontScale);
   const onLayout = (event: import('react-native').LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
-  const sawaaColors = useSawaaColors();
-  const { scheme } = useTheme();
-  const roles = getSawaaRoles(scheme);
+  const cellColors = useBookingCell();
   if (loading) {
     return (
       <View onLayout={onLayout} style={[styles.slotsGrid, { flexDirection: dir.row }]}>
         {Array.from({ length: SKELETON_SLOTS }).map((_, i) => (
           <View key={i} style={{ width: cellWidth }}>
-            <Skeleton height={SLOT_SKELETON_HEIGHT} radius={sawaaRadius.md} />
+            <Skeleton height={SLOT_SKELETON_HEIGHT} radius={sawaaRadius.pill} />
           </View>
         ))}
       </View>
@@ -106,6 +103,7 @@ export function TimeSlotsGrid({
     >
       {slots.map((s, i) => {
         const isSelected = selectedIdx === i;
+        const c = cellColors({ selected: isSelected });
         return (
           <Pressable
             key={s.startTime}
@@ -113,10 +111,7 @@ export function TimeSlotsGrid({
               Haptics.selectionAsync();
               onSelect(i);
             }}
-            style={[styles.slot, { width: cellWidth,
-              backgroundColor: isSelected ? roles.selection.fill : roles.surface,
-              borderColor: isSelected ? roles.selection.fill : roles.surfaceHigh,
-            }]}
+            style={[styles.slot, { width: cellWidth, backgroundColor: c.backgroundColor, borderColor: c.borderColor }]}
             accessibilityRole="radio"
             accessibilityLabel={t('booking.slotTime', { time: formatTime(s.startTime, dir.isRTL) })}
             accessibilityState={{ selected: isSelected }}
@@ -124,12 +119,12 @@ export function TimeSlotsGrid({
             <Text
               style={[styles.slotText, {
                 fontFamily: f600,
-                color: isSelected ? roles.selection.foreground : sawaaColors.ink[900],
+                color: c.foreground,
               }]}
             >
               {formatTime(s.startTime, dir.isRTL)}
             </Text>
-            {isSelected ? <Check size={14} color={roles.selection.foreground} /> : null}
+            {isSelected ? <Check size={14} color={c.foreground} /> : null}
           </Pressable>
         );
       })}
@@ -140,10 +135,10 @@ export function TimeSlotsGrid({
 const styles = StyleSheet.create({
   slotsGrid: { flexWrap: 'wrap', gap: sawaaSpacing.sm },
   slot: {
-    minHeight: 48,
+    minHeight: 44,
     paddingHorizontal: sawaaSpacing.sm,
     paddingVertical: sawaaSpacing.sm,
-    borderRadius: sawaaRadius.md,
+    borderRadius: sawaaRadius.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

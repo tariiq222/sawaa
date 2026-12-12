@@ -23,7 +23,7 @@ export function InlineAlert({ message }: { message: string }) {
 const styles = StyleSheet.create({
   box: {
     alignItems: 'center', justifyContent: 'center', gap: sawaaSpacing.xs,
-    borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: sawaaRadius.md,
+    borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: sawaaRadius.cell,
     paddingVertical: sawaaSpacing.md, paddingHorizontal: sawaaSpacing.lg,
   },
   text: { flexShrink: 1, textAlign: 'center' },

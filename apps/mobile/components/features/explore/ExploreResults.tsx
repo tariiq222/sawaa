@@ -5,12 +5,13 @@ import { Building2, ChevronLeft, ChevronRight, ClipboardList, Ticket, User, User
 
 import { AppButton } from '@/components/ui/AppButton';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { Tile } from '@/components/ui/Tile';
 import { useDir } from '@/hooks/useDir';
 import type { ExploreFilter, ExploreKind, ExploreResult } from '@/lib/explore-directory';
-import { Glass } from '@/theme/components/Glass';
 import { getFontName } from '@/theme/fonts';
-import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
+import { getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { useTheme } from '@/theme/useTheme';
 
 export const EXPLORE_KINDS: Array<{ id: ExploreKind; labelKey: string; icon: LucideIcon }> = [
   { id: 'clinic', labelKey: 'clinics.title', icon: Building2 },
@@ -68,22 +69,23 @@ export function ExploreResults({ results, filter, searching, onOpen, onSelectKin
 
 function ResultRow({ result, icon: Icon, onPress }: { result: ExploreResult; icon: LucideIcon; onPress: () => void }) {
   const colors = useSawaaColors();
+  const { scheme } = useTheme();
+  const roles = getSawaaRoles(scheme);
   const dir = useDir();
   const Forward = dir.isRTL ? ChevronLeft : ChevronRight;
   const showDetail = Boolean(result.detail) && result.detail !== result.title;
   return (
-    <Glass
-      variant="strong"
-      radius={sawaaRadius.lg}
-      interactive
+    <Tile
+      padding={sawaaSpacing.md}
       onPress={onPress}
-      accessibilityRole="button"
       accessibilityLabel={showDetail ? `${result.title}, ${result.detail}` : result.title}
       testID={`explore-result-${result.kind}-${result.id}`}
       style={styles.result}
     >
       <View style={[styles.resultRow, { flexDirection: dir.row }]}>
-        <Icon size={22} color={colors.teal[700]} strokeWidth={1.75} />
+        <View style={[styles.iconCell, { backgroundColor: roles.surfaceLow }]}>
+          <Icon size={22} color={roles.selection.fill} strokeWidth={1.75} />
+        </View>
         <View style={styles.resultText}>
           <Text numberOfLines={2} style={[styles.title, { color: colors.ink[900], fontFamily: getFontName(dir.locale, '700'), textAlign: dir.textAlign, writingDirection: dir.writingDirection }]}>{result.title}</Text>
           {showDetail ? (
@@ -92,15 +94,16 @@ function ResultRow({ result, icon: Icon, onPress }: { result: ExploreResult; ico
         </View>
         <Forward size={18} color={colors.ink[500]} strokeWidth={2} />
       </View>
-    </Glass>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  groups: { gap: sawaaSpacing.xl },
-  group: { gap: 10 },
-  result: { minHeight: 68, justifyContent: 'center', padding: 15 },
-  resultRow: { alignItems: 'center', gap: 12 },
+  groups: { gap: sawaaSpacing.bento },
+  group: { gap: sawaaSpacing.bento },
+  result: { minHeight: 68, justifyContent: 'center' },
+  resultRow: { alignItems: 'center', gap: sawaaSpacing.md },
+  iconCell: { width: 44, height: 44, borderRadius: sawaaRadius.cell, alignItems: 'center', justifyContent: 'center' },
   resultText: { flex: 1, minWidth: 0, gap: 4 },
   title: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   detail: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },

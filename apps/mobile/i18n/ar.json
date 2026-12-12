@@ -246,7 +246,10 @@
     "sar": "﷼",
     "from": "من",
     "rating": "تقييم",
-    "sectionLoadError": "تعذر تحميل هذا القسم"
+    "sectionLoadError": "تعذر تحميل هذا القسم",
+    "newAppointment": "موعد جديد",
+    "appointmentDetails": "تفاصيل الموعد",
+    "noUpcomingHint": "ستظهر هنا تفاصيل موعدك القادم."
   },
   "clinics": {
     "title": "العيادات",
@@ -698,6 +701,7 @@
     "service": "الخدمة",
     "date": "التاريخ",
     "time": "الوقت",
+    "stepConfirm": "التأكيد",
     "total": "الإجمالي",
     "processing": "جارٍ المعالجة…",
     "signInOrRegisterToContinue": "الدخول أو التسجيل للمتابعة",
@@ -1059,7 +1063,10 @@
     "filterOpen": "فتح المرشحات",
     "sortOpen": "فتح خيارات الفرز",
     "rateStars": "تقييم {{count}} نجوم",
-    "timeSlot": "وقت {{time}}"
+    "timeSlot": "وقت {{time}}",
+    "stepDone": "{{label}}، خطوة مكتملة",
+    "stepCurrent": "{{label}}، الخطوة الحالية",
+    "stepUpcoming": "{{label}}، خطوة قادمة"
   },
   "guest": {
     "loadError": "تعذّر تحميل المعلومات حاليًا. حاول لاحقًا.",
@@ -1087,6 +1094,7 @@
     "benefitTrack": "تابع مواعيدك القادمة والسابقة",
     "benefitPackages": "اطّلع على باقاتك وإشعاراتك",
     "signInOrRegister": "الدخول أو إنشاء حساب",
+    "homeWelcome": "سجّل دخولك لتحديد مواعيدك ومتابعتها",
     "appointmentsTitle": "مواعيدك في مكان واحد",
     "appointmentsIntro": "سجّل دخولك لعرض مواعيدك القادمة والسابقة ومتابعتها.",
     "appointmentsBenefitTrack": "تابع موعدك القادم وتفاصيله",

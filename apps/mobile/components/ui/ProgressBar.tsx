@@ -8,8 +8,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useReduceMotion } from '@/hooks/useA11y';
 import { useDir } from '@/hooks/useDir';
-import { sawaaRadius, withAlpha } from '@/theme/sawaa/tokens';
-import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
+import { getSawaaRoles, sawaaRadius, withAlpha } from '@/theme/sawaa/tokens';
+import { useTheme } from '@/theme/useTheme';
 
 interface ProgressBarProps {
   /** Fraction of completion, clamped to 0..1. */
@@ -25,8 +25,9 @@ const ANIMATION_MS = 350;
  * jumps instantly when reduce-motion is on.
  */
 export function ProgressBar({ progress, height = 4 }: ProgressBarProps) {
-  const sawaaColors = useSawaaColors();
-  const trackFill = withAlpha(sawaaColors.teal[700], 0.12);
+  const { scheme } = useTheme();
+  const selection = getSawaaRoles(scheme).selection.fill;
+  const trackFill = withAlpha(selection, 0.14);
   const { alignStart } = useDir();
   const reduceMotion = useReduceMotion();
   const clamped = Math.min(1, Math.max(0, progress));
@@ -64,7 +65,7 @@ export function ProgressBar({ progress, height = 4 }: ProgressBarProps) {
           {
             height: '100%',
             borderRadius: sawaaRadius.pill,
-            backgroundColor: sawaaColors.teal[500],
+            backgroundColor: selection,
             alignSelf: alignStart,
           },
           fillStyle,

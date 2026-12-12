@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ActivityIndicator, Pressable, type AccessibilityState, StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
 import { useTheme } from '@/theme/useTheme';
-import { getSawaaColors, getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
+import { GlassSurface } from '@/theme/sawaa/GlassSurface';
+import { getGlassRecipe, getSawaaColors, getSawaaRoles, sawaaRadius, sawaaSpacing, sawaaType, withAlpha } from '@/theme/sawaa/tokens';
 
 export interface AppButtonProps {
   label: React.ReactNode;
@@ -15,6 +15,8 @@ export interface AppButtonProps {
   loading?: boolean;
   icon?: React.ReactNode;
   accessibilityLabel?: string;
+  /** Merged with the disabled/busy state the button already reports. */
+  accessibilityState?: AccessibilityState;
   testID?: string;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
@@ -25,9 +27,13 @@ export interface AppButtonProps {
   tone?: 'brand' | 'neutral';
 }
 
-/** Shared action renderer with the latest synchronous and asynchronous press lock. */
+/**
+ * Shared action renderer with the latest synchronous and asynchronous press lock.
+ * Primary is static `tinted` glass with the recipe's ink label; secondary, ghost
+ * and soft are text-style; danger stays a solid fill.
+ */
 export function AppButton({ label, onPress, variant = 'primary', size = 'md', disabled, loading,
-  icon, accessibilityLabel, testID, style, labelStyle, textStyle, fontFamily, minHeight, height,
+  icon, accessibilityLabel, accessibilityState, testID, style, labelStyle, textStyle, fontFamily, minHeight, height,
   tone = 'brand' }: AppButtonProps) {
   const { scheme } = useTheme();
   const dir = useDir();
@@ -36,12 +42,12 @@ export function AppButton({ label, onPress, variant = 'primary', size = 'md', di
   const pending = useRef(false);
   const [running, setRunning] = useState(false);
   const busy = Boolean(loading || running);
-  const inactive = Boolean(disabled || busy || !onPress);
-  const filled = variant === 'primary' || variant === 'danger';
-  const foreground = variant === 'primary' ? roles.action.foreground
+  const unavailable = Boolean(disabled || !onPress);
+  const inactive = unavailable || busy;
+  const recipe = unavailable ? 'disabled' : 'tinted';
+  const foreground = variant === 'primary' ? getGlassRecipe(recipe, scheme).foreground
     : variant === 'danger' ? roles.danger.foreground
       : tone === 'neutral' ? palette.ink[900] : palette.teal[scheme === 'light' ? 900 : 700];
-  const border = tone === 'neutral' ? palette.ink[500] : palette.teal[700];
   const handlePress = () => {
     if (inactive || pending.current || !onPress) return;
     pending.current = true;
@@ -69,19 +75,29 @@ export function AppButton({ label, onPress, variant = 'primary', size = 'md', di
     flexDirection: dir.row, alignItems: 'center', justifyContent: 'center', gap: sawaaSpacing.sm,
     borderRadius: sawaaRadius.pill, overflow: 'hidden',
   };
-  return <Pressable disabled={inactive} onPress={handlePress} testID={testID}
-    accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? (typeof label === 'string' ? label : undefined)}
-    accessibilityState={{ disabled: inactive, busy }}
-    style={({ pressed }) => [styles.button, { minHeight: minimum }, !filled ? contentStyle : undefined,
-      variant === 'secondary' ? { borderColor: border, borderWidth: 1.5 } : undefined,
-      variant === 'soft' ? { backgroundColor: withAlpha(palette.teal[600], 0.12) } : undefined,
-      filled ? { borderWidth: 2, borderColor: pressed && !inactive ? foreground : 'transparent' } : undefined,
-      !filled && pressed && !inactive ? { backgroundColor: roles.surfaceHigh } : undefined,
-      { opacity: inactive ? 0.55 : 1 }, style]}>
-    {variant === 'primary' ? <LinearGradient colors={roles.action.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={contentStyle}>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: roles.action.sheen }]} />
+  const a11y = {
+    accessibilityRole: 'button',
+    accessibilityLabel: accessibilityLabel ?? (typeof label === 'string' ? label : undefined),
+    accessibilityState: { ...accessibilityState, disabled: inactive, busy },
+    testID,
+  } as const;
+
+  if (variant === 'primary') {
+    return <GlassSurface recipe={recipe} radius={minimum / 2} onPress={handlePress} disabled={inactive}
+      {...a11y} style={[styles.button, { minHeight: minimum },
+        { flexDirection: dir.row, alignItems: 'center', justifyContent: 'center', gap: sawaaSpacing.sm,
+          paddingVertical: contentStyle.paddingVertical, paddingHorizontal: contentStyle.paddingHorizontal },
+        busy && !unavailable ? { opacity: 0.7 } : undefined, style]}>
       {content}
-    </LinearGradient> : variant === 'danger' ? <View style={[contentStyle, { backgroundColor: roles.danger.fill }]}>{content}</View> : content}
+    </GlassSurface>;
+  }
+  return <Pressable disabled={inactive} onPress={handlePress} {...a11y}
+    style={({ pressed }) => [styles.button, { minHeight: minimum }, contentStyle,
+      variant === 'soft' ? { backgroundColor: withAlpha(palette.teal[600], 0.12) } : undefined,
+      variant === 'danger' ? { backgroundColor: roles.danger.fill } : undefined,
+      pressed && !inactive ? (variant === 'danger' ? { opacity: 0.85 } : { backgroundColor: roles.surfaceHigh }) : undefined,
+      { opacity: inactive ? 0.55 : 1 }, style]}>
+    {content}
   </Pressable>;
 }
 const styles = StyleSheet.create({

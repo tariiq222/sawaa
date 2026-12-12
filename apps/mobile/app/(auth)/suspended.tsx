@@ -21,7 +21,7 @@ export default function SuspendedScreen() {
   const dir = useDir();
   const contactPhone = useBranding().data?.contactPhone ?? null;
   const f400 = getFontName(dir.locale, '400');
-  const f700 = getFontName(dir.locale, '700');
+  const f700 = getFontName(dir.locale, sawaaType.flowTitle.weight);
 
   async function handleLogout() {
     await authService.logout();
@@ -63,7 +63,7 @@ const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.c
     justifyContent: 'center',
     backgroundColor: withAlpha(colors.accent.amber, 0.2),
   },
-  title: { fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight, color: colors.ink[900], textAlign: 'center', marginTop: 24 },
+  title: { fontSize: sawaaType.flowTitle.fontSize, lineHeight: sawaaType.flowTitle.lineHeight, color: colors.ink[900], textAlign: 'center', marginTop: 24 },
   body: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, color: colors.ink[700], textAlign: 'center', marginTop: 8, marginBottom: 32 },
   actions: { alignSelf: 'stretch', gap: 12 },
 });

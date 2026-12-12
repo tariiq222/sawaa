@@ -125,8 +125,8 @@ export function ExploreDirectory() {
 }
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
-  directory: { gap: sawaaSpacing.lg },
-  chips: { gap: 8, paddingVertical: 2 },
+  directory: { gap: sawaaSpacing.bento },
+  chips: { gap: sawaaSpacing.flow, paddingVertical: 2 },
   state: { alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16 },
   stateText: { color: colors.ink[500], fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
   empty: { textAlign: 'center', padding: 18 },

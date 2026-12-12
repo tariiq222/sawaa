@@ -6,6 +6,10 @@ jest.mock('@/hooks/useDir', () => ({
   useDir: () => ({ locale: 'ar', isRTL: true, row: 'row-reverse', textAlign: 'right', alignStart: 'flex-end', writingDirection: 'rtl' }),
 }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
+// HomeServicesGrid (photo helper) imports the query hooks, which pull in the API stack.
+jest.mock('@/hooks/queries', () => ({ useClinics: () => ({ data: [] }) }));
+jest.mock('@/hooks/use-redux', () => ({ useAppSelector: () => false }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, options?: { price?: string; count?: number }) => (options?.price ? `${key} ${options.price}` : options?.count !== undefined ? `${key} ${options.count}` : key) }),
 }));
