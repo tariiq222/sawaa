@@ -13,19 +13,16 @@ import {
   Video,
 } from 'lucide-react-native';
 
-import { AquaBackground, PrimaryButton, sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
-import { Glass } from '@/theme/components/Glass';
+import { AquaBackground, PrimaryButton, sawaaSpacing, sawaaType } from '@/theme/sawaa';
 import { useDir } from '@/hooks/useDir';
 import { useReduceMotion } from '@/hooks/useA11y';
 import { getFontName } from '@/theme/fonts';
 import { useBooking } from '@/hooks/queries';
 import { BookingCancellation } from '@/components/features/BookingCancellation';
-import { JoinVideoCallButton } from '@/components/features/JoinVideoCallButton';
-import { DateBox } from '@/components/ui/DateBox';
+import { AppointmentFeatureTile } from '@/components/features/appointment-detail/AppointmentFeatureTile';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { InfoRows, type InfoRow } from '@/components/ui/InfoRows';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { StatusPill } from '@/components/ui/StatusPill';
 import { STATUS_LABEL_MAP } from '@/lib/status-helpers';
 import { getBookingServiceName } from '@/lib/booking-service-name';
 import { formatLongDate, formatTimeOfDay } from '@/lib/session-format';
@@ -42,7 +39,6 @@ export default function AppointmentDetailScreen() {
   const dir = useDir();
   const reduceMotion = useReduceMotion();
   const f400 = getFontName(dir.locale, '400');
-  const f500 = getFontName(dir.locale, '500');
   const f700 = getFontName(dir.locale, '700');
   const { data: booking, isLoading, isError, refetch } = useBooking(id);
 
@@ -127,41 +123,20 @@ export default function AppointmentDetailScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500).easing(Easing.out(Easing.cubic))}>
-          <Glass variant="strong" radius={sawaaRadius.xl} style={styles.summary}>
-            <View style={{ alignItems: dir.alignEnd }}>
-              <StatusPill
-                status={booking.status}
-                label={STATUS_LABEL_MAP[booking.status] ? t(STATUS_LABEL_MAP[booking.status]) : '—'}
-              />
-            </View>
-            <View style={[styles.summaryTop, { flexDirection: dir.row }]}>
-              <DateBox iso={booking.scheduledAt} fallback={t('appointments.toBeScheduled')} />
-              <View style={styles.summaryMid}>
-                <Text style={[styles.time, { color: colors.ink[900], fontFamily: f700, textAlign: dir.textAlign }]}>
-                  {scheduledTime ?? t('appointments.toBeScheduled')}
-                </Text>
-                {serviceName ? (
-                  <Text testID="appointment-service-name" style={[styles.service, { color: colors.ink[900], fontFamily: f500, textAlign: dir.textAlign }]}>
-                    {serviceName}
-                  </Text>
-                ) : null}
-                <Text style={[styles.therapist, { color: colors.ink[700], fontFamily: f400, textAlign: dir.textAlign }]}>
-                  {t('appointments.with', { name: therapistName })}
-                </Text>
-              </View>
-            </View>
-            {canShowZoom ? (
-              <JoinVideoCallButton
-                url={booking.zoomJoinUrl ?? booking.zoomLink ?? null}
-                scheduledAt={booking.scheduledAt}
-                durationMins={booking.durationMins}
-                status={booking.zoomMeetingStatus}
-                isRTL={dir.isRTL}
-                variant="join"
-                fullWidth
-              />
-            ) : null}
-          </Glass>
+          <AppointmentFeatureTile
+            dir={dir}
+            statusLabel={STATUS_LABEL_MAP[booking.status] ? t(STATUS_LABEL_MAP[booking.status]) : '—'}
+            timeLabel={scheduledTime ?? t('appointments.toBeScheduled')}
+            therapistName={therapistName}
+            serviceName={serviceName}
+            whenLine={[scheduledDate ?? t('appointments.toBeScheduled'), t(isOnline ? 'appointments.remoteSession' : 'appointments.inPerson')].join(' · ')}
+            join={canShowZoom ? {
+              url: booking.zoomJoinUrl ?? booking.zoomLink ?? null,
+              scheduledAt: booking.scheduledAt,
+              durationMins: booking.durationMins,
+              status: booking.zoomMeetingStatus,
+            } : null}
+          />
         </Animated.View>
 
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(80).duration(500).easing(Easing.out(Easing.cubic))} style={styles.section}>
@@ -201,14 +176,8 @@ export default function AppointmentDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { paddingHorizontal: sawaaSpacing.lg, paddingBottom: sawaaSpacing.xl },
-  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.xl },
-  summary: { padding: sawaaSpacing.xl, gap: sawaaSpacing.md },
-  summaryTop: { alignItems: 'center', gap: sawaaSpacing.md },
-  summaryMid: { flex: 1, minWidth: 0, gap: sawaaSpacing.xs },
-  time: { fontSize: sawaaType.heading.fontSize, lineHeight: sawaaType.heading.lineHeight },
-  service: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },
-  therapist: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
+  header: { paddingHorizontal: sawaaSpacing.lg, paddingBottom: sawaaSpacing.bento },
+  scroll: { paddingHorizontal: sawaaSpacing.lg, gap: sawaaSpacing.bento },
   section: { gap: sawaaSpacing.sm },
   hint: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight, paddingHorizontal: sawaaSpacing.xs },
 });
