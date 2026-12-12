@@ -1,63 +1,78 @@
 import React from 'react';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import { render } from '@testing-library/react-native';
 
-const mockNativeTabOptions = jest.fn();
-const mockTriggerNames: string[] = [];
-
-jest.mock('expo-router/unstable-native-tabs', () => {
-  const { Text } = require('react-native');
-  const NativeTabs = ({ children, ...options }: { children: React.ReactNode }) => {
-    mockNativeTabOptions(options);
-    return <>{children}</>;
-  };
-  NativeTabs.Trigger = Object.assign(
-    ({ name, children }: { name: string; children: React.ReactNode }) => {
-      mockTriggerNames.push(name);
-      return <>{children}</>;
-    },
-    { Icon: () => null, Label: ({ children }: { children: React.ReactNode }) => <Text>{children}</Text> },
-  );
-  return { NativeTabs };
-});
+jest.mock('expo-router', () => require('@/test-utils/tabs-harness').expoRouterMock());
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/theme/sawaa/useSawaaColors', () => ({
-  useSawaaColors: () => ({ teal: { 600: 'brand-teal' }, ink: { 700: 'idle-ink' } }),
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 20, left: 0, right: 0 }),
 }));
+jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light', theme: { colors: {} } }) }));
+jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => false }));
+jest.mock('@/theme/sawaa/GlassSurface', () => {
+  const { View } = require('react-native');
+  return { GlassSurface: ({ children, recipe, live, style }: { children: React.ReactNode; recipe?: string; live?: boolean; style?: object }) => (
+    <View testID="glass" accessibilityHint={`${recipe}:${live}`} style={style}>{children}</View>
+  ) };
+});
 
 let mockIsRTL = true;
-jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ isRTL: mockIsRTL, locale: mockIsRTL ? 'ar' : 'en' }) }));
+jest.mock('@/hooks/useDir', () => ({
+  useDir: () => ({ isRTL: mockIsRTL, locale: mockIsRTL ? 'ar' : 'en', row: mockIsRTL ? 'row-reverse' : 'row' }),
+}));
 
+import { tabsHarness } from '@/test-utils/tabs-harness';
 import { getFontName } from '@/theme/fonts';
+import { getSawaaColors } from '@/theme/sawaa/tokens';
 import GuestTabsLayout from '../_layout';
+
+const NAMES = ['home', 'appointments', 'explore', 'guest-account'];
+const LABELS = ['tabs.home', 'tabs.appointments', 'tabs.explore', 'tabs.profile'];
 
 describe('guest tab navigation', () => {
   beforeEach(() => {
-    mockNativeTabOptions.mockClear();
-    mockTriggerNames.length = 0;
+    tabsHarness.reset();
     mockIsRTL = true;
   });
 
-  it('shows the four guest tabs in the native tab bar, mirrored for Arabic', () => {
-    const screen = render(<GuestTabsLayout />);
-    expect(mockTriggerNames).toEqual(['guest-account', 'explore', 'appointments', 'home']);
-    for (const label of ['tabs.profile', 'tabs.explore', 'tabs.appointments', 'tabs.home']) {
-      expect(screen.getByText(label)).toBeTruthy();
-    }
-  });
-
-  it('keeps the English order and colours the icons from the brand palette', () => {
-    mockIsRTL = false;
+  it('declares the four tabs in logical order without a header', () => {
     render(<GuestTabsLayout />);
-    expect(mockTriggerNames).toEqual(['home', 'appointments', 'explore', 'guest-account']);
-    expect(mockNativeTabOptions).toHaveBeenCalledWith(expect.objectContaining({
-      labelStyle: { fontFamily: getFontName(mockIsRTL ? 'ar' : 'en', '500') },
-      tintColor: 'brand-teal',
-      iconColor: { default: 'idle-ink', selected: 'brand-teal' },
-    }));
+    expect(tabsHarness.screenNames).toEqual(NAMES);
+    expect(tabsHarness.screenOptions).toEqual({ headerShown: false });
   });
-});
 
-it.each([true, false])('uses locale font from the shared tab hook: RTL=%s', rtl => {
- mockIsRTL = rtl; render(<GuestTabsLayout />);
- expect(mockNativeTabOptions).toHaveBeenLastCalledWith(expect.objectContaining({ labelStyle: { fontFamily: getFontName(rtl ? 'ar' : 'en', '500') } }));
+  it('renders every label as a tab button with the first one selected', () => {
+    const screen = render(<GuestTabsLayout />);
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(4);
+    LABELS.forEach((label, i) => {
+      expect(screen.getByText(label)).toBeTruthy();
+      expect(tabs[i].props.accessibilityLabel).toBe(label);
+      expect(tabs[i].props.accessibilityState).toEqual({ selected: i === 0 });
+    });
+  });
+
+  it('uses the live frost glass bar and mirrors the row for Arabic', () => {
+    const screen = render(<GuestTabsLayout />);
+    expect(screen.getByTestId('glass').props.accessibilityHint).toBe('frost:true');
+    const row = screen.getByTestId('glass').children[0] as unknown as { props: { style: ViewStyle } };
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row-reverse');
+  });
+
+  it('keeps the English visual order', () => {
+    mockIsRTL = false;
+    const screen = render(<GuestTabsLayout />);
+    const row = screen.getByTestId('glass').children[0] as unknown as { props: { style: ViewStyle } };
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
+    expect(tabsHarness.screenNames).toEqual(NAMES);
+  });
+
+  it('paints the selected tab as the dark ink pill with the locale font', () => {
+    const screen = render(<GuestTabsLayout />);
+    const [first, second] = screen.getAllByRole('tab');
+    expect(StyleSheet.flatten(first.props.style).backgroundColor).toBe(getSawaaColors('light').ink[900]);
+    expect(StyleSheet.flatten(second.props.style).backgroundColor).toBeUndefined();
+    const label = screen.getByText(LABELS[0]);
+    expect(StyleSheet.flatten(label.props.style).fontFamily).toBe(getFontName('ar', '600'));
+  });
 });

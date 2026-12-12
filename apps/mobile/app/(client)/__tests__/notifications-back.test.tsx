@@ -9,7 +9,7 @@ jest.mock('react-native-reanimated', () => {
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 let mockHistory = true;
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => false }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => false }));
 const mockPush = jest.fn();
 const mockMarkAsRead = jest.fn();
 let mockNotifications: import('@/types/models').Notification[] = [];

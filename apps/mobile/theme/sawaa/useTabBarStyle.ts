@@ -1,14 +1,27 @@
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
+import { useTheme } from '../useTheme';
+import { getSawaaRoles } from './tokens';
 import { useSawaaColors } from './useSawaaColors';
 
-/** Shared NativeTabs colours: muted ink for idle icons, brand teal when selected. */
+/**
+ * Floating tab bar colours and fonts. The selected tab is a solid dark pill
+ * (ink in light mode, the `selection` role in dark mode where ink turns light);
+ * idle tabs use the secondary text colour.
+ */
 export function useTabBarStyle() {
   const dir = useDir();
+  const { scheme } = useTheme();
   const colors = useSawaaColors();
+  const roles = getSawaaRoles(scheme);
+  const active = scheme === 'dark'
+    ? roles.selection
+    : { fill: colors.ink[900], foreground: roles.feature.foreground };
   return {
-    labelStyle: { fontFamily: getFontName(dir.locale, '500') },
-    tintColor: colors.teal[600],
-    iconColor: { default: colors.ink[700], selected: colors.teal[600] },
+    activeFill: active.fill,
+    activeForeground: active.foreground,
+    idleForeground: colors.ink[500],
+    idleFontFamily: getFontName(dir.locale, '500'),
+    activeFontFamily: getFontName(dir.locale, '600'),
   } as const;
 }

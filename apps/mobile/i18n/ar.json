@@ -1059,7 +1059,10 @@
     "filterOpen": "فتح المرشحات",
     "sortOpen": "فتح خيارات الفرز",
     "rateStars": "تقييم {{count}} نجوم",
-    "timeSlot": "وقت {{time}}"
+    "timeSlot": "وقت {{time}}",
+    "stepDone": "{{label}}، خطوة مكتملة",
+    "stepCurrent": "{{label}}، الخطوة الحالية",
+    "stepUpcoming": "{{label}}، خطوة قادمة"
   },
   "guest": {
     "loadError": "تعذّر تحميل المعلومات حاليًا. حاول لاحقًا.",

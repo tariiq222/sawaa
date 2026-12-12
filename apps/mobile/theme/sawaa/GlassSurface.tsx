@@ -96,7 +96,7 @@ export function GlassSurface({
   };
   const opaqueSurface = isDark
     ? colors.glass.opaqueDarkBg
-    : theme.colors.surface ?? colors.glass.opaqueBg;
+    : theme?.colors?.surface ?? colors.glass.opaqueBg;
   const fallbackFill = fillMap[surfaceVariant];
   const solidFill = surfaceVariant === 'soft'
     ? getSawaaRoles(glassScheme).surfaceLow
@@ -209,7 +209,7 @@ export function GlassSurface({
     position: 'relative',
     borderWidth: increasedContrast ? 2 : StyleSheet.hairlineWidth,
     borderColor: increasedContrast
-      ? isDark ? colors.glass.opaqueDarkBorder : theme.colors.textPrimary
+      ? isDark ? colors.glass.opaqueDarkBorder : theme?.colors?.textPrimary ?? colors.ink[900]
       : useGlass ? borderMap[surfaceVariant] : getSawaaRoles(glassScheme).surfaceHigh,
     overflow: 'hidden',
     backgroundColor: reduceTransparency ? opaqueSurface

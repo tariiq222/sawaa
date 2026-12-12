@@ -125,7 +125,7 @@ export const glassRecipes = { light: lightRecipes, dark: darkRecipes } as const;
 export const GLASS_RECIPE_NAMES = Object.keys(lightRecipes) as GlassRecipeName[];
 
 export function getGlassRecipe(name: GlassRecipeName, scheme: GlassScheme): GlassRecipe {
-  return glassRecipes[scheme][name];
+  return glassRecipes[scheme === 'dark' ? 'dark' : 'light'][name];
 }
 
 /** `blur` is the CSS blur radius from the mockup; RN's shadowRadius is about half. */
@@ -145,7 +145,7 @@ export const glassShadows = {
  * Android get no `elevation` (it paints a dark slab under the glass).
  */
 export function getGlassShadowStyle(name: GlassShadowName, scheme: GlassScheme) {
-  const s = glassShadows[scheme][name];
+  const s = glassShadows[scheme === 'dark' ? 'dark' : 'light'][name];
   return {
     shadowColor: s.color,
     shadowOffset: { width: 0, height: s.offsetY },

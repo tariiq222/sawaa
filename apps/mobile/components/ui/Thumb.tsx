@@ -26,7 +26,7 @@ export function Thumb(props: ThumbProps) {
   return <ThumbContent key={props.uri} {...props} />;
 }
 
-function ThumbContent({ uri, width, height, radius = sawaaRadius.md, icon: Icon = User, accessibilityLabel, onError }: ThumbProps) {
+function ThumbContent({ uri, width, height, radius = sawaaRadius.cell, icon: Icon = User, accessibilityLabel, onError }: ThumbProps) {
   const colors = useSawaaColors();
   const [failed, setFailed] = useState(false);
   const box = { width, height, borderRadius: radius };

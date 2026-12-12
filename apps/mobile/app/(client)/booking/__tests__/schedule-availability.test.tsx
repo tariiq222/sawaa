@@ -25,8 +25,11 @@ jest.mock('@/theme/sawaa', () => {
     sawaaType: { heading: { fontSize: 24, lineHeight: 30 }, caption: { fontSize: 12, lineHeight: 16 }, body: { fontSize: 14, lineHeight: 20 }, micro: { fontSize: 11, lineHeight: 14 } },
   };
 });
+jest.mock('@/theme/useTheme', () => ({
+  useTheme: () => ({ theme: require('@/theme/tokens').buildTheme(null, 'light'), scheme: 'light' }),
+}));
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: 'en', isRTL: false, row: 'row', textAlign: 'left', writingDirection: 'ltr' }) }));
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('@/hooks/use-redux', () => ({ useAppSelector: () => false }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/lib/navigation', () => ({ goBackOrHome: jest.fn() }));

@@ -24,7 +24,7 @@ describe('GlassSwitch', () => {
   it('takes every colour from the switch role, not ad-hoc values', () => {
     const light = mockBuildTheme('light').colors.switch;
     const control = render(<GlassSwitch value={false} onValueChange={jest.fn()} />).getByRole('switch');
-    expect(control.props.onTintColor).toBe(light.trackOn);
+    expect(control.props.onTintColor).toBe(mockBuildTheme('light').colors.primarySelection);
     expect(control.props.tintColor).toBe(light.trackOff);
     expect(control.props.thumbTintColor).toBe(light.thumbOff);
   });

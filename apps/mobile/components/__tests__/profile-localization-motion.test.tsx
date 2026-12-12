@@ -14,7 +14,7 @@ jest.mock('@/theme/components/Glass', () => ({ Glass: ({ children, ...props }: R
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({ useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light') }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 let mockReduced = true;
-jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => mockReduced }));
+jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => mockReduced }));
 jest.mock('@/hooks/use-redux', () => ({ useAppSelector: () => ({ id: 'client', firstName: 'Test', lastName: 'User', email: 'test@example.com', emailVerified: true }), useAppDispatch: () => jest.fn() }));
 jest.mock('@/stores/slices/auth-slice', () => ({ logout: jest.fn(), setUser: jest.fn() }));
 jest.mock('@/services/auth', () => ({ authService: { getProfile: jest.fn(), logout: jest.fn() } }));

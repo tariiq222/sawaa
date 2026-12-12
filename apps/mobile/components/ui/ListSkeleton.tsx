@@ -24,7 +24,7 @@ export function ListSkeleton({ count = 4 }: ListSkeletonProps) {
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={t('common.loading')} style={styles.list}>
       {Array.from({ length: count }, (_, i) => (
-        <Glass key={i} radius={sawaaRadius.lg} padding={16}>
+        <Glass key={i} recipe="frost" radius={sawaaRadius.tile} padding={16}>
           <View testID="list-skeleton-card" style={[styles.card, { flexDirection: row }]}>
             <Skeleton width={THUMB} height={THUMB} radius={sawaaRadius.md} />
             <View style={styles.lines}>

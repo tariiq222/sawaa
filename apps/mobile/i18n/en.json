@@ -1059,7 +1059,10 @@
     "filterOpen": "Open filters",
     "sortOpen": "Open sort options",
     "rateStars": "Rate {{count}} stars",
-    "timeSlot": "Time {{time}}"
+    "timeSlot": "Time {{time}}",
+    "stepDone": "{{label}}, completed step",
+    "stepCurrent": "{{label}}, current step",
+    "stepUpcoming": "{{label}}, upcoming step"
   },
   "guest": {
     "loadError": "Could not load this information. Please try later.",

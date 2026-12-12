@@ -103,7 +103,7 @@ export function ConfirmSheet({
 
 const createStyles = (colors: ReturnType<typeof useSawaaColors>) => StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: colors.glass.opaqueBg, borderTopLeftRadius: sawaaRadius.xl, borderTopRightRadius: sawaaRadius.xl },
+  sheet: { backgroundColor: colors.glass.opaqueBg, borderTopLeftRadius: sawaaRadius.tile, borderTopRightRadius: sawaaRadius.tile },
   content: { paddingHorizontal: sawaaSpacing.lg, paddingTop: sawaaSpacing.md, alignItems: 'center', gap: sawaaSpacing.md },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: colors.ink[400], marginBottom: 6 },
   iconCircle: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },

@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 
 let mockRTL = true;
@@ -6,17 +7,22 @@ let mockRTL = true;
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-jest.mock('@/theme/sawaa/useSawaaColors', () => ({
-  useSawaaColors: () => ({ glass: { opaqueBg: '#fff' }, ink: { 700: '#000' } }),
+jest.mock('@/theme/useTheme', () => ({
+  useTheme: () => ({ scheme: 'light', theme: { colors: { surface: '#F7F9FB', textPrimary: '#191C1E' } } }),
+}));
+jest.mock('@/hooks/useA11y', () => ({
+  useReducedTransparency: () => false,
+  useIncreasedContrast: () => false,
+  useReduceMotion: () => false,
 }));
 jest.mock('@/hooks/useDir', () => ({
-  useDir: () => ({ isRTL: mockRTL }),
+  useDir: () => ({ isRTL: mockRTL, row: mockRTL ? 'row-reverse' : 'row' }),
 }));
-jest.mock('@/theme/components/Glass', () => ({
-  Glass: ({ children, onPress, ...props }: React.PropsWithChildren<{ onPress?: () => void }>) => (
-    require('react').createElement(require('react-native').Pressable, { onPress, ...props }, children)
-  ),
-}));
+jest.mock('expo-blur', () => {
+  const ReactModule = require('react');
+  const Native = require('react-native');
+  return { BlurView: (props: object) => ReactModule.createElement(Native.View, { ...props, testID: 'blur' }) };
+});
 jest.mock('lucide-react-native', () => ({
   ChevronLeft: () => require('react').createElement(require('react-native').Text, null, 'left'),
   ChevronRight: () => require('react').createElement(require('react-native').Text, null, 'right'),
@@ -26,6 +32,7 @@ jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
 }));
 
+import { getGlassRecipe } from '@/theme/sawaa/tokens';
 import { BackButton } from '../BackButton';
 
 describe('BackButton', () => {
@@ -54,12 +61,13 @@ describe('BackButton', () => {
     expect(screen.getByText('left')).toBeTruthy();
   });
 
-  it('uses the shared translucent glass surface without an opaque fill', () => {
-    const screen = render(<BackButton onPress={jest.fn()} />);
-    const button = screen.getByRole('button');
+  it('is a 44pt round frost glass button, static unless live', () => {
+    const screen = render(<BackButton onPress={jest.fn()} testID="back" />);
+    const style = StyleSheet.flatten(screen.getByTestId('back').props.style);
 
-    expect(button).toHaveProp('variant', 'regular');
-    expect(button).toHaveProp('radius', 22);
-    expect(button).not.toHaveStyle({ backgroundColor: '#fff' });
+    expect(style).toMatchObject({ width: 44, height: 44, borderRadius: 22 });
+    expect(screen.queryByTestId('blur')).toBeNull();
+    expect(getGlassRecipe('frost', 'light').blur).toBeGreaterThan(0);
+    expect(render(<BackButton onPress={jest.fn()} live />).getByTestId('blur')).toBeTruthy();
   });
 });
