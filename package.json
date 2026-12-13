@@ -118,7 +118,8 @@
     "patchedDependencies": {
       "decode-uri-component@0.5.1": "patches/decode-uri-component@0.5.1.patch",
       "stream-json@1.9.1": "patches/stream-json@1.9.1.patch",
-      "braces@3.0.3": "patches/braces@3.0.3.patch"
+      "braces@3.0.3": "patches/braces@3.0.3.patch",
+      "unzipper@0.12.5": "patches/unzipper@0.12.5.patch"
     }
   }
 }

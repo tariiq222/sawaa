@@ -73,6 +73,9 @@ patchedDependencies:
   stream-json@1.9.1:
     hash: 7902877af5d99d39c09172413d63f4efbbaf368792bf9251f4362c1f1d1a574f
     path: patches/stream-json@1.9.1.patch
+  unzipper@0.12.5:
+    hash: e714801501bd442f6d9e3443ff1f8f2b5f28709448f61a43e4c09ab84c3dab15
+    path: patches/unzipper@0.12.5.patch
 
 importers:
 
@@ -17194,7 +17197,7 @@ snapshots:
       readable-stream: 3.6.2
       saxes: 5.0.1
       tmp: 0.2.7
-      unzipper: 0.12.5
+      unzipper: 0.12.5(patch_hash=e714801501bd442f6d9e3443ff1f8f2b5f28709448f61a43e4c09ab84c3dab15)
       uuid: 11.1.1
 
   execa@5.1.1:
@@ -21199,7 +21202,7 @@ snapshots:
   until-async@3.0.2:
     optional: true
 
-  unzipper@0.12.5:
+  unzipper@0.12.5(patch_hash=e714801501bd442f6d9e3443ff1f8f2b5f28709448f61a43e4c09ab84c3dab15):
     dependencies:
       bluebird: 3.7.2
       duplexer2: 0.1.4
