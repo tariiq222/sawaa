@@ -27,6 +27,7 @@ function repeatsDuration(label: string, durationMins: number): boolean {
 interface Props {
   groups: ReturnType<typeof useAppointmentTimes>['groups'];
   incomplete: boolean;
+  onSelectTime: () => void;
   showPrice?: boolean;
   showDuration?: boolean;
   onReview: (offer: QuotedSlot) => void;
@@ -44,7 +45,7 @@ function choicePrompt(offers: QuotedSlot[], showDuration: boolean) {
   return modes.size > 1 ? 'booking.chooseQuote' : 'booking.chooseSessionOption';
 }
 
-export function BookingOptionsTile({ groups, incomplete, onReview, showPrice = true, showDuration = true }: Props) {
+export function BookingOptionsTile({ groups, incomplete, onSelectTime, onReview, showPrice = true, showDuration = true }: Props) {
   const { t } = useTranslation();
   const dir = useDir();
   const colors = useSawaaColors();
@@ -53,10 +54,12 @@ export function BookingOptionsTile({ groups, incomplete, onReview, showPrice = t
   const [instant, setInstant] = useState<number>();
   const starts = appointmentStarts(groups.filter(group => !group.failed && !group.loading));
   const loading = groups.some(group => group.loading);
-  if (loading) return <BookingTile><Skeleton height={90} radius={sawaaRadius.cell} /></BookingTile>;
+  if (loading && !starts.length) return <BookingTile><Skeleton height={90} radius={sawaaRadius.cell} /></BookingTile>;
   if (!starts.length) return null;
 
-  const visible = expanded ? starts : starts.slice(0, LIMIT);
+  // Late results may insert earlier times ahead of the selected one.
+  const showAll = expanded || starts.findIndex(start => start.instant === instant) >= LIMIT;
+  const visible = showAll ? starts : starts.slice(0, LIMIT);
   const selected = visible.find(start => start.instant === instant);
   const unique = new Map<string, QuotedSlot>();
   for (const start of selected ? [selected] : starts) {
@@ -89,15 +92,18 @@ export function BookingOptionsTile({ groups, incomplete, onReview, showPrice = t
         onSelect={index => {
           const start = visible[index];
           if (start.offers.length === 1 && !incomplete) onReview(start.offers[0]);
-          else setInstant(start.instant);
+          else {
+            onSelectTime();
+            setInstant(start.instant);
+          }
         }}
         dir={dir} f500={getFontName(dir.locale, '500')} f600={font} reduceMotion={reduced}
       />
       {starts.length > LIMIT ? (
-        <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
-          onPress={() => { if (expanded && visible.findIndex(s => s.instant === instant) >= LIMIT) setInstant(undefined); setExpanded(!expanded); }}
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAll }}
+          onPress={() => { if (showAll && visible.findIndex(s => s.instant === instant) >= LIMIT) setInstant(undefined); setExpanded(!showAll); }}
           style={styles.toggle}>
-          <Text style={{ color: colors.teal[700], fontFamily: font }}>{t(expanded ? 'booking.lessTimes' : 'booking.moreTimes')}</Text>
+          <Text style={{ color: colors.teal[700], fontFamily: font }}>{t(showAll ? 'booking.lessTimes' : 'booking.moreTimes')}</Text>
         </Pressable>
       ) : null}
       {selected ? (

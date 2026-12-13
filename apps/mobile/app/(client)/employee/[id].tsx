@@ -8,7 +8,7 @@ import { goBackOrHome } from '@/lib/navigation';
 export default function EmployeeProfileScreen() {
   const { id, clinicId, serviceId, steps, branchId } = useLocalSearchParams<{ id: string; clinicId?: string; serviceId?: string; steps?: string; branchId?: string }>();
   const router = useRouter();
-  const { data: employee, isLoading: employeeLoading, isError: employeeError, refetch: refetchEmployee } = useTherapist(id);
+  const { data: employee, isLoading: employeeLoading, isError: employeeError, refetch: refetchEmployee } = useTherapist(id, { clinicId, serviceId, branchId });
   const { data: catalog, isLoading: catalogLoading, isError: catalogError, refetch: refetchCatalog } = usePublicCatalog();
 
   return (

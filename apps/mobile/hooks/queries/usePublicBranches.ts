@@ -6,12 +6,16 @@ export const publicBranchKeys = {
   list: () => [...publicBranchKeys.all, 'list'] as const,
 };
 
-export function usePublicBranches(enabled = true) {
-  return useQuery({
+export function publicBranchesQuery(enabled = true) {
+  return {
     meta: { silentError: true },
     queryKey: publicBranchKeys.list(),
     queryFn: () => publicBranchesService.list(),
     staleTime: 5 * 60 * 1000,
     enabled,
-  });
+  };
+}
+
+export function usePublicBranches(enabled = true) {
+  return useQuery(publicBranchesQuery(enabled));
 }

@@ -65,12 +65,14 @@ export function useAppointmentTimes({ employeeId, serviceId, branchId: explicit 
       refetchOnMount: 'always' as const,
     })),
   });
+  const daysPending = calendars.some(q => q.isPending);
+  // A slower delivery mode must not hide dates already returned for another.
   const loading = !failed && (prices.isPending || (!explicit && branches.isPending) ||
-    calendars.some(q => q.isPending));
+    (daysPending && !date));
   const daysFailed = calendars.some(q => q.isError);
   // A failed calendar has its own retry. Only the options that actually
   // advertised this day can establish whether all its slots have filled.
-  const filled = !loading && times.length > 0 &&
+  const filled = !loading && !daysPending && times.length > 0 &&
     times.every(q => q.isSuccess && !q.isFetching && q.isFetchedAfterMount && q.data.length === 0);
   useEffect(() => {
     if (!date || !filled) return;
@@ -96,7 +98,7 @@ export function useAppointmentTimes({ employeeId, serviceId, branchId: explicit 
   }
 
   return {
-    dates, date, groups, branchId, loading, failed, daysFailed, retry,
+    dates, date, groups, branchId, loading, failed, daysFailed, daysPending, retry,
     showPrice: prices.data?.showPrice !== false,
     showDuration: prices.data?.showDuration !== false,
     noOptions: !options.length, canFilterDelivery, deliveryFilter,

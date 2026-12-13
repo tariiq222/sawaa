@@ -188,3 +188,69 @@ it('respects admin price and duration visibility without losing the quoted optio
     params: expect.objectContaining({ chargedPrice: '23000', durationOptionId: 'long', deliveryType: 'online' }),
   }));
 });
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(done => { resolve = done; });
+  return { promise, resolve };
+}
+
+it('offers a ready visit while the other calendar is pending and keeps the selected day', async () => {
+  const late = deferred<Array<{ date: string; hasSlots: boolean }>>();
+  mockDays.mockImplementation(({ deliveryType }) => deliveryType === 'online'
+    ? late.promise : Promise.resolve([{ date: day2, hasSlots: true }]));
+  const view = render(<AppointmentTimes {...request} signedIn />, { wrapper });
+  fireEvent.press(await view.findByText('10:00 AM'));
+  expect(view.getByText('booking.loadingMoreTimes')).toBeTruthy();
+  expect(view.getByText('booking.reviewOption')).toBeTruthy();
+  expect(mockPush).not.toHaveBeenCalled();
+  await act(async () => late.resolve([{ date: day1, hasSlots: true }, { date: day2, hasSlots: true }]));
+  await waitFor(() => expect(view.getByText('booking.chooseMode')).toBeTruthy());
+  expect(view.queryByText('booking.loadingMoreTimes')).toBeNull();
+  expect(mockSlots.mock.calls.every(([params]) => params.date === day2)).toBe(true);
+});
+
+it('shows a ready time without assuming it is the only quote while another slot request is slow', async () => {
+  const late = deferred<typeof slot[]>();
+  mockDays.mockResolvedValue([{ date: day2, hasSlots: true }]);
+  mockSlots.mockImplementation(({ deliveryType }) => deliveryType === 'online'
+    ? late.promise : Promise.resolve([slot]));
+  const view = render(<AppointmentTimes {...request} signedIn={false} />, { wrapper });
+  fireEvent.press(await view.findByText('10:00 AM'));
+  expect(view.getByText('booking.reviewOption')).toBeTruthy();
+  expect(view.getByText('booking.loadingMoreTimes')).toBeTruthy();
+  expect(mockPush).not.toHaveBeenCalled();
+  await act(async () => late.resolve([slot]));
+  await waitFor(() => expect(view.getByText('booking.chooseMode')).toBeTruthy());
+  expect(view.queryByText('booking.loadingMoreTimes')).toBeNull();
+});
+
+it('does not declare no availability while the last calendar is still loading', async () => {
+  const late = deferred<Array<{ date: string; hasSlots: boolean }>>();
+  mockDays.mockImplementation(({ deliveryType }) => deliveryType === 'online' ? late.promise : Promise.resolve([]));
+  const view = render(<AppointmentTimes {...request} signedIn />, { wrapper });
+  await waitFor(() => expect(mockDays).toHaveBeenCalledTimes(2));
+  expect(view.queryByText('booking.noOpenings30Days')).toBeNull();
+  expect(view.getByText('booking.loadingTimes')).toBeTruthy();
+  await act(async () => late.resolve([]));
+  expect(await view.findByText('booking.noOpenings30Days')).toBeTruthy();
+});
+
+it('keeps the correct price and slot after six earlier times arrive for the other channel', async () => {
+  const late = deferred<typeof slot[]>();
+  mockDays.mockResolvedValue([{ date: day2, hasSlots: true }]);
+  mockSlots.mockImplementation(({ deliveryType }) => deliveryType === 'online'
+    ? late.promise : Promise.resolve([slot]));
+  const view = render(<AppointmentTimes {...request} clinicId="c1" signedIn />, { wrapper });
+  fireEvent.press(await view.findByText('10:00 AM'));
+  await act(async () => late.resolve(Array.from({ length: 6 }, (_, i) => ({
+    startTime: day2 + 'T0' + i + ':00:00Z', endTime: day2 + 'T0' + (i + 1) + ':00:00Z',
+  }))));
+  expect(await view.findByText('booking.lessTimes')).toBeTruthy();
+  expect(view.getByText('10:00 AM')).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: /^booking.inPerson/ }));
+  expect(mockPush).toHaveBeenCalledWith(expect.objectContaining({
+    params: expect.objectContaining({ ...request, clinicId: 'c1', branchId: 'main', deliveryType: 'in_person',
+      durationOptionId: 'long', chargedPrice: '40000', scheduledAt: slot.startTime }),
+  }));
+});

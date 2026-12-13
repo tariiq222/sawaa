@@ -696,6 +696,8 @@
     "chooseSessionOption": "Choose a session option",
     "chooseQuote": "Choose session type and duration",
     "reviewOption": "Review session option",
+    "loadingTimes": "Loading appointment times…",
+    "loadingMoreTimes": "Loading more appointment times…",
     "reviewTimeHint": "Times are in Riyadh time. Pick a time to see available options.",
     "moreTimes": "Show more times",
     "lessTimes": "Show fewer times",
