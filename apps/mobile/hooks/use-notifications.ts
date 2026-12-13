@@ -19,18 +19,18 @@ export function useNotifications() {
   const notifications = feed.data?.pages.flatMap((page) => page.items) ?? [];
 
   const refresh = useCallback(async () => {
-    generation.current += 1;
-    loadMoreInFlight.current = false;
-    const cached = queryClient.getQueryData(notificationKeys.feed());
-    if (!cached) {
-      await Promise.all([refetchFeed(), refetchUnread()]);
-      return;
+    const cached = queryClient.getQueryData<InfiniteData<NotificationListResponse>>(notificationKeys.feed());
+    // A page-one refresh can reuse an existing request. Only a page reset
+    // needs to supersede a pending load-more and discard its late result.
+    if (cached && (cached.pages.length > 1 || loadMoreInFlight.current)) {
+      generation.current += 1;
+      loadMoreInFlight.current = false;
+      await queryClient.cancelQueries({ queryKey: notificationKeys.feed() });
+      queryClient.setQueryData<InfiniteData<NotificationListResponse>>(notificationKeys.feed(), (current) => current ? {
+        pages: current.pages.slice(0, 1), pageParams: current.pageParams.slice(0, 1),
+      } : current);
     }
-    await queryClient.cancelQueries({ queryKey: notificationKeys.feed() });
-    queryClient.setQueryData<InfiniteData<NotificationListResponse>>(notificationKeys.feed(), (current) => current ? {
-      pages: current.pages.slice(0, 1), pageParams: current.pageParams.slice(0, 1),
-    } : current);
-    await Promise.all([refetchFeed(), refetchUnread()]);
+    await Promise.all([refetchFeed({ cancelRefetch: false }), refetchUnread({ cancelRefetch: false })]);
   }, [queryClient, refetchFeed, refetchUnread]);
 
   const loadMore = useCallback(async () => {

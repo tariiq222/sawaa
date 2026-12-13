@@ -35,7 +35,7 @@ export default function TherapistsListScreen() {
   const [query, setQuery] = useState('');
   const therapistsQuery = useTherapists();
   const { data, isLoading: therapistsLoading, isError: therapistDirectoryFailed, refetch: refetchTherapists } = therapistsQuery;
-  const clinicsQuery = useClinics();
+  const clinicsQuery = useClinics(Boolean(clinicId));
   const catalogQuery = usePublicCatalog(Boolean(serviceId));
   const { isLoading: clinicsLoading, isError: clinicsFailed, refetch: refetchClinics } = clinicsQuery;
   const rawList = useMemo(() => data ?? [], [data]);
@@ -178,7 +178,7 @@ export default function TherapistsListScreen() {
       </LocalizedHorizontalScroll>
       {directoryFailed ? (
         <View style={styles.errorList}>
-          {therapistDirectoryFailed ? errorBlock('therapist-directory-retry', refetchTherapists) : null}
+          {therapistDirectoryFailed && !clinicDirectoryFailed ? errorBlock('therapist-directory-retry', refetchTherapists) : null}
           {clinicDirectoryFailed ? errorBlock('clinic-directory-retry', refetchClinics) : null}
         </View>
       ) : null}

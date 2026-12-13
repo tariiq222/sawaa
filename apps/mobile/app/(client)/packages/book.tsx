@@ -42,7 +42,14 @@ export default function PackageBookScreen() {
   const book = useBookPackageCredit();
   const branchQuery = usePublicBranches();
   const branches = branchQuery.data ?? [];
-  const [branchId, setBranchId] = useState<string>();
+  const [chosenBranchId, setBranchId] = useState<string>();
+  const branchId = branchQuery.isError ? undefined
+    : branches.find(branch => branch.id === chosenBranchId)?.id ?? branches[0]?.id;
+  // Remember the resolved default so a different sort order cannot move a
+  // selected time to a different branch on the next background refresh.
+  useEffect(() => {
+    if (branchId && branchId !== chosenBranchId) setBranchId(branchId);
+  }, [branchId, chosenBranchId]);
   const branchLoading = branchQuery.isFetching;
   const branchError = branchQuery.isError;
   const [dayIdx, setDayIdx] = useState(0);
@@ -66,13 +73,6 @@ export default function PackageBookScreen() {
     durationMins: params.durationMins ? Number(params.durationMins) : undefined,
     deliveryType,
   });
-
-  useEffect(() => {
-    const loaded = branchQuery.data;
-    if (!loaded) return;
-    setBranchId((current) => current && loaded.some((branch) => branch.id === current)
-      ? current : loaded[0]?.id);
-  }, [branchQuery.data]);
 
   const slots = (slotsQuery.data ?? []) as Slot[];
   const selectedDate = dateOnly(days[dayIdx]);
@@ -117,35 +117,39 @@ export default function PackageBookScreen() {
               <DaySelector days={days} dayIdx={dayIdx} onSelect={(index) => { setDayIdx(index); setSelection(null); }} dir={dir} f500={f600} f700={f700} />
             </Tile>
             <Tile variant="glass" padding={sawaaSpacing.md}>
-            <PackageBranchPicker
-              branches={branches}
-              branchId={branchId}
-              loading={branchLoading}
-              error={branchError}
-              onSelect={(id) => { setBranchId(id); setSelection(null); }}
-              onRetry={() => { void branchQuery.refetch(); }}
-              dir={dir}
-              f400={f400}
-              f600={f600}
-              f700={f700}
-            />
+              <PackageBranchPicker
+                branches={branches}
+                branchId={branchId}
+                loading={branchLoading}
+                error={branchError}
+                onSelect={(id) => { setBranchId(id); setSelection(null); }}
+                onRetry={() => { void branchQuery.refetch(); }}
+                dir={dir}
+                f400={f400}
+                f600={f600}
+                f700={f700}
+              />
             </Tile>
-            <Tile variant="glass" padding={sawaaSpacing.md} style={styles.timeTile}>
-            <Text style={[styles.section, { fontFamily: f700, textAlign: dir.textAlign }]}>{t('packages.chooseTime')}</Text>
-            <TimeSlotsGrid
-              loading={slotsQuery.isLoading}
-              error={slotsQuery.isError ? t('packages.slotsError') : null}
-              slots={slots}
-              selectedIdx={slotIdx < 0 ? null : slotIdx}
-              onSelect={(index) => { setSelection({ slot: slots[index], branchId, date: selectedDate }); }}
-              dir={dir}
-              f500={f600}
-              f600={f600}
-              reduceMotion={reduceMotion}
-              onRetry={() => { void slotsQuery.refetch(); }}
-            />
-            </Tile>
-            <PackageBookingAction enabled={Boolean(selectedSlot && branchId && !slotsQuery.isError)} pending={book.isPending} onPress={handleBook} fontFamily={f700} />
+            {branchId ? (
+              <>
+                <Tile variant="glass" padding={sawaaSpacing.md} style={styles.timeTile}>
+                  <Text style={[styles.section, { fontFamily: f700, textAlign: dir.textAlign }]}>{t('packages.chooseTime')}</Text>
+                  <TimeSlotsGrid
+                    loading={slotsQuery.isLoading}
+                    error={slotsQuery.isError ? t('packages.slotsError') : null}
+                    slots={slots}
+                    selectedIdx={slotIdx < 0 ? null : slotIdx}
+                    onSelect={(index) => { setSelection({ slot: slots[index], branchId, date: selectedDate }); }}
+                    dir={dir}
+                    f500={f600}
+                    f600={f600}
+                    reduceMotion={reduceMotion}
+                    onRetry={() => { void slotsQuery.refetch(); }}
+                  />
+                </Tile>
+                <PackageBookingAction enabled={Boolean(selectedSlot && branchId && !slotsQuery.isError)} pending={book.isPending} onPress={handleBook} fontFamily={f700} />
+              </>
+            ) : null}
           </>
         )}
       </ScrollView>

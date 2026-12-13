@@ -37,7 +37,7 @@ export default function CalendarScreen() {
 
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()));
 
-  const { data: dayBookings = [], isLoading, isError, refetch } = useEmployeeDayBookings(selectedDate);
+  const { data: dayBookings = [], hasReadyData, isLoading, isPartialLoading, isError, refetch } = useEmployeeDayBookings(selectedDate);
 
   const dayTitle = fromDateKey(selectedDate).toLocaleDateString(dir.isRTL ? 'ar-SA' : 'en-US', {
     weekday: 'long',
@@ -76,7 +76,7 @@ export default function CalendarScreen() {
     <AquaBackground>
       <FlatList
         ref={scrollRef}
-        data={isLoading || isError ? [] : dayBookings}
+        data={isLoading || (isError && !hasReadyData) ? [] : dayBookings}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[styles.list, { paddingTop: insets.top + sawaaSpacing.sm, paddingBottom: tabBarInset }]}
         showsVerticalScrollIndicator={false}
@@ -94,29 +94,26 @@ export default function CalendarScreen() {
           </Animated.View>
         )}
         ListEmptyComponent={
-          isLoading ? (
+          isLoading || isPartialLoading ? (
             <View style={styles.skeletonList}>
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} height={76} radius={sawaaRadius.tile} />
               ))}
             </View>
-          ) : isError ? (
-            <EmptyState
-              icon="alert-circle-outline"
-              title={t('common.error')}
-              actionLabel={t('common.retry')}
-              onAction={() => { void refetch(); }}
-              tone="danger"
-            />
-          ) : (
+          ) : !isError ? (
             <EmptyState
               icon="calendar-clear-outline"
               title={t('common.noResults')}
             />
-          )
+          ) : null
         }
         ListFooterComponent={
           <View style={styles.cta}>
+            {isPartialLoading ? <Text accessibilityLiveRegion="polite" style={{ color: colors.ink[700], fontFamily: f700, textAlign: dir.textAlign }}>{t('common.loading')}</Text> : null}
+            {isError ? <EmptyState
+              icon="alert-circle-outline" title={t('common.error')}
+              actionLabel={t('common.retry')} onAction={() => { void refetch(); }} tone="danger"
+            /> : null}
             <OutlineButton
               label={t('availability.manage')}
               onPress={() => router.push('/(employee)/availability')}

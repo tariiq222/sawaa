@@ -40,12 +40,12 @@ export default function DoctorClientRecordScreen() {
 
   const record = useEmployeeClient(id);
   const history = useEmployeeClientHistory(id);
-  const loadFailed = record.isError || history.isError;
+  const loadFailed = record.isError;
   const client = record.data;
   const visits = history.data ?? [];
-  const retry = () => { void record.refetch(); void history.refetch(); };
+  const retry = () => { void record.refetch(); if (history.isError) void history.refetch(); };
 
-  if (id && !loadFailed && (record.isPending || history.isPending)) {
+  if (id && !loadFailed && record.isPending) {
     return (
       <AquaBackground>
         <View style={[styles.scroll, { paddingTop: insets.top + sawaaSpacing.md }]}>
@@ -100,7 +100,7 @@ export default function DoctorClientRecordScreen() {
                 <Text style={[styles.profileName, textStyle, { fontFamily: f700 }]}>
                   {fullName}
                 </Text>
-                {visits.length > 0 ? (
+                {history.isSuccess && visits.length > 0 ? (
                   <View style={{ alignSelf: dir.alignStart }}>
                     <Pill label={`${visits.length} ${t('doctor.visits')}`} />
                   </View>
@@ -130,7 +130,14 @@ export default function DoctorClientRecordScreen() {
           <HomeBentoHeading title={t('doctor.visitHistory')} />
         </Animated.View>
 
-        {visits.length === 0 ? (
+        {history.isPending ? (
+          <View style={styles.visitList}>
+            <Text accessibilityLiveRegion="polite" style={[styles.visitSub, textStyle, { fontFamily: f400 }]}>{t('common.loading')}</Text>
+            {[0, 1, 2].map((i) => <Skeleton key={i} height={68} radius={sawaaRadius.tile} />)}
+          </View>
+        ) : history.isError ? (
+          <ErrorState onRetry={() => { void history.refetch(); }} />
+        ) : visits.length === 0 ? (
           <EmptyState icon="calendar-outline" title={t('common.noResults')} />
         ) : (
           <View style={styles.visitList}>

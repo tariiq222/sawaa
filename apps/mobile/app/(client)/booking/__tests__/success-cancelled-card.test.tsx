@@ -1,4 +1,5 @@
 import React from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 // End-to-end on the success screen with the real payment-status hook: the
@@ -61,15 +62,23 @@ const mockRTL = false;
 jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: mockRTL ? 'ar' : 'en', isRTL: mockRTL, textAlign: mockRTL ? 'right' : 'left', writingDirection: 'ltr' }) }));
 jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
+const mockGetBooking = jest.fn();
 jest.mock('@/hooks/queries', () => ({
-  useClientInvoice: () => ({ data: undefined, isError: false }),
-  useBooking: () => ({ data: { id: 'booking-1', status: 'PENDING' }, isLoading: false, isError: false, refetch: jest.fn() }),
+  ...jest.requireActual('@/hooks/queries/useClientInvoice'),
+  ...jest.requireActual('@/hooks/queries/useBooking'),
 }));
+jest.mock('@/services/client', () => ({ clientBookingsService: { getById: (id: string) => mockGetBooking(id) } }));
+jest.mock('@/services/client/bookings', () => ({ clientBookingsService: { getById: (id: string) => mockGetBooking(id) } }));
 jest.mock('@/services/client/payments', () => ({
   clientPaymentsService: { getInvoice: (...args: unknown[]) => mockGetInvoice(...args) },
 }));
 
 import BookingSuccessScreen from '../success';
+
+function renderSuccess() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  return render(<QueryClientProvider client={client}><BookingSuccessScreen /></QueryClientProvider>);
+}
 
 const pendingCardInvoice = {
   id: 'invoice-1',
@@ -87,6 +96,7 @@ describe('booking success after the client closed the card gateway', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+    mockGetBooking.mockResolvedValue({ id: 'booking-1', status: 'PENDING' });
     mockParams = {
       bookingId: 'booking-1',
       invoiceId: 'invoice-1',
@@ -101,9 +111,36 @@ describe('booking success after the client closed the card gateway', () => {
     jest.useRealTimers();
   });
 
+  it('uses one server invoice read per check for the status and the number', async () => {
+    mockParams.webResult = 'success';
+    mockGetInvoice.mockResolvedValue({ ...pendingCardInvoice, number: 1042 });
+    const view = renderSuccess();
+    await advance(50);
+    expect(view.getByText('#1042')).toBeTruthy();
+    expect(mockGetInvoice).toHaveBeenCalledTimes(1);
+    fireEvent.press(view.getByText('Check again'));
+    await advance(50);
+    expect(mockGetInvoice).toHaveBeenCalledTimes(2);
+    expect(mockGetBooking).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses one fresh booking read for a pay-at-center result and recovers after a failure', async () => {
+    mockParams = { bookingId: 'booking-1' };
+    mockGetBooking.mockRejectedValueOnce(new Error('offline'));
+    const view = renderSuccess();
+    await advance(50);
+    expect(mockGetBooking).toHaveBeenCalledTimes(1);
+    expect(view.queryByText('Appointment confirmed')).toBeNull();
+    fireEvent.press(view.getByText('Check again'));
+    await advance(50);
+    expect(mockGetBooking).toHaveBeenCalledTimes(2);
+    expect(mockGetInvoice).not.toHaveBeenCalled();
+    expect(view.getByText('Appointment confirmed')).toBeTruthy();
+  });
+
   it('offers a retry that resumes the same booking and invoice', async () => {
     mockGetInvoice.mockResolvedValue(pendingCardInvoice);
-    const screen = render(<BookingSuccessScreen />);
+    const screen = renderSuccess();
     await advance(6000);
 
     expect(screen.getByText('Payment not completed')).toBeTruthy();
@@ -122,7 +159,7 @@ describe('booking success after the client closed the card gateway', () => {
       ...pendingCardInvoice,
       payments: [{ id: 'payment-1', status: 'PENDING', method: 'BANK_TRANSFER' }],
     });
-    const screen = render(<BookingSuccessScreen />);
+    const screen = renderSuccess();
     await advance(0);
 
     expect(screen.getByText('Payment processing')).toBeTruthy();
@@ -133,7 +170,7 @@ describe('booking success after the client closed the card gateway', () => {
   it('falls back to going back when the booking identity is missing', async () => {
     mockParams = { invoiceId: 'invoice-1', webResult: 'dismiss' };
     mockGetInvoice.mockResolvedValue(pendingCardInvoice);
-    const screen = render(<BookingSuccessScreen />);
+    const screen = renderSuccess();
     await advance(6000);
 
     fireEvent.press(screen.getByText('Try again'));

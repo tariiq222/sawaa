@@ -112,7 +112,7 @@ it('keeps a successful empty result distinct from a failure', () => {
   expect(screen.queryByText('guest.loadError')).toBeNull();
 });
 
-it('retries clinic context and practitioners for a clinic-scoped list', () => {
+it('retries the shared clinic dependencies once for a clinic-scoped list', () => {
   mockParams = { kind: 'therapists', clinicId: 'clinic-1' };
   mockFailed = ['clinics'];
   mockNoData = true;
@@ -121,7 +121,7 @@ it('retries clinic context and practitioners for a clinic-scoped list', () => {
   expect(screen.queryByText('guest.empty')).toBeNull();
   fireEvent.press(screen.getByRole('button', { name: 'common.retry' }));
   expect(mockRefetch.clinics).toHaveBeenCalledTimes(1);
-  expect(mockRefetch.therapists).toHaveBeenCalledTimes(1);
+  expect(mockRefetch.therapists).not.toHaveBeenCalled();
 });
 
 it('ignores unrelated query failures in an unscoped practitioner list', () => {

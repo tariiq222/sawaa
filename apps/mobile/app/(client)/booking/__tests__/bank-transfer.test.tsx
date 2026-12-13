@@ -13,11 +13,12 @@ let mockInvoice: { data?: unknown; isLoading: boolean; isError: boolean; refetch
   data: undefined, isLoading: false, isError: false, refetch: jest.fn(),
 };
 let mockSettingsError = false;
+let mockSettingsLoading = false;
 const mockSettingsRefetch = jest.fn();
 jest.mock('@/hooks/queries', () => ({
   useBankTransferSettings: () => ({
     isError: mockSettingsError, refetch: mockSettingsRefetch,
-    isLoading: false,
+    isLoading: mockSettingsLoading,
     data: { enabled: true, accounts: [{ id: 'acc-1', bankName: 'Bank', iban: 'SA00', accountName: 'Sawa' }] },
   }),
   useClientInvoice: () => mockInvoice,
@@ -76,6 +77,7 @@ describe('bank transfer screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSettingsError = false;
+    mockSettingsLoading = false;
     mockUpload.mockResolvedValue({ id: 'pay-1' });
     mockInvoice = {
       data: {
@@ -153,6 +155,33 @@ describe('bank transfer screen', () => {
     const screen = render(<BankTransferScreen />);
     expect(screen.getByTestId('empty').props.children).toBe('Nothing is owed on this invoice.');
     expect(screen.queryByTestId('amount')).toBeNull();
+  });
+
+  it('shows a settled invoice immediately while bank settings are still loading', () => {
+    mockSettingsLoading = true;
+    mockInvoice = { ...mockInvoice, data: { id: 'inv-1', status: 'PAID', total: 12000,
+      payments: [{ id: 'paid', status: 'COMPLETED', amount: 12000 }] } };
+    const view = render(<BankTransferScreen />);
+    expect(view.getByText('Nothing is owed on this invoice.')).toBeTruthy();
+    expect(view.queryByTestId('amount')).toBeNull();
+    expect(view.queryByText('Tap to upload receipt image')).toBeNull();
+    expect(mockUpload).not.toHaveBeenCalled();
+  });
+
+  it('reveals an invoice error even when bank settings have not settled', () => {
+    mockSettingsLoading = true;
+    mockInvoice = { ...mockInvoice, data: undefined, isError: true };
+    const view = render(<BankTransferScreen />);
+    expect(view.getByText('An error occurred')).toBeTruthy();
+    expect(view.queryByTestId('amount')).toBeNull();
+  });
+
+  it('never reveals a payable amount or receipt controls ahead of bank settings', () => {
+    mockSettingsLoading = true;
+    const view = render(<BankTransferScreen />);
+    expect(view.queryByTestId('amount')).toBeNull();
+    expect(view.queryByText('Tap to upload receipt image')).toBeNull();
+    expect(view.getByRole('button', { name: 'Send for review' })).toBeDisabled();
   });
 
   it('shows an error state when the invoice cannot be read', () => {

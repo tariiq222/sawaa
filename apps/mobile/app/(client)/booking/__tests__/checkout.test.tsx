@@ -188,7 +188,7 @@ describe('ExistingBookingCheckoutScreen', () => {
     await waitFor(() => expect(mockNativeReplace).toHaveBeenCalledTimes(1));
     expect(mockNativeReplace).toHaveBeenCalledWith({ pathname: '/(client)/payments/native-checkout', params: { invoiceId: 'invoice-1', bookingId: 'booking-1' } });
     expect(mockInitPayment).not.toHaveBeenCalled();
-    expect(mockCheckAgain).toHaveBeenCalledTimes(1);
+    expect(mockCheckAgain).not.toHaveBeenCalled();
   });
   it.each([false, true])('aligns rendered details with the locale (RTL=%s)', (rtl) => {
     mockRTL = rtl;

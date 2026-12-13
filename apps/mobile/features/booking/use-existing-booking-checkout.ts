@@ -62,6 +62,12 @@ export function useExistingBookingCheckout({ bookingId, invoiceId }: UseExisting
         return;
       }
       const resolvedInvoiceId = booking.invoiceId;
+      // Show the verified booking while its balance is being read. Leave
+      // payment eligibility to the complete, matched snapshot below.
+      if (resolvedInvoiceId) {
+        setSnapshot(previous => previous.booking?.id === booking.id && previous.invoice?.id === resolvedInvoiceId
+          ? previous : { booking, invoice: null });
+      }
       const invoice = resolvedInvoiceId
         ? await clientPaymentsService.getInvoice(resolvedInvoiceId)
         : null;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { clientBookingsService } from '@/services/client/bookings';
+import { clientBookingsService, type ClientBookingRow } from '@/services/client/bookings';
 import { clientPaymentsService, type ClientInvoice } from '@/services/client/payments';
 
 /**
@@ -141,6 +141,14 @@ export function resolveConfirmedPhase(
 export function usePaymentStatus(invoiceId?: string, webResult?: string, bookingId?: string) {
   const [phase, setPhase] = useState<PaymentPhase>(invoiceId || bookingId ? 'polling' : 'confirmed');
   const [retryNonce, setRetryNonce] = useState(0);
+  // The result screen needs only the reference from each invoice and, for
+  // pay-at-center visits, the booking that was already read to check its status.
+  const scope = JSON.stringify([bookingId, invoiceId, webResult, retryNonce]);
+  const [details, setDetails] = useState<{
+    scope: string;
+    invoice?: Pick<ClientInvoice, 'id' | 'number'>;
+    booking?: ClientBookingRow;
+  }>();
 
   useEffect(() => {
     if (!invoiceId) {
@@ -156,6 +164,7 @@ export function usePaymentStatus(invoiceId?: string, webResult?: string, booking
         .getById(bookingId)
         .then((booking) => {
           if (bookingCancelled) return;
+          setDetails({ scope, booking });
           const status = normalized(booking.status);
           if (NO_INVOICE_CANCELLED_STATUSES.has(status)) setPhase('cancelled');
           else if (NO_INVOICE_CONFIRMED_STATUSES.has(status)) setPhase('confirmed');
@@ -179,6 +188,7 @@ export function usePaymentStatus(invoiceId?: string, webResult?: string, booking
       try {
         const inv = await clientPaymentsService.getInvoice(invoiceId!);
         if (cancelled) return;
+        setDetails({ scope, invoice: { id: inv.id, number: inv.number } });
 
         if (isAbortedGatewayResult(webResult)) {
           const abortedPhase = abortedGatewayPhase(inv, attempts < ABORTED_GATEWAY_RECHECKS);
@@ -231,12 +241,13 @@ export function usePaymentStatus(invoiceId?: string, webResult?: string, booking
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [invoiceId, webResult, bookingId, retryNonce]);
+  }, [invoiceId, webResult, bookingId, scope]);
 
   const checkAgain = useCallback(() => {
     setPhase('polling');
     setRetryNonce((n) => n + 1);
   }, []);
 
-  return { phase, checkAgain };
+  const current = details?.scope === scope ? details : undefined;
+  return { phase, checkAgain, invoice: current?.invoice, booking: current?.booking };
 }

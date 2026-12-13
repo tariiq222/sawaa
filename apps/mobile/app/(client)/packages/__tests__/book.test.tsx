@@ -1,7 +1,7 @@
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Alert, View } from 'react-native';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 
 jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 const mockBook = jest.fn();
@@ -178,4 +178,33 @@ it('omits slot entering callbacks when reduced motion is enabled', async () => {
   const screen = render(<PackageBookScreen />, { wrapper });
   await screen.findByText('Branch A');
   expect(screen.UNSAFE_getAllByType(View).filter((view) => view.props.entering !== undefined)).toHaveLength(0);
+});
+
+
+it('keeps days visible without showing unscoped or empty slots while a branch is pending', async () => {
+  let finish!: (value: { id: string; nameAr: string; nameEn: string; city: null }[]) => void;
+  mockBranches.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const view = render(<PackageBookScreen />, { wrapper });
+  expect(view.getByText('packages.branchLoading')).toBeTruthy();
+  expect(view.queryByText('packages.chooseTime')).toBeNull();
+  expect(view.queryByLabelText('Time 9:00 AM')).toBeNull();
+  expect(view.queryByRole('button', { name: 'packages.confirmBooking' })).toBeNull();
+  await act(async () => finish([{ id: 'branch-a', nameAr: 'أ', nameEn: 'Branch A', city: null }]));
+  expect(await view.findByLabelText('Time 9:00 AM')).toBeTruthy();
+  expect(mockBook).not.toHaveBeenCalled();
+});
+
+it('keeps the initial branch and selected time when a refresh only reorders branches', async () => {
+  const view = render(<PackageBookScreen />, { wrapper });
+  fireEvent.press(await view.findByLabelText('Time 9:00 AM'));
+  await act(async () => {
+    queryClient.setQueryData(['public-branches', 'list'], [
+      { id: 'branch-b', nameAr: 'ب', nameEn: 'Branch B', city: null },
+      { id: 'branch-a', nameAr: 'أ', nameEn: 'Branch A', city: null },
+    ]);
+  });
+  view.rerender(<PackageBookScreen />);
+  expect(view.getByLabelText('Branch A').props.accessibilityState.selected).toBe(true);
+  expect(view.getByLabelText('Time 9:00 AM').props.accessibilityState.selected).toBe(true);
+  expect(view.getByRole('button', { name: 'packages.confirmBooking' })).toBeEnabled();
 });

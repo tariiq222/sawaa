@@ -40,7 +40,7 @@ export default function PackageConfirmScreen() {
   const signedIn = useAppSelector((state) => Boolean(state.auth.token));
   const user = useAppSelector((state) => state.auth.user);
   const query = usePackageFamily(familyParam);
-  const branchQuery = usePublicBranches();
+  const branchQuery = usePublicBranches(signedIn);
   const userRef = useRef(user?.id);
   userRef.current = user?.id;
   const isActiveRef = useRef(true);
@@ -56,7 +56,7 @@ export default function PackageConfirmScreen() {
     () => query.data?.options.find((candidate) => candidate.id === optionId) ?? query.data?.options[0],
     [query.data?.options, optionId],
   );
-  const branchId = resolveDefaultBranch(branchQuery.data)?.id;
+  const branchId = branchQuery.isError ? undefined : resolveDefaultBranch(branchQuery.data)?.id;
 
   // True while this screen owns an open checkout, so the foreground listener
   // does not race the purchase flow's own navigation.
@@ -149,8 +149,15 @@ export default function PackageConfirmScreen() {
           </>
         ) : null}
         {rows.length > 0 ? <InfoRows rows={rows} /> : null}
-        {query.data && !branchId && !branchQuery.isFetching ? (
-          <Text style={[styles.message, { color: colors.ink[500], fontFamily: f600 }]}>{t('packages.branchUnavailable')}</Text>
+        {signedIn && query.data && !branchId ? (
+          <>
+            <Text accessibilityLiveRegion="polite" style={[styles.message, { color: colors.ink[500], fontFamily: f600 }]}>
+              {t(branchQuery.isFetching ? 'packages.branchLoading' : branchQuery.isError ? 'packages.branchError' : 'packages.branchUnavailable')}
+            </Text>
+            {branchQuery.isError && !branchQuery.isFetching ? (
+              <PrimaryButton label={t('common.retry')} fontFamily={f600} onPress={() => { void branchQuery.refetch(); }} />
+            ) : null}
+          </>
         ) : null}
       </ScrollView>
     </BookingScreenFrame>

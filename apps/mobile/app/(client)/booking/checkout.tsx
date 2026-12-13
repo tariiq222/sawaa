@@ -83,7 +83,13 @@ export default function ExistingBookingCheckoutScreen() {
     ? checkout.booking?.serviceNameAr ?? checkout.booking?.service?.nameAr ?? checkout.booking?.serviceName ?? checkout.booking?.service?.nameEn
     : checkout.booking?.serviceName ?? checkout.booking?.service?.nameEn ?? checkout.booking?.serviceNameAr ?? checkout.booking?.service?.nameAr;
   const bookingTitle = (isGroup ? programQuery.data?.title : undefined) ?? serviceName ?? t('checkout.appointment');
-  useFocusEffect(useCallback(() => { checkAgain(); }, [checkAgain]));
+  // The checkout hook performs the initial read. Only a return to this screen
+  // needs an additional check (for example after leaving for payment).
+  const focusedOnce = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (focusedOnce.current) checkAgain();
+    focusedOnce.current = true;
+  }, [checkAgain]));
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const awaitingBookingConfirmation = checkout.phase === 'pending' &&
@@ -144,7 +150,7 @@ export default function ExistingBookingCheckoutScreen() {
           {copy.body}
         </Text>
 
-        {checkout.isRefreshing && !checkout.booking ? <ActivityIndicator color={colors.teal[600]} /> : null}
+        {checkout.isRefreshing && checkout.phase === 'loading' ? <ActivityIndicator color={colors.teal[600]} /> : null}
 
         <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.lg} style={styles.card}>
           <Text style={[styles.label, { fontFamily: f400, textAlign: dir.textAlign }]}>
