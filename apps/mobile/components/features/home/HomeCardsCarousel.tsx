@@ -17,10 +17,11 @@ import { directoryHref } from '@/lib/visitor-navigation';
 interface HomeCardsCarouselProps {
   cards: PublicMobileHomeCard[];
   signedIn?: boolean;
+  packagesEmpty?: boolean;
   onOpenServices?: () => void;
 }
 
-export function HomeCardsCarousel({ cards, signedIn = false, onOpenServices }: HomeCardsCarouselProps) {
+export function HomeCardsCarousel({ cards, signedIn = false, packagesEmpty = false, onOpenServices }: HomeCardsCarouselProps) {
   const dir = useDir();
   const router = useRouter();
   const colors = useSawaaColors();
@@ -111,8 +112,11 @@ export function HomeCardsCarousel({ cards, signedIn = false, onOpenServices }: H
   const imageAlt = ((dir.isRTL ? activeCard.imageAltAr : activeCard.imageAltEn)?.trim()
     || activeCard.imageAltAr?.trim() || title);
   const canShowImage = Boolean(activeCard.imageUrl && failedImages[activeCard.id] !== activeCard.imageUrl);
-  const route = activeCard.destination && activeCard.destination !== 'SERVICES'
-    ? directoryHref(activeCard.destination, signedIn) : undefined;
+  // A published card can outlive a package. Keep its content and open the standalone catalog.
+  const route = activeCard.destination === 'PACKAGES' && packagesEmpty
+    ? (signedIn ? '/(client)/packages' : '/public-list/packages')
+    : activeCard.destination && activeCard.destination !== 'SERVICES'
+      ? directoryHref(activeCard.destination, signedIn) : undefined;
   const onPress = activeCard.destination === 'SERVICES' && onOpenServices
     ? onOpenServices
     : route ? () => router.navigate(route) : undefined;

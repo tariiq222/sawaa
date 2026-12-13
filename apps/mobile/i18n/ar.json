@@ -208,6 +208,8 @@
     "visitModes": "في المركز أو عن بُعد",
     "signInShort": "دخول",
     "rebookWith": "احجز مجددًا مع {{name}}",
+    "exploreClinics": "استكشف العيادات",
+    "meetSpecialists": "تعرّف على مختصينا",
     "searchDirectory": "ابحث عن عيادة أو مختص",
     "groupsShortcut": "الجلسات الجماعية",
     "assessmentsShortcut": "المقاييس",
@@ -400,6 +402,19 @@
     "filters": {
       "all": "الكل",
       "women": "النساء",
+      "open": "تصفية",
+      "title": "تصفية المختصين",
+      "gender": "جنس المختص",
+      "men": "الرجال",
+      "price": "السعر الابتدائي",
+      "from300": "٣٠٠ ر.س فأكثر",
+      "dataHint": "عند اختيار فلتر، تظهر الملفات التي سجّل المركز فيها هذه المعلومة فقط.",
+      "yearsLong": "{{number}} سنة فأكثر",
+      "years": "{{number}} سنوات فأكثر",
+      "show": "عرض النتائج ({{number}})",
+      "reset": "إعادة ضبط",
+      "clear": "مسح الكل",
+      "results": "النتائج ({{number}})",
       "under300": "أقل من ٣٠٠ ر.س"
     }
   },

@@ -31,7 +31,7 @@ export function HomeBentoHeading({ title, actionLabel, onActionPress }: HomeBent
         {title}
       </Text>
       {actionLabel && onActionPress ? (
-        <Pressable accessibilityRole="button" onPress={onActionPress} hitSlop={8} style={styles.action}>
+        <Pressable accessibilityRole="button" accessibilityLabel={actionLabel + ' — ' + title} onPress={onActionPress} hitSlop={8} style={styles.action}>
           <Text style={[styles.actionText, text, { color: selection, fontFamily: getFontName(dir.locale, '600') }]}>{actionLabel}</Text>
         </Pressable>
       ) : null}

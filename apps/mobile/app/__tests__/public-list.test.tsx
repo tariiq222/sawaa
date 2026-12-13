@@ -1,4 +1,5 @@
 import React from 'react';
+import { Image } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 
 import type { Program } from '@/services/client/group-sessions';
@@ -11,7 +12,7 @@ let mockCanGoBack = false;
 let mockParams: Record<string, string> = { kind: 'clinics' };
 const mockPush = jest.fn();
 const mockClinics = [{ id: 'clinic-1', nameAr: 'عيادة', nameEn: 'Clinic', serviceIds: ['service-1'] }];
-const mockTherapists = [{ id: 'employee-1', slug: 'sara', nameAr: 'سارة', nameEn: 'Sara', title: 'أخصائية إرشاد تربوي وأسري', publicBioAr: 'إرشاد الوالدين وتحديات الأطفال والمراهقين', serviceIds: ['service-1', 'service-2'] }];
+const mockTherapists = [{ id: 'employee-1', slug: 'sara', publicImageUrl: 'https://example.org/portrait.png', isBookable: true, nameAr: 'سارة', nameEn: 'Sara', title: 'أخصائية إرشاد تربوي وأسري', publicBioAr: 'إرشاد الوالدين وتحديات الأطفال والمراهقين', serviceIds: ['service-1', 'service-2'] }];
 const mockRefetch = { clinics: jest.fn(), therapists: jest.fn(), programs: jest.fn(), packages: jest.fn() };
 let mockFailed: string[] = [];
 let mockNoData = false;
@@ -38,6 +39,8 @@ jest.mock('@/theme/components/Glass', () => ({
 jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ scheme: 'light' }) }));
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({ useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light') }));
 jest.mock('@/hooks/queries', () => ({
+  usePublicCatalog: () => ({ data: { departments: [], categories: mockClinics,
+    services: [{ id: 'service-1', categoryId: 'clinic-1' }] }, refetch: mockRefetch.clinics }),
   useServicePriceFloors: () => ({}),
   useClinics: () => ({ data: mockNoData ? undefined : mockClinics, isLoading: false, isError: mockFailed.includes('clinics'), refetch: mockRefetch.clinics }),
   useTherapists: () => ({ data: mockNoData ? undefined : mockTherapists, isLoading: false, isError: mockFailed.includes('therapists'), refetch: mockRefetch.therapists }),
@@ -173,13 +176,32 @@ describe('standalone discovery tabs', () => {
     const view = render(<SpecialistsTab signedIn={signedIn} />);
     expect(view.queryByText('therapists.filters.available')).toBeNull();
     expect(view.queryByText('therapists.filters.remote')).toBeNull();
-    fireEvent.press(view.getByText('therapists.filters.women'));
-    expect(view.queryByTestId('therapist-employee-1')).toBeNull();
-    fireEvent.press(view.getByText('therapists.filters.all'));
+    expect(view.getByTestId('specialist-grid')).toBeTruthy();
+    fireEvent.press(view.getByTestId('specialist-filters'));
+    fireEvent.press(view.getByText('عيادة'));
+    fireEvent.press(view.getByTestId('apply-specialist-filters'));
     fireEvent.press(view.getByTestId('therapist-employee-1'));
     expect(mockPush).toHaveBeenCalledWith(signedIn
-      ? { pathname: '/(client)/employee/[id]', params: { id: 'sara', steps: '3' } }
-      : { pathname: '/public-detail/[kind]/[id]', params: { kind: 'therapist', id: 'sara' } });
+      ? { pathname: '/(client)/employee/[id]', params: { id: 'sara', steps: '3', clinicId: 'clinic-1' } }
+      : { pathname: '/public-detail/[kind]/[id]', params: { kind: 'therapist', id: 'sara', clinicId: 'clinic-1' } });
+  });
+
+  it('preserves the full portrait, shows initials on failure, and discards unconfirmed filter edits', () => {
+    const { SpecialistsTab } = require('@/components/features/directory/DirectoryTabs');
+    const view = render(<SpecialistsTab signedIn={false} />);
+    const photo = view.UNSAFE_getByType(Image);
+    expect(photo.props.resizeMode).toBe('contain');
+    expect(photo.props.source.uri).toBe('https://example.org/portrait.png');
+    fireEvent(photo, 'error');
+    expect(view.getByText('س', { includeHiddenElements: true })).toBeTruthy();
+    fireEvent.press(view.getByTestId('specialist-filters'));
+    fireEvent.press(view.getByText('عيادة'));
+    fireEvent.press(view.getByTestId('cancel-specialist-filters'));
+    expect(view.queryByTestId('clear-specialist-filters')).toBeNull();
+    fireEvent.changeText(view.getByTestId('therapist-search'), 'missing');
+    expect(view.queryByTestId('therapist-employee-1')).toBeNull();
+    fireEvent.press(view.getByTestId('clear-specialist-filters'));
+    expect(view.getByTestId('therapist-employee-1')).toBeTruthy();
   });
 
   it.each([false, true])('keeps package credit private and routes purchases by audience (client %s)', signedIn => {

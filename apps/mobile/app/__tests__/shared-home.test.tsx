@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { RefreshControl, StyleSheet } from 'react-native';
 
 const mockPush = jest.fn();
 const mockHistory = jest.fn();
@@ -103,6 +103,56 @@ describe('shared home', () => {
     expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining(signedIn
       ? { pathname: '/(client)/therapists', params: expect.objectContaining({ serviceId: 'scale' }) }
       : { pathname: '/public-detail/[kind]/[id]', params: { kind: 'service', id: 'scale' } }));
+  });
+
+  it.each([false, true])('shows discovery below booking without campaigns and routes each audience (client %s)', signedIn => {
+    mockSignedIn = signedIn;
+    mockGroups.data = [];
+    mockPackages.data = [];
+    const original = mockCatalog.data;
+    const cards = mockCards.data;
+    mockCards.data = [];
+    mockCatalog.data = { ...original, categories: [{ id: 'tests', kind: 'CLINIC', nameAr: 'عيادة النمو', nameEn: null }] };
+    try {
+      const screen = render(<HomeScreen />);
+      const tree = JSON.stringify(screen.toJSON(), ['children', 'props', 'testID']);
+      expect(tree.indexOf('home.exploreClinics')).toBeGreaterThan(tree.indexOf('home-new-appointment'));
+      expect(tree.indexOf('home.meetSpecialists')).toBeGreaterThan(tree.indexOf('home.exploreClinics'));
+      expect(screen.queryByTestId(/^home-shortcut-/)).toBeNull();
+      fireEvent.press(screen.getByText('عيادة النمو'));
+      expect(mockPush).toHaveBeenLastCalledWith({ pathname: signedIn ? '/(client)/clinic/[id]' : '/public-clinic/[id]', params: { id: 'tests' } });
+      fireEvent.press(screen.getByText('Sara'));
+      expect(mockPush).toHaveBeenLastCalledWith(signedIn
+        ? { pathname: '/(client)/employee/[id]', params: { id: 'sara', steps: '3' } }
+        : { pathname: '/public-detail/[kind]/[id]', params: { id: 'sara', kind: 'therapist' } });
+      fireEvent.press(screen.getByLabelText('home.seeAll — home.exploreClinics'));
+      expect(mockNavigate).toHaveBeenLastCalledWith(signedIn ? '/(client)/(tabs)/clinics-tab' : '/(guest)/clinics-tab');
+      fireEvent.press(screen.getByLabelText('home.seeAll — home.meetSpecialists'));
+      expect(mockNavigate).toHaveBeenLastCalledWith(signedIn ? '/(client)/(tabs)/specialists-tab' : '/(guest)/specialists-tab');
+    } finally {
+      mockCatalog.data = original;
+      mockCards.data = cards;
+    }
+  });
+
+  it('omits empty rows and limits the portrait preview even for large directories', () => {
+    const original = mockTherapists.data;
+    try {
+      mockTherapists.data = [];
+      const screen = render(<HomeScreen />);
+      expect(screen.queryByText('home.exploreClinics')).toBeNull();
+      expect(screen.queryByText('home.meetSpecialists')).toBeNull();
+      expect(screen.queryByText('home.seeAll')).toBeNull();
+      mockTherapists.data = Array.from({ length: 30 }, (_, i) => ({ ...original[0], id: String(i) }));
+      screen.rerender(<HomeScreen />);
+      expect(screen.queryByText('home.exploreClinics')).toBeNull();
+      expect(screen.getAllByText('Sara')).toHaveLength(6);
+      expect(screen.getAllByText('Family')).toHaveLength(6);
+      fireEvent.press(screen.getByTestId('home-search'));
+      expect(screen.queryByText('home.meetSpecialists')).toBeNull();
+    } finally {
+      mockTherapists.data = original;
+    }
   });
 
   it('offers booking from active credit without silently picking a package', () => {
@@ -247,13 +297,14 @@ describe('shared home', () => {
     expect(screen.queryByTestId('up-next-error-row')).toBeNull();
   });
 
-  it('offers one header login, one appointment entry and inline directory search for guests', () => {
+  it('offers one account entry, one appointment entry and inline directory search for guests', () => {
     const screen = render(<HomeScreen />);
     expect(mockHome).toHaveBeenCalledWith(false);
     expect(screen.queryByTestId('up-next-empty')).toBeNull();
     expect(screen.queryByText('guest.signInOrRegister')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: 'auth.login' }));
-    expect(mockPush).toHaveBeenCalledWith('/(auth)/login');
+    expect(screen.queryByRole('button', { name: 'auth.login' })).toBeNull();
+    fireEvent.press(screen.getByTestId('home-account'));
+    expect(mockPush).toHaveBeenCalledWith('/guest-account');
     fireEvent.press(screen.getByTestId('home-new-appointment'));
     expect(mockNavigate).toHaveBeenCalledWith('/(guest)/clinics-tab');
     expect(mockPush).toHaveBeenCalledTimes(1);
@@ -269,11 +320,11 @@ describe('shared home', () => {
   it('pads the scroll content so the last section clears the floating tab bar, for guests and clients', () => {
     const expected = getTabBarInset(0);
     const guest = render(<HomeScreen />);
-    expect(StyleSheet.flatten(guest.UNSAFE_getByType(ScrollView).props.contentContainerStyle).paddingBottom).toBe(expected);
+    expect(StyleSheet.flatten(guest.getByTestId('home-scroll').props.contentContainerStyle).paddingBottom).toBe(expected);
     guest.unmount();
     mockSignedIn = true;
     const client = render(<HomeScreen />);
-    expect(StyleSheet.flatten(client.UNSAFE_getByType(ScrollView).props.contentContainerStyle).paddingBottom).toBe(expected);
+    expect(StyleSheet.flatten(client.getByTestId('home-scroll').props.contentContainerStyle).paddingBottom).toBe(expected);
   });
 
   it('re-evaluates cached appointments and refreshes when the home tab regains focus', () => {

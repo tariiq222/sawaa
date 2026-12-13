@@ -227,3 +227,9 @@ describe('HomeCardsCarousel', () => {
     expect(screen.getByRole('button', { name: 'Card 3 of 3' }).props.accessibilityState).toEqual({ selected: true });
   });
 });
+
+it.each([true, false])('retains published package cards without activating a hidden tab (signed in %s)', signedIn => {
+  const view = render(<HomeCardsCarousel cards={[card({ destination: 'PACKAGES' })]} packagesEmpty signedIn={signedIn} />);
+  fireEvent.press(view.getByText('عنوان عربي'));
+  expect(mockPush).toHaveBeenLastCalledWith(signedIn ? '/(client)/packages' : '/public-list/packages');
+});

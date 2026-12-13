@@ -17,6 +17,7 @@ import { getFontName } from '@/theme/fonts';
 import { useHome, useMobileHomeCards, usePackagePurchases } from '@/hooks/queries';
 import { useDirectoryContent, type SearchMode } from '@/hooks/queries/useDirectoryContent';
 import { HomeCardsCarousel } from '@/components/features/home/HomeCardsCarousel';
+import { HomeDiscoveryRows } from '@/components/features/home/HomeDiscoveryRows';
 import { HomeDirectory } from '@/components/features/home/HomeDirectory';
 import { directoryHref } from '@/lib/visitor-navigation';
 import { HomeSectionState } from '@/components/features/home/HomeSectionState';
@@ -136,7 +137,7 @@ export default function HomeScreen() {
 
   return (
     <AquaBackground>
-      <ScrollView ref={register} keyboardShouldPersistTaps="handled"
+      <ScrollView testID="home-scroll" ref={register} keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 8, paddingBottom: tabBarInset }]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.teal[600]} />}
@@ -172,7 +173,7 @@ export default function HomeScreen() {
 
             <HomeSectionState loading={cards.isLoading} error={cards.isError} hasData={Boolean(cards.data?.length)}
               onRetry={() => { void cards.refetch(); }}>
-              <HomeCardsCarousel cards={cards.data ?? []} signedIn={isClient} onOpenServices={() => openSearch('service')} />
+              <HomeCardsCarousel cards={cards.data ?? []} signedIn={isClient} packagesEmpty={directory.packagesEmpty} onOpenServices={() => openSearch('service')} />
             </HomeSectionState>
 
             <Animated.View entering={reduceMotion ? undefined : primaryEntry}>
@@ -190,6 +191,7 @@ export default function HomeScreen() {
               </Animated.View>
             ) : null}
             {isClient ? <PackageBalanceCard /> : null}
+            <HomeDiscoveryRows clinics={directory.clinics} people={directory.therapists.data ?? []} signedIn={isClient} />
           </>
         ) : (
           <HomeDirectory directory={directory} signedIn={isClient} searchMode={searchMode} closeSearch={closeSearch} />

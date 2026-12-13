@@ -8,6 +8,7 @@ import type {
 import { useCallback } from 'react';
 import { getSessionEpoch, isSessionCurrent } from '@/services/native-session-state';
 import { useAppSelector } from '@/hooks/use-redux';
+import { visibleFamilies } from '@/lib/public-packages';
 import { PACKAGE_PAYMENT_POLL_INTERVAL_MS } from '@/lib/package-utils';
 import { clientPackagesService } from '@/services/client';
 import type { ClientPackageFamily, ClientPackagePurchaseRow } from '@/services/client/packages';
@@ -27,6 +28,7 @@ export function usePackageFamilies(enabled = true) {
     queryKey: packageKeys.families(),
     enabled,
     queryFn: () => clientPackagesService.listFamilies(),
+    select: visibleFamilies,
   });
 }
 

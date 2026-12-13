@@ -1,65 +1,47 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Building2 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-
-import { LocalizedHorizontalScroll } from '@/components/ui/LocalizedHorizontalScroll';
 import { Thumb } from '@/components/ui/Thumb';
-import { sawaaRadius, sawaaType } from '@/theme/sawaa/tokens';
+import { Tile } from '@/components/ui/Tile';
+import { useDir } from '@/hooks/useDir';
+import type { ClinicEntry } from '@/lib/clinics';
+import { getFontName } from '@/theme/fonts';
+import { sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
-import type { DirState } from '@/hooks/useDir';
-import { useClinics } from '@/hooks/queries';
-import { useAppSelector } from '@/hooks/use-redux';
 
-interface FeaturedClinicsProps { dir: DirState; f600: string; f700: string }
+interface FeaturedClinicsProps {
+  clinics: ClinicEntry[];
+  signedIn: boolean;
+  width: number;
+}
 
-const PHOTO_W = 224;
-
-/** Horizontal slider of every clinic: photo, name and a short real description (or the therapist count); a tap opens the clinic. */
-export function FeaturedClinics({ dir, f600, f700 }: FeaturedClinicsProps) {
+export function FeaturedClinics({ clinics, signedIn, width }: FeaturedClinicsProps) {
   const colors = useSawaaColors();
+  const dir = useDir();
   const router = useRouter();
   const { t } = useTranslation();
-  const signedIn = useAppSelector((state) => Boolean(state.auth.token));
-  const [failedImages, setFailedImages] = React.useState<Record<string, string>>({});
-  const clinicsQuery = useClinics();
-  const clinics = clinicsQuery.data ?? [];
-  if (clinics.length === 0) return null;
-  return (
-    <LocalizedHorizontalScroll dir={dir} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.list, { flexDirection: dir.row }]}>
-      {clinics.map((clinic) => {
-        const name = dir.isRTL ? clinic.nameAr : clinic.nameEn ?? clinic.nameAr;
-        const description = (dir.isRTL ? clinic.descriptionAr : clinic.descriptionEn ?? clinic.descriptionAr)?.trim();
-        const meta = description || t('clinics.therapistsCount', { count: clinic.therapistCount });
-        const photo = clinic.imageUrl && failedImages[clinic.id] !== clinic.imageUrl ? clinic.imageUrl : null;
-        return (
-          <Pressable
-            key={clinic.id}
-            onPress={() => router.push({ pathname: signedIn ? '/(client)/clinic/[id]' : '/public-clinic/[id]', params: { id: clinic.id } })}
-            accessibilityRole="button"
-            accessibilityLabel={name}
-            style={styles.item}
-          >
-            <Thumb
-              uri={photo}
-              width={PHOTO_W}
-              height={128}
-              radius={sawaaRadius.lg}
-              icon={Building2}
-              onError={() => setFailedImages((previous) => ({ ...previous, [clinic.id]: clinic.imageUrl! }))}
-            />
-            <Text style={[styles.name, { fontFamily: f700, color: colors.ink[900], textAlign: dir.textAlign }]}>{name}</Text>
-            <Text numberOfLines={2} style={[styles.meta, { fontFamily: f600, color: colors.ink[500], textAlign: dir.textAlign }]}>{meta}</Text>
-          </Pressable>
-        );
-      })}
-    </LocalizedHorizontalScroll>
-  );
+  const text = { textAlign: dir.textAlign, writingDirection: dir.writingDirection };
+  return clinics.map(clinic => {
+    const name = dir.isRTL ? clinic.nameAr : clinic.nameEn || clinic.nameAr;
+    const count = t('clinics.therapistsCount', { count: clinic.therapistCount });
+    return (
+      <Tile key={clinic.id} padding={0} style={{ width }} testID={'home-clinic-' + clinic.id}
+        onPress={() => router.push({ pathname: signedIn ? '/(client)/clinic/[id]' : '/public-clinic/[id]', params: { id: clinic.id } })}
+        accessibilityLabel={name + (dir.isRTL ? '، ' : ', ') + count}>
+        <Thumb uri={clinic.imageUrl} width="100%" height={Math.round(width / 2)} radius={0} icon={Building2} />
+        <View style={styles.body}>
+          <Text style={[styles.name, text, { fontFamily: getFontName(dir.locale, '700'), color: colors.ink[900] }]}>{name}</Text>
+          <Text style={[styles.meta, text, { fontFamily: getFontName(dir.locale, '400'), color: colors.ink[700] }]}>{count}</Text>
+        </View>
+      </Tile>
+    );
+  });
 }
+
 const styles = StyleSheet.create({
-  list: { gap: 12, paddingHorizontal: 2 },
-  item: { width: PHOTO_W, gap: 4 },
-  name: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, marginTop: 4 },
+  body: { paddingHorizontal: sawaaSpacing.md, paddingVertical: sawaaSpacing.sm, gap: 2 },
+  name: { fontSize: 15, lineHeight: 22 },
   meta: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
 });
