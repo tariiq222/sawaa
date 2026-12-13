@@ -1,0 +1,12 @@
+diff --git a/lib/parse.js b/lib/parse.js
+--- a/lib/parse.js
++++ b/lib/parse.js
+@@ -22,5 +22,8 @@
+   PullStream.call(self, self._opts);
+   self.on('finish', function() {
++    // In forceStream mode the readable side may still have buffered entries.
++    // Let the existing push(null) at the end of the directory signal EOF.
++    if (self._opts.forceStream) return;
+     self.emit('end');
+     self.emit('close');
+   });
