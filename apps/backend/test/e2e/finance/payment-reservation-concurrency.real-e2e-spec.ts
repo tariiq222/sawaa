@@ -3,11 +3,13 @@ import { Test } from '@nestjs/testing';
 import { InvoiceStatus, PaymentMethod, PaymentStatus } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module';
-import { PrismaService, RlsTransactionService } from '../../../src/infrastructure/database';
+import { PrismaService, TransactionService } from '../../../src/infrastructure/database';
+import { PackageLedgerService } from '../../../src/modules/bookings/package-ledger/package-ledger.service';
 import { InitClientPaymentHandler } from '../../../src/modules/finance/payments/client/init-client-payment/init-client-payment.handler';
 import { ProcessPaymentHandler } from '../../../src/modules/finance/process-payment/process-payment.handler';
 import { BankTransferUploadHandler } from '../../../src/modules/finance/bank-transfer-upload/bank-transfer-upload.handler';
 import { stableEventId } from '../../../src/common/events';
+import { createPrismaMock } from '../../factories';
 import {
   InitPackagePurchaseHandler,
   selfPurchaseFingerprint,
@@ -20,7 +22,7 @@ describeRealE2e('Payment reservation concurrency — real Postgres', () => {
 
   let app: INestApplication;
   let prisma: PrismaService;
-  let rls: RlsTransactionService;
+  let rls: TransactionService;
   const invoiceIds: string[] = [];
   const clientId = `payment-race-client-${randomUUID()}`;
 
@@ -30,7 +32,7 @@ describeRealE2e('Payment reservation concurrency — real Postgres', () => {
     app = moduleRef.createNestApplication();
     await app.init();
     prisma = app.get(PrismaService);
-    rls = app.get(RlsTransactionService);
+    rls = app.get(TransactionService);
     await prisma.$queryRaw`SELECT 1`;
   });
 
@@ -63,11 +65,28 @@ describeRealE2e('Payment reservation concurrency — real Postgres', () => {
     });
   }
 
-  function initPrisma() {
+  function paymentPrisma() {
+    // Only configuration is synthetic; invoice locks and payment writes still
+    // use the dedicated real Postgres database and TransactionService.
+    const settings = createPrismaMock({
+      organizationSettings: {
+        findFirst: {
+          paymentMoyasarEnabled: true,
+          paymentBankTransferEnabled: true,
+          bankTransferAccounts: [{
+            id: 'test-bank-account',
+            label: 'Test account',
+            bankName: 'Test bank',
+            beneficiaryName: 'Test beneficiary',
+            iban: 'SA0380000000608010167519',
+          }],
+        },
+      },
+    });
     return new Proxy(prisma as unknown as Record<PropertyKey, unknown>, {
       get(target, property, receiver) {
         if (property === 'organizationSettings') {
-          return { findFirst: jest.fn().mockResolvedValue({ paymentMoyasarEnabled: true }) };
+          return settings.organizationSettings;
         }
         const value = Reflect.get(target, property, receiver);
         return typeof value === 'function' ? value.bind(prisma) : value;
@@ -89,7 +108,7 @@ describeRealE2e('Payment reservation concurrency — real Postgres', () => {
 
   function buildInit(moyasar: Record<string, jest.Mock>) {
     return new InitClientPaymentHandler(
-      initPrisma() as never,
+      paymentPrisma() as never,
       moyasar as never,
       rls,
     );
@@ -233,7 +252,7 @@ describeRealE2e('Payment reservation concurrency — real Postgres', () => {
 
   it('blocks bank-transfer upload when a card reservation already exists', async () => {
     const invoice = await createInvoice(230);
-    await prisma.payment.create({
+    const reservation = await prisma.payment.create({
       data: {
         invoiceId: invoice.id,
         amount: 230,
@@ -247,7 +266,7 @@ describeRealE2e('Payment reservation concurrency — real Postgres', () => {
       uploadFile: jest.fn().mockResolvedValue('receipts/test.png'),
       deleteFile: jest.fn().mockResolvedValue(undefined),
     };
-    const handler = new BankTransferUploadHandler(prisma, storage as never, rls);
+    const handler = new BankTransferUploadHandler(paymentPrisma() as never, storage as never, rls);
     const png = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nJ8AAAAASUVORK5CYII=',
       'base64',
@@ -261,8 +280,16 @@ describeRealE2e('Payment reservation concurrency — real Postgres', () => {
       mimetype: 'image/png',
       filename: 'receipt.png',
     })).rejects.toThrow('fully paid or reserved');
+    expect(storage.uploadFile).toHaveBeenCalledTimes(1);
     expect(storage.deleteFile).toHaveBeenCalled();
+    expect(storage.deleteFile).toHaveBeenCalledWith(
+      'finance-receipts',
+      storage.uploadFile.mock.calls[0][1],
+    );
     expect(await prisma.payment.count({ where: { invoiceId: invoice.id } })).toBe(1);
+    expect(await prisma.payment.findMany({ where: { invoiceId: invoice.id } })).toEqual([reservation]);
+    expect(await prisma.invoice.findUnique({ where: { id: invoice.id } })).toEqual(invoice);
+    expect(await prisma.outboxEvent.count({ where: { aggregateId: invoice.id } })).toBe(0);
   });
 
   it('serializes generic and package checkout keys against the same invoice', async () => {
@@ -340,6 +367,8 @@ describeRealE2e('Payment reservation concurrency — real Postgres', () => {
       rls,
       { compute: jest.fn() } as never,
       moyasar as never,
+      undefined as never,
+      new PackageLedgerService() as never,
     );
 
     try {

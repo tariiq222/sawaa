@@ -87,6 +87,7 @@ export const enFinance: Record<string, string> = {
   "refund.review.title": "Refund requests",
   "refund.review.description": "Cancelling an appointment does not return money. Track each refund separately.",
   "refund.review.returnedConfirmation": "I confirm that the displayed amount was actually returned to the client.",
+  "refund.review.invalidAmount": "The refund amount is invalid. Check the request before continuing.",
   "refund.review.recordReturn": "Record money returned",
   "refund.review.approve": "Approve gateway refund",
   "refund.review.deny": "Deny refund request",

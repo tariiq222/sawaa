@@ -7,7 +7,7 @@ import {
   ApiOkResponse, ApiCreatedResponse, ApiNoContentResponse, ApiResponse, ApiProperty,
 } from '@nestjs/swagger';
 import { DocumentStatus } from '@prisma/client';
-import { ApiStandardResponses } from '../../common/swagger';
+import { ApiErrorDto, ApiStandardResponses } from '../../common/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { JwtGuard } from '../../common/guards/jwt.guard';
 import { CaslGuard, CheckPermissions } from '../../common/guards/casl.guard';
@@ -26,37 +26,44 @@ import { GetAiProviderConfigHandler } from '../../modules/ai/provider-config/get
 import { UpsertAiProviderConfigHandler } from '../../modules/ai/provider-config/upsert-ai-provider-config.handler';
 import { TestAiProviderConfigHandler } from '../../modules/ai/provider-config/test-ai-provider-config.handler';
 import { UpsertAiProviderConfigDto, TestAiProviderConfigDto, AiProviderConfigResponseDto, AiProviderTestResponseDto, AiProviderModelSuggestionDto } from '../../modules/ai/provider-config/provider-config.dto';
-import { AiProvider, DEFAULT_OPENROUTER_MODEL } from '../../modules/ai/provider-config/ai-provider-config.types';
+import { AiProvider, DEFAULT_OPENROUTER_MODEL } from '../../infrastructure/ai/ai-provider-config.types';
+import { AiChatCompletionResponseDto } from './dto/ai-response.dto';
 
 class KnowledgeDocumentSummaryResponseDto {
-  @ApiProperty({ format: 'uuid' }) id!: string;
-  @ApiProperty() title!: string;
-  @ApiProperty({ enum: ['manual', 'url'] }) sourceType!: string;
-  @ApiProperty({ nullable: true }) sourceRef!: string | null;
-  @ApiProperty({ enum: DocumentStatus, example: DocumentStatus.PENDING }) status!: DocumentStatus;
-  @ApiProperty() isPublished!: boolean;
-  @ApiProperty({ nullable: true, format: 'date-time' }) publishedAt!: string | null;
-  @ApiProperty({ nullable: true, format: 'date-time' }) lastIndexedAt!: string | null;
-  @ApiProperty({ nullable: true }) lastIndexErrorCode!: string | null;
-  @ApiProperty({ nullable: true }) metadata!: Record<string, unknown> | null;
-  @ApiProperty({ format: 'date-time' }) createdAt!: string;
-  @ApiProperty({ format: 'date-time' }) updatedAt!: string;
+  @ApiProperty({ format: 'uuid', description: 'Document UUID.', example: '00000000-0000-4000-a000-000000000050' }) id!: string;
+  @ApiProperty({ description: 'Document title.', example: 'Clinic FAQ' }) title!: string;
+  @ApiProperty({ enum: ['manual', 'url'], description: 'Document source: manually authored text, or a page fetched from sourceRef.', example: 'manual' }) sourceType!: string;
+  @ApiProperty({ nullable: true, description: 'Document source reference: an HTTPS URL for `url` entries, otherwise null.', example: 'https://example.com/faq' }) sourceRef!: string | null;
+  @ApiProperty({ enum: DocumentStatus, example: DocumentStatus.PENDING, description: 'Indexing status; reset to PENDING whenever content or source changes.' }) status!: DocumentStatus;
+  @ApiProperty({ description: 'Whether the document is available to the assistant.', example: false }) isPublished!: boolean;
+  @ApiProperty({ nullable: true, format: 'date-time', description: 'Publication instant, or null while the document is unpublished.', example: '2026-03-01T10:00:00.000Z' }) publishedAt!: string | null;
+  @ApiProperty({ nullable: true, format: 'date-time', description: 'When indexing last completed successfully, or null if the current content was never indexed.', example: '2026-03-01T10:00:00.000Z' }) lastIndexedAt!: string | null;
+  @ApiProperty({ nullable: true, description: 'Machine-readable code from the last failed indexing attempt, or null.', example: 'CONTENT_MISSING' }) lastIndexErrorCode!: string | null;
+  @ApiProperty({ nullable: true, description: 'Free-form JSON metadata supplied with the document.', example: { source: 'admin' } }) metadata!: Record<string, unknown> | null;
+  @ApiProperty({ format: 'date-time', description: 'Creation instant.', example: '2026-03-01T10:00:00.000Z' }) createdAt!: string;
+  @ApiProperty({ format: 'date-time', description: 'Last update instant.', example: '2026-03-01T10:00:00.000Z' }) updatedAt!: string;
 }
 
 class KnowledgeDocumentDetailResponseDto extends KnowledgeDocumentSummaryResponseDto {
-  @ApiProperty({ nullable: true, maxLength: 50_000 }) content!: string | null;
-  @ApiProperty({ type: 'array', items: { type: 'object', properties: { id: { type: 'string', format: 'uuid' }, chunkIndex: { type: 'number' }, tokenCount: { type: 'number' } } } }) chunks!: Array<{ id: string; chunkIndex: number; tokenCount: number }>;
+  @ApiProperty({ nullable: true, maxLength: 50_000, description: 'Plain-text document body, or null when the document holds no stored text.', example: 'Clinic opening hours are Sunday to Thursday, 09:00 to 17:00.' }) content!: string | null;
+  @ApiProperty({
+    type: 'array',
+    items: { type: 'object', properties: { id: { type: 'string', format: 'uuid' }, chunkIndex: { type: 'number' }, tokenCount: { type: 'number' } } },
+    description: 'Indexed chunks of the current content, ordered by chunkIndex.',
+    example: [{ id: '00000000-0000-4000-a000-000000000051', chunkIndex: 0, tokenCount: 128 }],
+  })
+  chunks!: Array<{ id: string; chunkIndex: number; tokenCount: number }>;
 }
 
 class KnowledgeDocumentPageResponseDto {
-  @ApiProperty({ type: KnowledgeDocumentSummaryResponseDto, isArray: true }) data!: KnowledgeDocumentSummaryResponseDto[];
-  @ApiProperty({ type: 'object', properties: { total: { type: 'number' }, page: { type: 'number' }, limit: { type: 'number' }, totalPages: { type: 'number' } }, required: ['total', 'page', 'limit', 'totalPages'] }) meta!: { total: number; page: number; limit: number; totalPages: number };
+  @ApiProperty({ type: KnowledgeDocumentSummaryResponseDto, isArray: true, description: 'Documents on this page, newest first.', example: [] }) data!: KnowledgeDocumentSummaryResponseDto[];
+  @ApiProperty({ type: 'object', properties: { total: { type: 'number' }, page: { type: 'number' }, limit: { type: 'number' }, totalPages: { type: 'number' } }, required: ['total', 'page', 'limit', 'totalPages'], description: 'Pagination metadata for the full result set.', example: { total: 1, page: 1, limit: 20, totalPages: 1 } }) meta!: { total: number; page: number; limit: number; totalPages: number };
 }
 
 class KnowledgeReindexResponseDto {
-  @ApiProperty({ format: 'uuid' }) documentId!: string;
-  @ApiProperty() contentHash!: string;
-  @ApiProperty({ nullable: true, format: 'uuid' }) eventId!: string | null;
+  @ApiProperty({ format: 'uuid', description: 'Document UUID queued for reindexing.', example: '00000000-0000-4000-a000-000000000050' }) documentId!: string;
+  @ApiProperty({ description: 'SHA-256 hex digest of the document content being indexed.', example: '0000000000000000000000000000000000000000000000000000000000000000' }) contentHash!: string;
+  @ApiProperty({ nullable: true, format: 'uuid', description: 'Outbox event UUID for the reindex request, or null when no new event was created.', example: '00000000-0000-4000-a000-000000000052' }) eventId!: string | null;
   @ApiProperty({ enum: ['PENDING'], example: 'PENDING' }) status!: 'PENDING';
 }
 
@@ -243,12 +250,13 @@ export class DashboardAiController {
   @Post('chat')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Send a chat message and receive an AI reply' })
-  @ApiOkResponse({ description: 'AI reply with session ID and sources count' })
+  @ApiOkResponse({ type: AiChatCompletionResponseDto, description: 'AI reply with session ID and sources count' })
+  @ApiResponse({ status: 503, description: 'The AI provider is unavailable; retry later', type: ApiErrorDto })
   @CheckPermissions({ action: 'read', subject: 'Booking' })
   chatCompletionEndpoint(
     @Body() body: ChatCompletionDto,
     @Request() req: { user?: { id?: string } },
-  ) {
+  ): Promise<AiChatCompletionResponseDto> {
     // SECURITY (P0-4): caller identity is injected from the JWT, never from body.
     return this.chatCompletion.execute({
       userMessage: body.userMessage,

@@ -3,13 +3,15 @@ import { ConfigService } from '@nestjs/config';
 import { ClsService } from 'nestjs-cls';
 import { OtpChannel, OtpPurpose } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-import { PrismaService, RlsTransactionService } from '../../../infrastructure/database';
+import { PrismaService, TransactionService } from '../../../infrastructure/database';
 import { RedisService } from '../../../infrastructure/cache/redis.service';
 import { NotificationChannelRegistry } from '../../comms/notification-channel/notification-channel-registry';
 import { PlatformSettingsService } from '../../platform/settings/platform-settings.service';
 import { RequestOtpHandler } from '../otp/request-otp.handler';
 import { RequestMobileLoginOtpHandler } from '../request-mobile-login-otp/request-mobile-login-otp.handler';
 import { VerifyMobileOtpHandler } from '../verify-mobile-otp/verify-mobile-otp.handler';
+import { CLIENT_ACCOUNT_STORE } from '../../../common/contracts/client-account.contract';
+import { PgClientAccountStore } from '../../../modules/people/clients/client-account.store';
 import { MobileOtpPurposeDto } from '../verify-mobile-otp/verify-mobile-otp.dto';
 import { TokenService } from '../shared/token.service';
 import { ClientTokenService } from '../shared/client-token.service';
@@ -77,7 +79,7 @@ describe('Synthetic review OTP through real request and verification handlers', 
     const module = await Test.createTestingModule({ providers: [
       RequestMobileLoginOtpHandler, RequestOtpHandler, VerifyMobileOtpHandler, ReviewOtpHandler,
       { provide: PrismaService, useValue: db },
-      { provide: RlsTransactionService, useValue: { withTransaction: (fn: any) => fn(db) } },
+      { provide: TransactionService, useValue: { withTransaction: (fn: any) => fn(db) } },
       { provide: ConfigService, useValue: { get: (key: string) => config[key] } },
       { provide: ClsService, useValue: { run: (fn: any) => fn(), set: () => undefined } },
       { provide: RedisService, useValue: { getClient: () => ({ set: async () => state.cooldown ? null : 'OK' }) } },
@@ -87,6 +89,7 @@ describe('Synthetic review OTP through real request and verification handlers', 
       { provide: ClientTokenService, useValue: { issueTokenPair: async (identity: any) => {
         issuedClientIds.push(identity.id); return { accessToken: 'client-access', rawRefresh: 'client-refresh' };
       } } },
+      { provide: CLIENT_ACCOUNT_STORE, useValue: new PgClientAccountStore() },
     ] }).compile();
     requestLogin = module.get(RequestMobileLoginOtpHandler);
     requestOtp = module.get(RequestOtpHandler);

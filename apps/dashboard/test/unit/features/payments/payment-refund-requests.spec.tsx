@@ -14,7 +14,12 @@ vi.mock("@sawaa/ui", () => ({
   Label: (props: React.LabelHTMLAttributes<HTMLLabelElement>) => <label {...props} />,
   Textarea: (props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...props} />,
 }))
-const request = { id: "req-1", amount: 2500, status: "PENDING_REVIEW" as const, reason: "Cancellation", createdAt: "2026-10-03T09:00:00Z" }
+// Wire shape: `GET /dashboard/finance/payments/:id` selects `RefundRequest.amount`
+// raw from Prisma (`Decimal @db.Decimal(12,2)`), so it arrives as a decimal
+// STRING of integer halalas. The component converts it to a number at the
+// boundary: the manual-refund DTO is `@IsInt()` and production disables
+// implicit conversion, so forwarding the string was rejected with 400.
+const request = { id: "req-1", amount: "2500", status: "PENDING_REVIEW" as const, reason: "Cancellation", createdAt: "2026-10-03T09:00:00Z" }
 const payment = { id: "pay-1", invoiceId: "inv-1", invoice: { bookingId: "booking-1", clientId: "client-1" }, method: "CASH", gatewayRef: null, refundRequests: [request] } as Payment
 function setup(value = payment) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: 3 } } })
@@ -25,6 +30,38 @@ function setup(value = payment) {
 function fillReason() { fireEvent.change(screen.getByLabelText("refund.reasonLabel"), { target: { value: "Money returned at reception" } }) }
 beforeEach(() => { vi.resetAllMocks(); canDo.mockReturnValue(true) })
 describe("payment refund requests", () => {
+  it.each(["0", "-1", "0.01", "2500.50", " ", "bad", "0x10", "1e3", "9007199254740992"])(
+    "blocks an invalid manual refund amount %j instead of rounding or falling back to a full refund",
+    (amount) => {
+      setup({ ...payment, refundRequests: [{ ...request, amount }] })
+      fillReason()
+      fireEvent.click(screen.getByRole("checkbox", { name: "refund.review.returnedConfirmation" }))
+      const submit = screen.getByRole("button", { name: "refund.review.recordReturn" })
+      expect(submit).toBeDisabled()
+      expect(screen.getByRole("alert")).toHaveTextContent("refund.review.invalidAmount")
+      fireEvent.click(submit)
+      expect(patch).not.toHaveBeenCalled()
+    },
+  )
+  it("blocks gateway approval for a fractional amount without hiding denial", () => {
+    setup({ ...payment, method: "ONLINE_CARD", gatewayRef: "gateway-1", refundRequests: [{ ...request, amount: "1.25" }] })
+    const approve = screen.getByRole("button", { name: "refund.review.approve" })
+    expect(approve).toBeDisabled()
+    fireEvent.click(approve)
+    expect(post).not.toHaveBeenCalled()
+    fillReason()
+    expect(screen.getByRole("button", { name: "refund.review.deny" })).toBeEnabled()
+  })
+  it("keeps whole halalas with a decimal representation", async () => {
+    patch.mockResolvedValue({ ...payment, status: "PARTIALLY_REFUNDED" })
+    setup({ ...payment, refundRequests: [{ ...request, amount: "2500.00" }] })
+    fillReason()
+    fireEvent.click(screen.getByRole("checkbox", { name: "refund.review.returnedConfirmation" }))
+    fireEvent.click(screen.getByRole("button", { name: "refund.review.recordReturn" }))
+    await waitFor(() => expect(patch).toHaveBeenCalledWith(
+      "/dashboard/finance/payments/pay-1/manual-refund", expect.objectContaining({ amount: 2500 }),
+    ))
+  })
   it("requires reason and actual return confirmation, then settles the exact cash request in halalas", async () => {
     patch.mockResolvedValue({ ...payment, status: "PARTIALLY_REFUNDED" })
     const { invalidate } = setup()
@@ -35,6 +72,8 @@ describe("payment refund requests", () => {
     expect(submit).toBeDisabled()
     fireEvent.click(screen.getByRole("checkbox", { name: "refund.review.returnedConfirmation" }))
     fireEvent.click(submit)
+    // Regression (PAY-refund-string): the wire sends "2500"; the DTO requires an
+    // integer number. Send a number, and keep the halalas value unchanged.
     await waitFor(() => expect(patch).toHaveBeenCalledWith("/dashboard/finance/payments/pay-1/manual-refund", { reason: "Money returned at reception", refundRequestId: "req-1", amount: 2500 }))
     expect(await screen.findByText("refund.review.status.COMPLETED")).toBeInTheDocument()
     expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ["payments", "detail", "pay-1"] }))

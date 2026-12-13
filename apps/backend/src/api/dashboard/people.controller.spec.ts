@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
-import { DashboardPeopleController } from './people.controller';
+import { DashboardPeopleClientsController } from './people-clients.controller';
+import { DashboardPeopleEmployeesController } from './people-employees.controller';
+import { DashboardPeopleEmployeeScheduleController } from './people-employee-schedule.controller';
+import { DashboardPeopleEmployeeServicesController } from './people-employee-services.controller';
+import { DashboardPeopleEmployeeAccountController } from './people-employee-account.controller';
 import { CreateClientHandler } from '../../modules/people/clients/create-client.handler';
 import { UpdateClientHandler } from '../../modules/people/clients/update-client.handler';
 import { ListClientsHandler } from '../../modules/people/clients/list-clients.handler';
@@ -27,6 +31,9 @@ import { CreateEmployeeExceptionHandler } from '../../modules/people/employees/c
 import { DeleteEmployeeExceptionHandler } from '../../modules/people/employees/delete-employee-exception.handler';
 import { ListEmployeeRatingsHandler } from '../../modules/people/employees/list-employee-ratings.handler';
 import { UploadAvatarHandler } from '../../modules/people/employees/upload-avatar/upload-avatar.handler';
+import { MulterModule } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
+import { MAX_FILE_SIZE_BYTES } from '../../modules/media/files/upload-file.handler';
 import { GetEmployeeBreaksHandler } from '../../modules/people/employees/get-employee-breaks/get-employee-breaks.handler';
 import { SetEmployeeBreaksHandler } from '../../modules/people/employees/set-employee-breaks/set-employee-breaks.handler';
 import { UpdateEmployeeServiceHandler } from '../../modules/people/employees/update-employee-service.handler';
@@ -42,7 +49,7 @@ import { EmployeeAvailabilityQueryHandler } from '../../modules/bookings/employe
 import { JwtGuard } from '../../common/guards/jwt.guard';
 import { CaslGuard } from '../../common/guards/casl.guard';
 
-describe('DashboardPeopleController (e2e)', () => {
+describe('Dashboard people controllers (e2e)', () => {
   let app: INestApplication;
 
   const mockCreateClient = { execute: jest.fn() };
@@ -97,7 +104,23 @@ describe('DashboardPeopleController (e2e)', () => {
 
   const buildModule = async (jwtGuardValue: any) => {
     const moduleRef: TestingModule = await Test.createTestingModule({
-      controllers: [DashboardPeopleController],
+      // Mirrors DashboardPeopleModule's wiring: FileInterceptor resolves
+      // MULTER_MODULE_OPTIONS from the importing module, so the size guard has
+      // to be part of the test module as well, otherwise the 413 pin below
+      // would silently stop testing anything.
+      imports: [
+        MulterModule.register({
+          storage: memoryStorage(),
+          limits: { fileSize: MAX_FILE_SIZE_BYTES, files: 1 },
+        }),
+      ],
+      controllers: [
+        DashboardPeopleClientsController,
+        DashboardPeopleEmployeesController,
+        DashboardPeopleEmployeeScheduleController,
+        DashboardPeopleEmployeeServicesController,
+        DashboardPeopleEmployeeAccountController,
+      ],
       providers: [
         { provide: CreateClientHandler, useValue: mockCreateClient },
         { provide: UpdateClientHandler, useValue: mockUpdateClient },
@@ -812,6 +835,19 @@ describe('DashboardPeopleController (e2e)', () => {
         .post(`/dashboard/people/employees/${uuid(2)}/avatar`)
         .set('Authorization', 'Bearer fake-jwt')
         .expect(400);
+    });
+
+    // Moves with the controllers: the upload limit belongs to the module that
+    // registers the controller. Without MulterModule here the body is buffered
+    // unbounded and this request would reach the handler instead of 413.
+    it('rejects a body above MAX_FILE_SIZE_BYTES with 413 before the handler', async () => {
+      await request(app.getHttpServer())
+        .post(`/dashboard/people/employees/${uuid(2)}/avatar`)
+        .set('Authorization', 'Bearer fake-jwt')
+        .attach('file', Buffer.alloc(MAX_FILE_SIZE_BYTES + 1024), 'huge.png')
+        .expect(413);
+
+      expect(mockUploadAvatar.execute).not.toHaveBeenCalled();
     });
   });
 

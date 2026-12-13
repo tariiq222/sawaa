@@ -1,9 +1,11 @@
+import { createPrismaMock } from '../../../../test/factories';
 import { ConfigService } from '@nestjs/config';
 import { UnauthorizedException } from '@nestjs/common';
 import { ReviewLoginHandler } from './review-login.handler';
 import { ClientLoginHandler } from '../client-auth/client-login.handler';
+import { PgClientAccountStore } from '../../people/clients/client-account.store';
 import { PasswordService } from '../shared/password.service';
-import { PrismaService } from '../../../infrastructure/database';
+import { PrismaService, TransactionService } from '../../../infrastructure/database';
 import { RedisService } from '../../../infrastructure/cache/redis.service';
 import { ClientTokenService } from '../shared/client-token.service';
 
@@ -20,17 +22,17 @@ describe('review account password boundary', () => {
   beforeEach(async () => {
     row = { id, email, passwordHash: await passwords.hash(password), userId: null, phone: null,
       isActive: true, deletedAt: null, tokenVersion: 3, loginAttempts: 0, lockoutUntil: null };
-    const prisma = { client: {
+    const prisma = createPrismaMock({ client: {
       findUnique: jest.fn(async ({ where }) => where.id === row.id ? row : null),
       findFirst: jest.fn(async ({ where }) => where.email === row.email ? row : null),
       update: jest.fn(async () => row),
-    } } as unknown as PrismaService;
+    } });
     const multi = { incr: jest.fn().mockReturnThis(), expire: jest.fn().mockReturnThis(), exec: jest.fn().mockResolvedValue([[null, 1]]) };
     const redis = { getClient: () => ({ multi: () => multi, expire: jest.fn(), del: jest.fn() }) } as unknown as RedisService;
     issue = jest.fn().mockResolvedValue({ accessToken: 'client-access', rawRefresh: 'client-refresh', accessMaxAgeMs: 900000, refreshMaxAgeMs: 1000000 });
-    const login = new ClientLoginHandler(prisma, redis, passwords, { issueTokenPair: issue } as unknown as ClientTokenService);
+    const login = new ClientLoginHandler(new TransactionService(prisma as unknown as PrismaService), redis, passwords, { issueTokenPair: issue } as unknown as ClientTokenService, new PgClientAccountStore());
     config = new ConfigService({ MOBILE_REVIEW_CLIENT_ID: id });
-    handler = new ReviewLoginHandler(config, prisma, login);
+    handler = new ReviewLoginHandler(config, prisma as unknown as PrismaService, login);
   });
 
   it('returns ordinary client namespace tokens for the configured synthetic account', async () => {

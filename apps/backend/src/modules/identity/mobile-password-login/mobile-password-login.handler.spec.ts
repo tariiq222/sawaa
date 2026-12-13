@@ -1,7 +1,10 @@
+import { createPrismaMock } from '../../../../test/factories';
+import { TransactionService } from '../../../infrastructure/database';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { hash } from 'bcryptjs';
 import { MobilePasswordLoginHandler } from './mobile-password-login.handler';
 import { ClientLoginHandler } from '../client-auth/client-login.handler';
+import { PgClientAccountStore } from '../../people/clients/client-account.store';
 import { PasswordService } from '../shared/password.service';
 
 const verified = new Date('2026-01-01');
@@ -30,31 +33,31 @@ describe('MobilePasswordLoginHandler', () => {
       tokenVersion: 7, loginAttempts: 0, lockoutUntil: null }];
     users = [{ id: 'user-1', email: 'client@example.com', phone: '+966501234567', role: 'CLIENT',
       isSuperAdmin: false, isActive: true, emailVerifiedAt: verified, phoneVerifiedAt: verified }];
-    const prisma = {
+    const prisma = createPrismaMock({
       client: {
-        findMany: async ({ where }: any) => clients.filter(row => matches(row, where)),
-        findFirst: async ({ where }: any) => clients.find(row => matches(row, where)) ?? null,
-        update: async ({ where, data }: any) => {
+        findMany: jest.fn(async ({ where }: any) => clients.filter(row => matches(row, where))),
+        findFirst: jest.fn(async ({ where }: any) => clients.find(row => matches(row, where)) ?? null),
+        update: jest.fn(async ({ where, data }: any) => {
           const row = clients.find(row => row.id === where.id);
           for (const [key, value] of Object.entries(data) as [string, any][]) {
             if (value !== undefined) row[key] = value && typeof value === 'object' && 'increment' in value ? row[key] + value.increment : value;
           }
           return row;
-        },
+        }),
       },
       user: {
-        findMany: async ({ where }: any) => users.filter(row => matches(row, where)),
-        findUnique: async ({ where }: any) => users.find(row => matches(row, where)) ?? null,
-        update: async ({ where, data, select }: any) => {
+        findMany: jest.fn(async ({ where }: any) => users.filter(row => matches(row, where))),
+        findUnique: jest.fn(async ({ where }: any) => users.find(row => matches(row, where)) ?? null),
+        update: jest.fn(async ({ where, data, select }: any) => {
           const row = users.find(row => row.id === where.id);
           for (const [key, value] of Object.entries(data) as [string, any][]) {
             row[key] = value && typeof value === 'object' && 'increment' in value ? (row[key] ?? 0) + value.increment : value;
           }
           return select ? { failedLoginAttempts: row.failedLoginAttempts } : row;
-        },
+        }),
       },
-      employee: { findFirst: async ({ where }: any) => employees.find(row => matches(row, where)) ?? null },
-    };
+      employee: { findFirst: jest.fn(async ({ where }: any) => employees.find(row => matches(row, where)) ?? null) },
+    });
     counters = new Map();
     employees = [];
     twoFactorRequired = false;
@@ -74,8 +77,8 @@ describe('MobilePasswordLoginHandler', () => {
       del: async (key: string) => { counters.delete(key); },
     };
     issueTokenPair = jest.fn().mockResolvedValue({ accessToken: 'client-access', rawRefresh: 'client-refresh', accessMaxAgeMs: 1, refreshMaxAgeMs: 2 });
-    const login = new ClientLoginHandler(prisma as any, { getClient: () => redisClient } as any,
-      new PasswordService(), { issueTokenPair } as any);
+    const login = new ClientLoginHandler(new TransactionService(prisma as any), { getClient: () => redisClient } as any,
+      new PasswordService(), { issueTokenPair } as any, new PgClientAccountStore());
     handler = new MobilePasswordLoginHandler(prisma as any, login,
       { getClient: () => redisClient } as any, new PasswordService(),
       { issueTokenPair: staffIssue } as any, { get: async () => twoFactorRequired } as any);

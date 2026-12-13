@@ -1,6 +1,6 @@
 import type { NativePackagePurchaseInitResponse } from '@sawaa/shared/types';
 import { InitNativePaymentHandler } from '../../native-payments/init-native-payment/init-native-payment.handler';
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
@@ -16,14 +16,14 @@ import {
 } from "@prisma/client";
 import {
   PrismaService,
-  RlsTransactionService,
+  TransactionService,
 } from "../../../../infrastructure/database";
 import { ComputePackagePriceService } from "../../../org-experience/compute-package-price.service";
 import { MoyasarApiClient } from "../../moyasar-api/moyasar-api.client";
 import { resolveVatRate } from "../../create-invoice/create-invoice.handler";
 import { computeVat } from "../../money.helper";
 import { DEFAULT_ORG_ID } from "../../../../common/constants";
-import { InitPackagePurchaseDto } from "./init-package-purchase.dto";
+import { PackageLedgerService } from '../../../bookings/package-ledger/package-ledger.service';
 import {
   createPackageCreditSnapshot,
   parsePackageCreditSnapshot,
@@ -45,34 +45,23 @@ import {
 import { isNonPayableInvoiceStatus } from "../../invoice-payment-state.helper";
 import { buildPackageOfferSnapshot } from "../package-offer-snapshot";
 import { parsePackageOfferSnapshot } from "../package-offer-snapshot";
+import {
+  assertHostedInvoiceMatches,
+  buildPackagePurchaseCallbackUrl,
+  isPaidCheckoutStatus,
+  isTerminalFailedCheckoutStatus,
+  selfPurchaseFingerprint,
+} from './init-package-purchase.pure';
 
-export type InitPackagePurchaseCommand = InitPackagePurchaseDto & {
-  /** Authenticated client id (set by the controller from the client session). */
-  clientId: string;
-};
+import type {
+  InitPackagePurchaseCommand,
+  InitPackagePurchaseResult,
+} from './init-package-purchase.types';
 
-export interface InitPackagePurchaseResult {
-  purchaseId: string;
-  invoiceId: string;
-  paymentId: string;
-  redirectUrl: string;
-}
+export type { InitPackagePurchaseCommand, InitPackagePurchaseResult };
+// Re-exported for the existing specs that import it from this module.
+export { selfPurchaseFingerprint } from './init-package-purchase.pure';
 
-export function selfPurchaseFingerprint(
-  cmd: InitPackagePurchaseCommand,
-): string {
-  return createHash("sha256")
-    .update(
-      JSON.stringify({
-        source: "self-purchase",
-        clientId: cmd.clientId,
-        packageId: cmd.packageId,
-        branchId: cmd.branchId,
-        ...(cmd.packageFamilyId ? { packageFamilyId: cmd.packageFamilyId } : {}),
-      }),
-    )
-    .digest("hex");
-}
 
 /**
  * Self-purchase of a SessionPackage by an authenticated CLIENT (website/mobile),
@@ -120,10 +109,11 @@ export class InitPackagePurchaseHandler {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly rlsTransaction: RlsTransactionService,
+    private readonly rlsTransaction: TransactionService,
     private readonly pricing: ComputePackagePriceService,
     private readonly moyasar: MoyasarApiClient,
     private readonly nativePayment: InitNativePaymentHandler = undefined!,
+    private readonly packageLedger: PackageLedgerService,
   ) {}
 
   async execute(cmd: InitPackagePurchaseCommand): Promise<InitPackagePurchaseResult>;
@@ -523,8 +513,7 @@ export class InitPackagePurchaseHandler {
 
     try {
       return await this.rlsTransaction.withTransaction(async (tx) => {
-        const purchase = await tx.packagePurchase.create({
-          data: {
+        const purchase = await this.packageLedger.createPackagePurchaseInTx(tx, {
             idempotencyKey: cmd.idempotencyKey,
             requestFingerprint,
             creditSnapshot: creditSnapshot as unknown as Prisma.InputJsonValue,
@@ -541,8 +530,6 @@ export class InitPackagePurchaseHandler {
             // paidAt is required by the schema; it is overwritten with the real
             // settlement time on activation. Stamp init time as a placeholder.
             paidAt: new Date(),
-          },
-          select: { id: true },
         });
 
         const invoice = await tx.invoice.create({
@@ -719,9 +706,7 @@ export class InitPackagePurchaseHandler {
   }
 
   private buildCallbackUrl(purchaseId: string, invoiceId: string): string {
-    const baseUrl =
-      process.env["PUBLIC_WEBSITE_URL"] || "http://localhost:3000";
-    return `${baseUrl}/packages/payment-callback?purchaseId=${purchaseId}&invoiceId=${invoiceId}`;
+    return buildPackagePurchaseCallbackUrl(purchaseId, invoiceId);
   }
 
   private async findHostedInvoice(paymentId: string, gatewayRef: string | null) {
@@ -759,28 +744,14 @@ export class InitPackagePurchaseHandler {
     amountHalalas: number,
     currency: string,
   ): void {
-    if (
-      Math.round(checkout.amount) !== amountHalalas ||
-      checkout.currency.toUpperCase() !== currency.toUpperCase()
-    ) {
-      throw new ConflictException(
-        "Hosted invoice does not match the package payment attempt",
-      );
-    }
+    assertHostedInvoiceMatches(checkout, amountHalalas, currency);
   }
 
   private isPaidCheckoutStatus(status: string): boolean {
-    return ["paid", "completed"].includes(status.toLowerCase());
+    return isPaidCheckoutStatus(status);
   }
 
   private isTerminalFailedCheckoutStatus(status: string): boolean {
-    return [
-      "expired",
-      "failed",
-      "canceled",
-      "cancelled",
-      "voided",
-      "refunded",
-    ].includes(status.toLowerCase());
+    return isTerminalFailedCheckoutStatus(status);
   }
 }

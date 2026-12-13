@@ -552,12 +552,47 @@ describeRealE2e(
         expect(serialized).not.toContain(stored!.webhookSecret!);
       });
 
+      it("POST /settings/sms without replacement credentials preserves configured same-provider credentials", async () => {
+        const configured = await withAuth(ctx.adminToken)(
+          api().post("/api/v1/dashboard/comms/settings/sms"),
+        ).send({
+          provider: "UNIFONIC",
+          senderId: `PRESERVE-${suffix}`,
+          unifonic: { appSid: `preserve-app-${suffix}`, apiKey: `preserve-key-${suffix}` },
+        });
+        expect(configured.status).toBe(200);
+        const before = await prisma.organizationSmsConfig.findFirst();
+        expect(before!.credentialsCiphertext).not.toBeNull();
+        expect(before!.webhookSecret).not.toBeNull();
+
+        const res = await withAuth(ctx.adminToken)(
+          api().post("/api/v1/dashboard/comms/settings/sms"),
+        ).send({ provider: "UNIFONIC", senderId: `UPDATED-${suffix}` });
+
+        expect(res.status).toBe(200);
+        expect(res.body.credentialsConfigured).toBe(true);
+        expect(res.body.senderId).toBe(`UPDATED-${suffix}`);
+        expect(res.body).not.toHaveProperty("credentialsCiphertext");
+        expect(res.body).not.toHaveProperty("webhookSecret");
+        const after = await prisma.organizationSmsConfig.findFirst();
+        expect(after!.provider).toBe("UNIFONIC");
+        expect(after!.senderId).toBe(`UPDATED-${suffix}`);
+        expect(after!.credentialsCiphertext).toBe(before!.credentialsCiphertext);
+        expect(after!.webhookSecret).toBe(before!.webhookSecret);
+      });
+
       it("POST /settings/sms with provider=UNIFONIC but no credentials returns 400 and does NOT mutate the row", async () => {
-        // Snapshot the row BEFORE the rejected POST: the handler must throw
-        // BEFORE encrypting + persisting, so the ciphertext on disk stays
-        // identical to the value from the prior successful upsert.
+        // Establish a credential-free provider independently of earlier tests.
+        // Omitting credentials for an already configured same provider is a
+        // supported update, covered separately above.
+        const reset = await withAuth(ctx.adminToken)(
+          api().post("/api/v1/dashboard/comms/settings/sms"),
+        ).send({ provider: "NONE", senderId: `BEFORE-REJECTION-${suffix}` });
+        expect(reset.status).toBe(200);
         const before = await prisma.organizationSmsConfig.findFirst();
         expect(before).not.toBeNull();
+        expect(before!.provider).toBe("NONE");
+        expect(before!.credentialsCiphertext).toBeNull();
         const beforeCiphertext = before!.credentialsCiphertext;
         const beforeWebhook = before!.webhookSecret;
         const beforeUpdatedAt = before!.updatedAt.getTime();
@@ -584,6 +619,7 @@ describeRealE2e(
         expect(after!.credentialsCiphertext).toBe(beforeCiphertext);
         expect(after!.webhookSecret).toBe(beforeWebhook);
         expect(after!.updatedAt.getTime()).toBe(beforeUpdatedAt);
+        expect(after).toEqual(before);
       });
     });
 
@@ -756,6 +792,16 @@ describeRealE2e(
 
     describe("Authorization: EMPLOYEE (no Setting permission) is rejected with 403", () => {
       it("EMPLOYEE cannot POST /settings/sms (403) — CaslGuard rejects before the handler runs", async () => {
+        const configured = await withAuth(ctx.adminToken)(
+          api().post("/api/v1/dashboard/comms/settings/sms"),
+        ).send({
+          provider: "UNIFONIC",
+          senderId: `AUTHZ-${suffix}`,
+          unifonic: { appSid: `authz-app-${suffix}`, apiKey: `authz-key-${suffix}` },
+        });
+        expect(configured.status).toBe(200);
+        const before = await prisma.organizationSmsConfig.findFirst();
+
         const res = await withAuth(ctx.employeeToken)(
           api().post("/api/v1/dashboard/comms/settings/sms"),
         ).send({ provider: "NONE" });
@@ -763,11 +809,11 @@ describeRealE2e(
         expect(res.status).toBe(403);
         expect(JSON.stringify(res.body)).toMatch(/insufficient|forbidden/i);
 
-        // The DB must NOT have been mutated by the rejected request — the
-        // previous test left provider=UNIFONIC; it must still be UNIFONIC.
+        // The DB must NOT have been mutated by the rejected request.
         const row = await prisma.organizationSmsConfig.findFirst();
         expect(row).not.toBeNull();
         expect(row!.provider).toBe("UNIFONIC");
+        expect(row).toEqual(before);
       });
     });
   },

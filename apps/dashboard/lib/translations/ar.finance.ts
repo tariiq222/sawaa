@@ -87,6 +87,7 @@ export const arFinance: Record<string, string> = {
   "refund.review.title": "طلبات الاسترداد",
   "refund.review.description": "إلغاء الموعد لا يعني إعادة المال. تابع نتيجة كل طلب على حدة.",
   "refund.review.returnedConfirmation": "أؤكد أن المبلغ الموضح أعيد فعليًا إلى العميل.",
+  "refund.review.invalidAmount": "تعذّر التحقق من مبلغ الاسترداد. راجع الطلب قبل المتابعة.",
   "refund.review.recordReturn": "تسجيل إعادة المبلغ",
   "refund.review.approve": "اعتماد الاسترداد عبر بوابة الدفع",
   "refund.review.deny": "رفض طلب الاسترداد",

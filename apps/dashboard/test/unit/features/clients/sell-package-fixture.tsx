@@ -36,7 +36,7 @@ const metadata = {
 const price = { subtotal: 25000, discountAmount: 3000, finalPrice: 22000 }
 const standalone: SessionPackage = {
   ...metadata, ...price, id: "single", vatRate: 0,
-  ownerEmployeeId: null, modelVersion: "LEGACY", discountValue: "0",
+  familyId: null, ownerEmployeeId: null, modelVersion: "LEGACY", discountValue: "0",
   freeValue: 0, fullValue: 25000, groups: [], globalDiscount: { type: "NONE", value: 0 },
 }
 // This is the list-family wire shape: no flattened prices on the option.

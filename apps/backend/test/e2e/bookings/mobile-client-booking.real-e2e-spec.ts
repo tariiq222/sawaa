@@ -19,7 +19,8 @@
  *     different client sessions MUST NOT see each other's bookings
  *     (P1 ownership-isolation property).
  *   - GET /:id returns the row only for its owner; another client's token
- *     on the same id is denied (403) — the handler's documented contract.
+ *     on the same id receives the same 404 as an unknown id, without
+ *     confirming whether the booking exists.
  *   - Cancel + Reschedule + Rate transitions write the right status
  *     transitions into BookingStatusLog; failure paths (state-machine
  *     conflict, invalid slot, non-completed rating) reject with the
@@ -95,6 +96,58 @@ describeRealE2e(
     const api = () => request(app.getHttpServer());
     const withClient = (token: string) => (req: request.Test) =>
       req.set("Authorization", `Bearer ${token}`);
+
+    async function expectPrivateOwnedRead(
+      row: Record<string, unknown>,
+      clientId: string,
+    ) {
+      // The canonical client DTO deliberately omits clientId and staff data.
+      // Prove ownership from persisted rows rather than asking the API to
+      // expose an identity field solely for this assertion.
+      expect(row.id).toEqual(expect.any(String));
+      const persisted = await prisma.booking.findUnique({
+        where: { id: row.id as string },
+      });
+      expect(persisted).not.toBeNull();
+      expect(persisted!.clientId).toBe(clientId);
+      for (const field of [
+        "clientId", "client", "notes", "cancelNotes", "source",
+        "lateEntryRecordedAt", "lateEntryRecordedBy", "isHistoricalImport",
+      ]) {
+        expect(row).not.toHaveProperty(field);
+      }
+      // Legacy host-link keys remain for shipped apps, with no privilege URL.
+      expect(row.zoomHostUrl).toBeNull();
+      expect(row.zoomStartUrl).toBeNull();
+      expect(row.employee).not.toHaveProperty("email");
+      expect(row.employee).not.toHaveProperty("phone");
+      expect(row.employee).not.toHaveProperty("userId");
+    }
+
+    function notFoundResponse(body: Record<string, unknown>, attemptedId: string) {
+      // Only request metadata and the caller-supplied id may differ. Comparing
+      // the remaining complete envelope catches ownership/existence hints.
+      const { timestamp, requestId, ...stable } = body;
+      expect(timestamp).toEqual(expect.any(String));
+      if (requestId !== undefined) expect(requestId).toEqual(expect.any(String));
+      expect(stable.statusCode).toBe(404);
+      return JSON.parse(JSON.stringify(stable).replaceAll(attemptedId, "<booking-id>"));
+    }
+
+    async function bookingMutationState(bookingId: string) {
+      const [booking, logs, invoices, outbox, zoomSyncs] = await Promise.all([
+        prisma.booking.findUnique({ where: { id: bookingId } }),
+        prisma.bookingStatusLog.findMany({ where: { bookingId }, orderBy: { id: "asc" } }),
+        prisma.invoice.findMany({
+          where: { bookingId },
+          include: { payments: { orderBy: { id: "asc" } } },
+          orderBy: { id: "asc" },
+        }),
+        prisma.outboxEvent.findMany({ where: { aggregateId: bookingId }, orderBy: { id: "asc" } }),
+        prisma.bookingZoomSync.findMany({ where: { bookingId }, orderBy: { id: "asc" } }),
+      ]);
+      return { booking, logs, invoices, outbox, zoomSyncs };
+    }
 
     // ── Setup / teardown ─────────────────────────────────────────────────────
 
@@ -559,6 +612,15 @@ describeRealE2e(
         expect(createA.status).toBe(201);
         clientAFirstBookingId = createA.body.id as string;
         ctx.bookingIds.push(clientAFirstBookingId);
+        await prisma.booking.update({
+          where: { id: clientAFirstBookingId },
+          data: {
+            notes: tag("private-client-a-notes"),
+            cancelNotes: tag("private-client-a-cancel-notes"),
+            zoomHostUrl: `https://zoom.test/${tag("private-client-a-host")}`,
+            zoomStartUrl: `https://zoom.test/${tag("private-client-a-start")}`,
+          },
+        });
 
         const targetB = nextUtcDayAt(new Date().getUTCDay(), 16, 0, 4);
         const createB = await withClient(ctx.clientBToken)(
@@ -572,6 +634,15 @@ describeRealE2e(
         expect(createB.status).toBe(201);
         clientBFirstBookingId = createB.body.id as string;
         ctx.bookingIds.push(clientBFirstBookingId);
+        await prisma.booking.update({
+          where: { id: clientBFirstBookingId },
+          data: {
+            notes: tag("private-client-b-notes"),
+            cancelNotes: tag("private-client-b-cancel-notes"),
+            zoomHostUrl: `https://zoom.test/${tag("private-client-b-host")}`,
+            zoomStartUrl: `https://zoom.test/${tag("private-client-b-start")}`,
+          },
+        });
       });
 
       it("clientA's list returns only clientA bookings (no leakage from clientB)", async () => {
@@ -583,9 +654,8 @@ describeRealE2e(
         expect(Array.isArray(res.body.items)).toBe(true);
         expect(res.body.items.length).toBeGreaterThan(0);
 
-        // Every row must be owned by clientA.
         for (const row of res.body.items) {
-          expect(row.clientId).toBe(ctx.clientAId);
+          await expectPrivateOwnedRead(row, ctx.clientAId);
         }
         // clientA's own booking is present.
         const ids = res.body.items.map((r: { id: string }) => r.id);
@@ -601,8 +671,9 @@ describeRealE2e(
 
         expect(res.status).toBe(200);
         expect(Array.isArray(res.body.items)).toBe(true);
+        expect(res.body.items.length).toBeGreaterThan(0);
         for (const row of res.body.items) {
-          expect(row.clientId).toBe(ctx.clientBId);
+          await expectPrivateOwnedRead(row, ctx.clientBId);
         }
         const ids = res.body.items.map((r: { id: string }) => r.id);
         expect(ids).toContain(clientBFirstBookingId);
@@ -620,33 +691,44 @@ describeRealE2e(
         const list = await withClient(ctx.clientAToken)(
           api().get("/api/v1/mobile/client/bookings"),
         ).query({ limit: 1 });
+        expect(list.status).toBe(200);
+        expect(list.body.items).toHaveLength(1);
         const ownBookingId = list.body.items[0].id as string;
+        await expectPrivateOwnedRead(list.body.items[0], ctx.clientAId);
 
         const res = await withClient(ctx.clientAToken)(
           api().get(`/api/v1/mobile/client/bookings/${ownBookingId}`),
         );
         expect(res.status).toBe(200);
         expect(res.body.id).toBe(ownBookingId);
-        expect(res.body.clientId).toBe(ctx.clientAId);
+        await expectPrivateOwnedRead(res.body, ctx.clientAId);
       });
 
-      it("denies a different authenticated client from reading the row (403)", async () => {
-        // SECURITY (P1): clientB must NOT be able to read clientA's
-        // booking by id. GetBookingHandler throws ForbiddenException when
-        // query.clientId !== booking.clientId. The test asserts the
-        // SECURE behaviour the handler documents.
+      it("hides another client's booking with the same 404 as an unknown id", async () => {
+        // Ownership failures deliberately reveal no booking-existence signal.
         const list = await withClient(ctx.clientAToken)(
           api().get("/api/v1/mobile/client/bookings"),
         ).query({ limit: 1 });
+        expect(list.status).toBe(200);
+        expect(list.body.items).toHaveLength(1);
         const clientABookingId = list.body.items[0].id as string;
+        await expectPrivateOwnedRead(list.body.items[0], ctx.clientAId);
 
         const res = await withClient(ctx.clientBToken)(
           api().get(`/api/v1/mobile/client/bookings/${clientABookingId}`),
         );
-        expect(res.status).toBe(403);
+        expect(res.status).toBe(404);
         expect(res.body).not.toHaveProperty("id");
         expect(res.body).not.toHaveProperty("clientId");
         expect(res.body).not.toHaveProperty("scheduledAt");
+        const unknownId = randomUUID();
+        const unknown = await withClient(ctx.clientBToken)(
+          api().get(`/api/v1/mobile/client/bookings/${unknownId}`),
+        );
+        expect(unknown.status).toBe(404);
+        expect(notFoundResponse(res.body, clientABookingId)).toEqual(
+          notFoundResponse(unknown.body, unknownId),
+        );
       });
 
       it("returns 404 for a UUID that does not match any booking", async () => {
@@ -707,10 +789,7 @@ describeRealE2e(
         expect(log!.reason).toBe("CLIENT_REQUESTED");
       });
 
-      it("denies a different authenticated client from cancelling the row (403)", async () => {
-        // SECURITY (P1): clientB must NOT cancel clientA's booking. The
-        // handler throws ForbiddenException when source='client' AND
-        // booking.clientId !== cmd.clientId.
+      it("hides foreign and unknown bookings on cancel (404) without any mutation", async () => {
         const target = nextUtcDayAt(new Date().getUTCDay(), 11, 0);
         const create = await withClient(ctx.clientAToken)(
           api().post("/api/v1/mobile/client/bookings"),
@@ -727,19 +806,27 @@ describeRealE2e(
           where: { id: bookingId },
           data: { status: "CONFIRMED" },
         });
+        const before = await bookingMutationState(bookingId);
+        expect(before.booking!.clientId).toBe(ctx.clientAId);
+        const payload = { reason: "CLIENT_REQUESTED", acceptedRefundTerms: true, quoteToken: "a".repeat(64) };
 
         const res = await withClient(ctx.clientBToken)(
           api().patch(`/api/v1/mobile/client/bookings/${bookingId}/cancel`),
-        ).send({ reason: "CLIENT_REQUESTED", acceptedRefundTerms: true, quoteToken: "a".repeat(64) });
+        ).send(payload);
 
-        expect(res.status).toBe(403);
-        expect(res.body.message ?? "").toMatch(/own this booking/i);
-
-        // The booking must NOT be cancelled by the rejected request.
-        const after = await prisma.booking.findUnique({
-          where: { id: bookingId },
-        });
-        expect(after!.status).toBe("CONFIRMED");
+        expect(res.status).toBe(404);
+        expect(await bookingMutationState(bookingId)).toEqual(before);
+        const unknownId = randomUUID();
+        const unknownBefore = await bookingMutationState(unknownId);
+        const unknown = await withClient(ctx.clientBToken)(
+          api().patch(`/api/v1/mobile/client/bookings/${unknownId}/cancel`),
+        ).send(payload);
+        expect(unknown.status).toBe(404);
+        expect(notFoundResponse(res.body, bookingId)).toEqual(
+          notFoundResponse(unknown.body, unknownId),
+        );
+        expect(await bookingMutationState(unknownId)).toEqual(unknownBefore);
+        expect(await bookingMutationState(bookingId)).toEqual(before);
       });
 
       it("rejects cancelling an already-cancelled booking with 400 (state machine)", async () => {
@@ -859,10 +946,7 @@ describeRealE2e(
         expect(after!.scheduledAt.toISOString()).toBe(target.toISOString());
       });
 
-      it("denies a different authenticated client from rescheduling the row (403)", async () => {
-        // SECURITY (P1): clientB must NOT reschedule clientA's booking.
-        // The handler throws ForbiddenException when
-        // booking.clientId !== cmd.clientId.
+      it("hides foreign and unknown bookings on reschedule (404) without any mutation", async () => {
         const target = nextUtcDayAt(new Date().getUTCDay(), 18, 0);
         const create = await withClient(ctx.clientAToken)(
           api().post("/api/v1/mobile/client/bookings"),
@@ -879,22 +963,27 @@ describeRealE2e(
           where: { id: bookingId },
           data: { status: "CONFIRMED" },
         });
+        const before = await bookingMutationState(bookingId);
+        expect(before.booking!.clientId).toBe(ctx.clientAId);
 
         const newTime = nextUtcDayAt(new Date().getUTCDay(), 19, 0, 7);
         const res = await withClient(ctx.clientBToken)(
           api().patch(`/api/v1/mobile/client/bookings/${bookingId}/reschedule`),
         ).send({ newScheduledAt: newTime.toISOString() });
 
-        expect(res.status).toBe(403);
-        expect(res.body.message ?? "").toMatch(
-          /do not own this booking|not your booking/i,
+        expect(res.status).toBe(404);
+        expect(await bookingMutationState(bookingId)).toEqual(before);
+        const unknownId = randomUUID();
+        const unknownBefore = await bookingMutationState(unknownId);
+        const unknown = await withClient(ctx.clientBToken)(
+          api().patch(`/api/v1/mobile/client/bookings/${unknownId}/reschedule`),
+        ).send({ newScheduledAt: newTime.toISOString() });
+        expect(unknown.status).toBe(404);
+        expect(notFoundResponse(res.body, bookingId)).toEqual(
+          notFoundResponse(unknown.body, unknownId),
         );
-
-        // scheduledAt MUST NOT have moved.
-        const after = await prisma.booking.findUnique({
-          where: { id: bookingId },
-        });
-        expect(after!.scheduledAt.toISOString()).toBe(target.toISOString());
+        expect(await bookingMutationState(unknownId)).toEqual(unknownBefore);
+        expect(await bookingMutationState(bookingId)).toEqual(before);
       });
 
       it("rejects a 4th reschedule when the per-booking limit is already reached (400)", async () => {

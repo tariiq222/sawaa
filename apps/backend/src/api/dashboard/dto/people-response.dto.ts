@@ -1,4 +1,5 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
+import { EmployeeGender, EmploymentType, OnboardingStatus } from '@prisma/client';
 
 // ── Client ─────────────────────────────────────────────────────────────────
 
@@ -17,24 +18,25 @@ export class ClientBookingSummaryDto {
   status!: 'PENDING' | 'PENDING_GROUP_FILL' | 'AWAITING_PAYMENT' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW' | 'EXPIRED' | 'CANCEL_REQUESTED' | 'DEPOSIT_PAID';
 }
 
-export class ClientResponseDto {
+/**
+ * Client record as seen by an EMPLOYEE-role caller of GET list/detail: exactly
+ * the keys `serializeEmployeeClient` emits (modules/people/clients/client.serializer.ts).
+ * Medical, identity, consent and auth-state fields are deliberately withheld.
+ * The name avoids `EmployeeClientResponseDto`, which the mobile employee API
+ * already registers as a different OpenAPI schema.
+ */
+export class EmployeeScopedClientResponseDto {
   @ApiProperty({ description: 'Client UUID', example: '00000000-0000-0000-0000-000000000000' })
   id!: string;
 
   @ApiProperty({ description: 'Sequential client reference', example: 1024 })
   ref!: number;
 
-  @ApiProperty({ description: 'Linked user UUID', type: String, example: '00000000-0000-0000-0000-000000000001', nullable: true })
-  userId!: string | null;
-
   @ApiProperty({ description: 'Full display name', example: 'Sara Al-Harbi' })
   name!: string;
 
   @ApiProperty({ description: 'First name', type: String, example: 'Sara', nullable: true })
   firstName!: string | null;
-
-  @ApiProperty({ description: 'Middle name', type: String, example: 'Ali', nullable: true })
-  middleName!: string | null;
 
   @ApiProperty({ description: 'Last name', type: String, example: 'Al-Harbi', nullable: true })
   lastName!: string | null;
@@ -45,17 +47,51 @@ export class ClientResponseDto {
   @ApiProperty({ description: 'Email address', type: String, example: 'sara@example.com', nullable: true })
   email!: string | null;
 
-  @ApiProperty({ description: 'Email verification timestamp', type: String, format: 'date-time', example: '2026-01-01T00:00:00.000Z', nullable: true })
-  emailVerified!: Date | null;
-
-  @ApiProperty({ description: 'Phone verification timestamp', type: String, format: 'date-time', example: '2026-01-01T00:00:00.000Z', nullable: true })
-  phoneVerified!: Date | null;
-
   @ApiProperty({ description: 'Date of birth (ISO 8601)', type: String, format: 'date-time', example: '1990-06-15T00:00:00.000Z', nullable: true })
   dateOfBirth!: Date | null;
 
   @ApiProperty({ description: 'Gender (lowercase)', example: 'female', enum: ['male', 'female'], nullable: true })
   gender!: 'male' | 'female' | null;
+
+  @ApiProperty({ description: 'Avatar image URL', type: String, example: 'https://cdn.example.com/avatars/sara.jpg', nullable: true })
+  avatarUrl!: string | null;
+
+  @ApiProperty({ description: 'Account type', example: 'full', enum: ['full', 'walk_in'] })
+  accountType!: 'full' | 'walk_in';
+
+  @ApiProperty({ description: 'Whether the account is active', example: true })
+  isActive!: boolean;
+
+  @ApiProperty({ description: 'Most recent past booking (populated for list results; null on detail, create and update)', type: ClientBookingSummaryDto, nullable: true })
+  lastBooking!: ClientBookingSummaryDto | null;
+
+  @ApiProperty({ description: 'Next future booking (populated for list results; null on detail, create and update)', type: ClientBookingSummaryDto, nullable: true })
+  nextBooking!: ClientBookingSummaryDto | null;
+
+  @ApiProperty({ description: 'Creation timestamp', example: '2026-01-01T00:00:00.000Z' })
+  createdAt!: Date;
+
+  @ApiProperty({ description: 'Last update timestamp', example: '2026-01-01T00:00:00.000Z' })
+  updatedAt!: Date;
+}
+
+/**
+ * Full client record (`serializeClient`): the employee-scoped fields plus the
+ * staff-only ones. Returned to every non-EMPLOYEE caller, and by create and
+ * update for all callers.
+ */
+export class ClientResponseDto extends EmployeeScopedClientResponseDto {
+  @ApiProperty({ description: 'Linked user UUID', type: String, example: '00000000-0000-0000-0000-000000000001', nullable: true })
+  userId!: string | null;
+
+  @ApiProperty({ description: 'Middle name', type: String, example: 'Ali', nullable: true })
+  middleName!: string | null;
+
+  @ApiProperty({ description: 'Email verification timestamp', type: String, format: 'date-time', example: '2026-01-01T00:00:00.000Z', nullable: true })
+  emailVerified!: Date | null;
+
+  @ApiProperty({ description: 'Phone verification timestamp', type: String, format: 'date-time', example: '2026-01-01T00:00:00.000Z', nullable: true })
+  phoneVerified!: Date | null;
 
   @ApiProperty({ description: 'Nationality', type: String, example: 'Saudi', nullable: true })
   nationality!: string | null;
@@ -78,23 +114,14 @@ export class ClientResponseDto {
   @ApiProperty({ description: 'Chronic conditions', type: String, example: 'Type 2 Diabetes', nullable: true })
   chronicConditions!: string | null;
 
-  @ApiProperty({ description: 'Avatar image URL', type: String, example: 'https://cdn.example.com/avatars/sara.jpg', nullable: true })
-  avatarUrl!: string | null;
-
   @ApiProperty({ description: 'Internal notes about the client', type: String, example: 'Prefers morning appointments', nullable: true })
   notes!: string | null;
 
   @ApiProperty({ description: 'Acquisition source (uppercase)', enum: ['WALK_IN', 'ONLINE', 'REFERRAL', 'WHATSAPP'], example: 'WALK_IN' })
   source!: 'WALK_IN' | 'ONLINE' | 'REFERRAL' | 'WHATSAPP';
 
-  @ApiProperty({ description: 'Account type', example: 'full', enum: ['full', 'walk_in'] })
-  accountType!: 'full' | 'walk_in';
-
   @ApiProperty({ description: 'Account claim timestamp', type: String, format: 'date-time', example: '2026-01-01T00:00:00.000Z', nullable: true })
   claimedAt!: Date | null;
-
-  @ApiProperty({ description: 'Whether the account is active', example: true })
-  isActive!: boolean;
 
   @ApiProperty({ description: 'Soft deletion timestamp', type: String, format: 'date-time', example: null, nullable: true })
   deletedAt!: Date | null;
@@ -113,19 +140,21 @@ export class ClientResponseDto {
 
   @ApiProperty({ description: 'Accepted privacy consent version', type: String, example: '2026-01', nullable: true })
   consentVersion!: string | null;
-
-  @ApiProperty({ description: 'Most recent past booking (populated for list results)', type: ClientBookingSummaryDto, nullable: true })
-  lastBooking!: ClientBookingSummaryDto | null;
-
-  @ApiProperty({ description: 'Next future booking (populated for list results)', type: ClientBookingSummaryDto, nullable: true })
-  nextBooking!: ClientBookingSummaryDto | null;
-
-  @ApiProperty({ description: 'Creation timestamp', example: '2026-01-01T00:00:00.000Z' })
-  createdAt!: Date;
-
-  @ApiProperty({ description: 'Last update timestamp', example: '2026-01-01T00:00:00.000Z' })
-  updatedAt!: Date;
 }
+
+/**
+ * GET clients and GET clients/:id return one of two shapes depending on the
+ * caller's role: EMPLOYEE gets `EmployeeScopedClientResponseDto`
+ * (`serializeEmployeeClient`), every other role gets `ClientResponseDto`
+ * (`serializeClient`). See modules/people/clients/client.serializer.ts.
+ */
+export type ClientReadResponseDto = ClientResponseDto | EmployeeScopedClientResponseDto;
+export const CLIENT_READ_SCHEMA = {
+  oneOf: [
+    { $ref: getSchemaPath(ClientResponseDto) },
+    { $ref: getSchemaPath(EmployeeScopedClientResponseDto) },
+  ],
+};
 
 export class CreateClientResponseDto extends ClientResponseDto {
   @ApiProperty({ description: 'Whether an existing client was returned by phone deduplication', example: false })
@@ -134,57 +163,95 @@ export class CreateClientResponseDto extends ClientResponseDto {
 
 // ── Employee ────────────────────────────────────────────────────────────────
 
+/**
+ * Employee READ projection produced by `mapEmployeeRow`
+ * (modules/people/employees/employee-row.mapper.ts) for GET list/detail. Every
+ * property is always emitted; `avatarUrl` is replaced with a readable signed
+ * URL by the handlers.
+ */
 export class EmployeeResponseDto {
-  @ApiPropertyOptional({ description: 'Public directory slug', type: String, nullable: true })
-  slug?: string | null;
+  @ApiProperty({ description: 'Public directory slug', type: String, nullable: true, example: null })
+  slug!: string | null;
 
-  @ApiPropertyOptional({ description: 'Whether the employee is published in the directory' })
-  isPublic?: boolean;
+  @ApiProperty({ description: 'Whether the employee is published in the directory', example: false })
+  isPublic!: boolean;
 
-  @ApiPropertyOptional({ description: 'Public biography in Arabic', type: String, nullable: true })
-  publicBioAr?: string | null;
+  @ApiProperty({ description: 'Public biography in Arabic', type: String, nullable: true, example: null })
+  publicBioAr!: string | null;
 
-  @ApiPropertyOptional({ description: 'Public biography in English', type: String, nullable: true })
-  publicBioEn?: string | null;
+  @ApiProperty({ description: 'Public biography in English', type: String, nullable: true, example: null })
+  publicBioEn!: string | null;
 
-  @ApiPropertyOptional({ description: 'Readable selected public portrait URL', type: String, nullable: true })
-  publicImageUrl?: string | null;
+  @ApiProperty({ description: 'Readable selected public portrait URL', type: String, nullable: true, example: null })
+  publicImageUrl!: string | null;
 
   @ApiProperty({ description: 'Employee UUID', example: '00000000-0000-0000-0000-000000000000' })
   id!: string;
 
-  @ApiPropertyOptional({ description: 'Linked user UUID', example: '00000000-0000-0000-0000-000000000000', nullable: true })
+  @ApiProperty({ type: 'integer', description: 'Sequential employee reference', example: 1024 })
+  ref!: number;
+
+  @ApiProperty({ description: 'Linked user UUID', type: String, example: '00000000-0000-0000-0000-000000000000', nullable: true })
   userId!: string | null;
 
   @ApiProperty({ description: 'Full display name', example: 'Dr. Khalid Al-Otaibi' })
   name!: string;
 
-  @ApiPropertyOptional({ description: 'Arabic name', example: 'خالد العتيبي', nullable: true })
+  @ApiProperty({ description: 'Arabic name', type: String, example: 'خالد العتيبي', nullable: true })
   nameAr!: string | null;
 
-  @ApiPropertyOptional({ description: 'English name', example: 'Khalid Al-Otaibi', nullable: true })
+  @ApiProperty({ description: 'English name', type: String, example: 'Khalid Al-Otaibi', nullable: true })
   nameEn!: string | null;
 
-  @ApiPropertyOptional({ description: 'Job title', example: 'Senior Therapist', nullable: true })
+  @ApiProperty({ description: 'Job title', type: String, example: 'Senior Therapist', nullable: true })
   title!: string | null;
 
-  @ApiPropertyOptional({ description: 'Specialty label', example: 'Family Therapy', nullable: true })
+  @ApiProperty({ description: 'Specialty label', type: String, example: 'Family Therapy', nullable: true })
   specialty!: string | null;
 
-  @ApiPropertyOptional({ description: 'Phone number', example: '+966501234567', nullable: true })
+  @ApiProperty({ description: 'Specialty label in Arabic', type: String, nullable: true, example: 'علاج أسري' })
+  specialtyAr!: string | null;
+
+  @ApiProperty({ description: 'Gender (uppercase enum)', enum: ['MALE', 'FEMALE'], nullable: true, example: 'MALE' })
+  gender!: EmployeeGender | null;
+
+  @ApiProperty({ description: 'Short biography in English', type: String, nullable: true, example: 'Family therapist with 10 years of experience.' })
+  bio!: string | null;
+
+  @ApiProperty({ description: 'Short biography in Arabic', type: String, nullable: true, example: 'معالج أسري بخبرة 10 سنوات.' })
+  bioAr!: string | null;
+
+  @ApiProperty({ description: 'Education details in English', type: String, nullable: true, example: 'King Saud University' })
+  education!: string | null;
+
+  @ApiProperty({ description: 'Education details in Arabic', type: String, nullable: true, example: 'جامعة الملك سعود' })
+  educationAr!: string | null;
+
+  @ApiProperty({ type: 'integer', nullable: true, description: 'Years of experience', example: 8 })
+  experience!: number | null;
+
+  @ApiProperty({ description: 'Phone number', type: String, example: '+966501234567', nullable: true })
   phone!: string | null;
 
-  @ApiPropertyOptional({ description: 'Email address', example: 'khalid@example.com', nullable: true })
+  @ApiProperty({ description: 'Email address', type: String, example: 'khalid@example.com', nullable: true })
   email!: string | null;
 
-  @ApiPropertyOptional({ description: 'Avatar URL', example: 'https://cdn.example.com/avatars/khalid.jpg', nullable: true })
+  @ApiProperty({ description: 'Avatar URL', type: String, example: 'https://cdn.example.com/avatars/khalid.jpg', nullable: true })
   avatarUrl!: string | null;
 
-  @ApiProperty({ description: 'Employment type', example: 'FULL_TIME' })
-  employmentType!: string;
+  @ApiProperty({
+    description: 'Employment type',
+    enum: Object.values(EmploymentType),
+    example: 'FULL_TIME',
+  })
+  employmentType!: EmploymentType;
 
-  @ApiProperty({ description: 'Onboarding status', example: 'COMPLETED' })
-  onboardingStatus!: string;
+  @ApiProperty({
+    description: 'Onboarding status',
+    enum: Object.values(OnboardingStatus),
+    example: 'COMPLETED',
+  })
+  onboardingStatus!: OnboardingStatus;
 
   @ApiProperty({ description: 'Whether the employee is active', example: true })
   isActive!: boolean;
@@ -193,7 +260,7 @@ export class EmployeeResponseDto {
   isAcceptingBookings!: boolean;
 
 
-  @ApiProperty({ description: 'Average rating (0–5)', example: 4.7, nullable: true })
+  @ApiProperty({ description: 'Average rating (0–5)', type: Number, example: 4.7, nullable: true })
   averageRating!: number | null;
 
   @ApiProperty({ description: 'Total rating count', example: 32 })
@@ -207,6 +274,21 @@ export class EmployeeResponseDto {
 
   @ApiProperty({ description: 'Assigned service UUIDs', type: [String] })
   serviceIds!: string[];
+
+  @ApiProperty({
+    type: 'array',
+    description: 'Active weekly availability windows, ordered by day',
+    items: {
+      type: 'object',
+      properties: {
+        dayOfWeek: { type: 'integer', minimum: 0, maximum: 6, example: 1 },
+        startTime: { type: 'string', example: '09:00' },
+        endTime: { type: 'string', example: '17:00' },
+        isActive: { type: 'boolean', example: true },
+      },
+    },
+  })
+  availability!: Array<{ dayOfWeek: number; startTime: string; endTime: string; isActive: boolean }>;
 
   @ApiProperty({ description: 'Creation timestamp', example: '2026-01-01T00:00:00.000Z' })
   createdAt!: Date;
@@ -238,18 +320,18 @@ export class ListMetaDto {
 }
 
 export class PaginatedClientsDto {
-  @ApiProperty({ type: [ClientResponseDto] })
-  items!: ClientResponseDto[];
+  @ApiProperty({ type: 'array', items: CLIENT_READ_SCHEMA, description: 'Clients on the requested page' })
+  items!: ClientReadResponseDto[];
 
-  @ApiProperty({ type: ListMetaDto })
+  @ApiProperty({ type: ListMetaDto, description: 'Pagination metadata for the full result set' })
   meta!: ListMetaDto;
 }
 
 export class PaginatedEmployeesDto {
-  @ApiProperty({ type: [EmployeeResponseDto] })
+  @ApiProperty({ type: [EmployeeResponseDto], description: 'Employees on the requested page' })
   items!: EmployeeResponseDto[];
 
-  @ApiProperty({ type: ListMetaDto })
+  @ApiProperty({ type: ListMetaDto, description: 'Pagination metadata for the full result set' })
   meta!: ListMetaDto;
 }
 
@@ -265,7 +347,7 @@ export class EmployeeStatsResponseDto {
   @ApiProperty({ description: 'Inactive employee count', example: 3 })
   inactive!: number;
 
-  @ApiPropertyOptional({ description: 'Average rating across all employees', example: 4.5, nullable: true })
+  @ApiProperty({ description: 'Average rating across all employees', type: Number, example: 4.5, nullable: true })
   avgRating!: number | null;
 }
 

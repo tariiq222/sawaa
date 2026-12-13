@@ -1,12 +1,15 @@
+import { createPrismaMock } from '../../../../test/factories';
 import { Test, TestingModule } from '@nestjs/testing';
 import { UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { Request } from 'express';
 import { OtpPurpose, OtpChannel } from '@prisma/client';
-import { PrismaService } from '../../../infrastructure/database';
+import { PrismaService, TransactionService } from '../../../infrastructure/database';
 import { OtpSessionService } from '../otp/otp-session.service';
 import { ClientTokenService } from '../shared/client-token.service';
 import { PasswordService } from '../shared/password.service';
 import { RegisterHandler } from './register.handler';
+import { CLIENT_ACCOUNT_STORE } from '../../../common/contracts/client-account.contract';
+import { PgClientAccountStore } from '../../../modules/people/clients/client-account.store';
 import { PRIVACY_POLICY_VERSION } from './consent.constants';
 
 function mockRequest(authHeader?: string): Partial<Request> {
@@ -26,9 +29,8 @@ describe('RegisterHandler', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         RegisterHandler,
-        { provide: PrismaService, useValue: {
-          client: { findFirst: jest.fn(), update: jest.fn(), create: jest.fn() },
-        } },
+        { provide: PrismaService, useValue: createPrismaMock({ client: { findFirst: null, update: {}, create: {} } }) },
+        { provide: TransactionService, useFactory: (db: PrismaService) => new TransactionService(db), inject: [PrismaService] },
         { provide: OtpSessionService, useValue: {
           verifySession: jest.fn(),
         } },
@@ -38,6 +40,7 @@ describe('RegisterHandler', () => {
         { provide: PasswordService, useValue: {
           hash: jest.fn(),
         } },
+        { provide: CLIENT_ACCOUNT_STORE, useValue: new PgClientAccountStore() },
       ],
     }).compile();
 
@@ -90,6 +93,7 @@ describe('RegisterHandler', () => {
     }, { channel: 'web' });
     expect(result.accessToken).toBe('at');
     expect(prisma.client.create).toHaveBeenCalled();
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     const createData = prisma.client.create.mock.calls[0][0].data;
     expect(createData.email).toBe('a@b.com');
     expect(createData.phone).toBeNull();

@@ -63,6 +63,11 @@ describeRealE2e('finance/bookings read-only audit (real database)', () => {
       INSERT INTO "Employee" ("id", "name", "createdAt", "updatedAt") VALUES (${employeeId}, ${'R1 audit synthetic employee'}, ${NOW}, ${NOW})
     `);
 
+    // Keep the 105 independent records required for pagination, but avoid
+    // 315 sequential round trips before the audit starts.
+    const bookings: Prisma.Sql[] = [];
+    const invoices: Prisma.Sql[] = [];
+    const payments: Prisma.Sql[] = [];
     for (let index = 0; index < 105; index += 1) {
       const bookingId = `${PREFIX}over_booking_${String(index).padStart(3, '0')}`;
       const invoiceId = `${PREFIX}over_invoice_${String(index).padStart(3, '0')}`;
@@ -70,19 +75,22 @@ describeRealE2e('finance/bookings read-only audit (real database)', () => {
       bookingIds.push(bookingId);
       invoiceIds.push(invoiceId);
       paymentIds.push(paymentId);
-      await prisma.$executeRaw(Prisma.sql`
-        INSERT INTO "Booking" ("id", "branchId", "clientId", "employeeId", "deliveryType", "scheduledAt", "endsAt", "durationMins", "price", "bookingNumber", "status", "bookingType", "source", "createdAt", "updatedAt")
-        VALUES (${bookingId}, ${`${PREFIX}branch`}, ${clientId}, ${employeeId}, 'IN_PERSON', ${new Date(NOW.getTime() + index * 7200000)}, ${new Date(NOW.getTime() + index * 7200000 + 3600000)}, 60, 1, ${900000 + index}, 'CONFIRMED', 'INDIVIDUAL', 'RECEPTION', ${NOW}, ${NOW})
-      `);
-      await prisma.$executeRaw(Prisma.sql`
-        INSERT INTO "Invoice" ("id", "branchId", "clientId", "employeeId", "bookingId", "subtotal", "vatAmt", "total", "status", "createdAt", "updatedAt")
-        VALUES (${invoiceId}, ${`${PREFIX}branch`}, ${clientId}, ${employeeId}, ${bookingId}, 1, 0, 1, 'ISSUED', ${NOW}, ${NOW})
-      `);
-      await prisma.$executeRaw(Prisma.sql`
-        INSERT INTO "Payment" ("id", "invoiceId", "amount", "method", "status", "createdAt", "updatedAt")
-        VALUES (${paymentId}, ${invoiceId}, 2, 'CASH', 'COMPLETED', ${NOW}, ${NOW})
-      `);
+      bookings.push(Prisma.sql`(${bookingId}, ${`${PREFIX}branch`}, ${clientId}, ${employeeId}, 'IN_PERSON', ${new Date(NOW.getTime() + index * 7200000)}, ${new Date(NOW.getTime() + index * 7200000 + 3600000)}, 60, 1, ${900000 + index}, 'CONFIRMED', 'INDIVIDUAL', 'RECEPTION', ${NOW}, ${NOW})`);
+      invoices.push(Prisma.sql`(${invoiceId}, ${`${PREFIX}branch`}, ${clientId}, ${employeeId}, ${bookingId}, 1, 0, 1, 'ISSUED', ${NOW}, ${NOW})`);
+      payments.push(Prisma.sql`(${paymentId}, ${invoiceId}, 2, 'CASH', 'COMPLETED', ${NOW}, ${NOW})`);
     }
+    await prisma.$executeRaw(Prisma.sql`
+      INSERT INTO "Booking" ("id", "branchId", "clientId", "employeeId", "deliveryType", "scheduledAt", "endsAt", "durationMins", "price", "bookingNumber", "status", "bookingType", "source", "createdAt", "updatedAt")
+      VALUES ${Prisma.join(bookings)}
+    `);
+    await prisma.$executeRaw(Prisma.sql`
+      INSERT INTO "Invoice" ("id", "branchId", "clientId", "employeeId", "bookingId", "subtotal", "vatAmt", "total", "status", "createdAt", "updatedAt")
+      VALUES ${Prisma.join(invoices)}
+    `);
+    await prisma.$executeRaw(Prisma.sql`
+      INSERT INTO "Payment" ("id", "invoiceId", "amount", "method", "status", "createdAt", "updatedAt")
+      VALUES ${Prisma.join(payments)}
+    `);
 
     const packageInvoice = `${PREFIX}package_invoice`;
     const packagePayment = `${PREFIX}package_payment`;
@@ -209,12 +217,13 @@ describeRealE2e('finance/bookings read-only audit (real database)', () => {
     const pages: FinanceBookingsAuditPage[] = [];
     let cursors;
     let completedCategories: FinanceBookingsAuditPage['completedCategories'] = [];
-    for (let pageNumber = 0; pageNumber < 8; pageNumber += 1) {
+    while (true) {
       const page = await auditFinanceBookings(prisma, {
         batchSize: 100, cursors, completedCategories, now: NOW,
       });
       pages.push(page);
       if (page.nextCompletedCategories.length === 6) break;
+      expect([page.nextCursors, page.nextCompletedCategories]).not.toEqual([cursors, completedCategories]);
       cursors = page.nextCursors;
       completedCategories = page.nextCompletedCategories;
     }
@@ -224,12 +233,19 @@ describeRealE2e('finance/bookings read-only audit (real database)', () => {
     expect(pages.length).toBeGreaterThan(1);
     const findings = pages.flatMap((page) => page.findings);
     expect(new Set(findings.map((finding) => finding.evidenceId)).size).toBe(findings.length);
-    expect(findings.filter((finding) => finding.category === 'INVOICE_OVER_COLLECTION')).toHaveLength(106);
+    // The real-e2e database may include earlier suites' rows. Assert the exact
+    // findings for this fixture regardless of the order Jest runs its suites.
+    const owned = findings.filter((finding) => finding.entityId.startsWith(PREFIX));
+    expect(owned.filter((finding) => finding.category === 'INVOICE_OVER_COLLECTION')).toHaveLength(106);
     expect(findings.some((finding) => finding.invoiceId === `${PREFIX}package_invoice` && finding.packagePurchaseId === `${PREFIX}package_purchase`)).toBe(true);
     expect(findings.some((finding) => finding.category === 'PAYMENT_REFUND_MISMATCH' && finding.paymentId === `${PREFIX}mismatch_payment`)).toBe(true);
     expect(findings.some((finding) => finding.category === 'INVOICE_BOOKING_STATUS_MISMATCH' && finding.bookingId === `${PREFIX}status_booking`)).toBe(true);
-    expect(findings.filter((finding) => finding.category === 'MISSING_PERSON_REFERENCE')).toHaveLength(2);
-    expect(findings.some((finding) => finding.category === 'INTAKE_CURRENT_DUPLICATE' && finding.currentCount === 2)).toBe(true);
+    expect(owned.filter((finding) => finding.category === 'MISSING_PERSON_REFERENCE')
+      .map((finding) => finding.evidenceId).sort()).toEqual([
+      `Booking:${PREFIX}missing_booking:client`,
+      `Booking:${PREFIX}missing_booking:employee`,
+    ]);
+    expect(findings.some((finding) => finding.category === 'INTAKE_CURRENT_DUPLICATE' && finding.bookingId === `${PREFIX}intake_booking` && finding.currentCount === 2)).toBe(true);
     expect(findings.some((finding) => finding.category === 'STALLED_OUTBOX' && finding.evidenceId === `OutboxEvent:${outboxIds[0]}`)).toBe(true);
     expect(findings.some((finding) => finding.paymentId === `${PREFIX}matched_payment`)).toBe(false);
     expect(pages[0]!.scanned.INVOICE_OVER_COLLECTION).toBe(100);

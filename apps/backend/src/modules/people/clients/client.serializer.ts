@@ -1,4 +1,4 @@
-import type { Client, Prisma } from '@prisma/client';
+import type { BookingStatus, Client, Prisma } from '@prisma/client';
 import { employeeClientSelect } from './list-employee-clients.handler';
 
 // Dashboard and mobile clients historically use lowercase enum values
@@ -7,7 +7,7 @@ import { employeeClientSelect } from './list-employee-clients.handler';
 type ClientBookingSummary = {
   id: string;
   date: string;
-  status: string;
+  status: BookingStatus;
 };
 
 // Sensitive auth columns on the Client row that must never be serialized out
@@ -27,8 +27,8 @@ export type SerializedClient = Omit<
 > & {
   gender: 'male' | 'female' | null;
   accountType: 'full' | 'walk_in';
-  lastBooking?: ClientBookingSummary | null;
-  nextBooking?: ClientBookingSummary | null;
+  lastBooking: ClientBookingSummary | null;
+  nextBooking: ClientBookingSummary | null;
 };
 
 type SerializeOptions = {
@@ -57,16 +57,6 @@ export function serializeClient(client: Client, options: SerializeOptions = {}):
   };
 }
 
-
-/**
- * Client-facing view of the client's own record: a legacy email that was never
- * proven may be fake or belong to someone else, so it is not echoed back.
- * Staff surfaces keep the stored value (with its verification state).
- */
-export function withProvenEmailOnly<T extends { email: string | null; emailVerified?: Date | null }>(client: T): T {
-  // A projection without the verification state is treated as unproven.
-  return 'emailVerified' in client && client.emailVerified ? client : { ...client, email: null };
-}
 
 // Match the existing employee-client projection; keep dashboard reference and
 // account-type display fields without exposing medical, national-ID or auth data.

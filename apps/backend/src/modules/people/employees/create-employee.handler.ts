@@ -1,12 +1,12 @@
 import { CacheService } from '../../../infrastructure/cache';
 import { SERVICES_CACHE_PREFIX } from '../../org-experience/services/services.cache';
 import { Injectable, ConflictException } from '@nestjs/common';
-import { PrismaService, RlsTransactionService } from '../../../infrastructure/database';
+import { PrismaService, TransactionService } from '../../../infrastructure/database';
 import { EventBusService } from '../../../infrastructure/events';
 
 import { EmployeeCreatedEvent } from '../events/employee-created.event';
 import { CreateEmployeeDto } from './create-employee.dto';
-import { assertCanManageEmployeeUser } from '../../identity/shared/assert-can-manage-employee-user';
+import { assertCanManageEmployeeUser } from '../../../common/auth/assert-can-manage-employee-user';
 import { DEFAULT_ORG_ID } from '../../../common/constants';
 
 export type CreateEmployeeCommand = CreateEmployeeDto & { actorUserId?: string };
@@ -15,7 +15,7 @@ export type CreateEmployeeCommand = CreateEmployeeDto & { actorUserId?: string }
 export class CreateEmployeeHandler {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly rlsTransaction: RlsTransactionService,
+    private readonly rlsTransaction: TransactionService,
     private readonly eventBus: EventBusService,
     private readonly cache: CacheService,
   ) {}

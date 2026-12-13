@@ -1,4 +1,5 @@
 import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { buildBooking, buildPayment, createPrismaMock } from '../../../../../../test/factories';
 import {
   HOSTED_RECONCILE_COOLDOWN_MS,
   HOSTED_RECONCILE_MIN_AGE_MS,
@@ -35,16 +36,15 @@ describe('ReconcileHostedPaymentHandler', () => {
   ) => {
     const state = { bookingStatus: over.bookingStatus ?? 'AWAITING_PAYMENT', paymentStatus: over.paymentStatus ?? 'PENDING' };
     const row = {
-      id: PAYMENT_ID,
-      status: state.paymentStatus,
+      ...buildPayment({ id: PAYMENT_ID, status: state.paymentStatus as never }),
       invoiceId: INVOICE_ID,
       gatewayRef: over.gatewayRef === undefined ? HOSTED_ID : over.gatewayRef,
       updatedAt: over.updatedAt ?? OLD,
       invoice: { status: over.invoiceStatus ?? 'ISSUED' },
     };
-    const prisma = {
+    const prisma = createPrismaMock({
       booking: {
-        findFirst: jest.fn().mockResolvedValue({ id: BOOKING_ID, status: state.bookingStatus }),
+        findFirst: buildBooking({ id: BOOKING_ID, status: state.bookingStatus as never }),
         findUnique: jest.fn(async () => ({ status: state.bookingStatus })),
       },
       payment: {
@@ -54,7 +54,7 @@ describe('ReconcileHostedPaymentHandler', () => {
             ? (over.hasPayment === false ? null : row)
             : (over.hasPayment === false ? null : { status: state.paymentStatus })),
       },
-    };
+    });
     const moyasar = {
       getCheckoutInvoice: jest.fn().mockResolvedValue({
         id: HOSTED_ID,

@@ -1,6 +1,7 @@
+import { BookingFinanceLedgerService } from '../../finance/booking-finance/booking-finance-ledger.service';
 import { Injectable, Logger, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { BookingStatus, Prisma, RefundType } from '@prisma/client';
-import { PrismaService, RlsTransactionService } from '../../../infrastructure/database';
+import { PrismaService, TransactionService } from '../../../infrastructure/database';
 import { EventBusService } from '../../../infrastructure/events';
 import { BookingCancelledEvent } from '../events/booking-cancelled.event';
 import { GetBookingSettingsHandler } from '../get-booking-settings/get-booking-settings.handler';
@@ -53,12 +54,13 @@ export class CancelBookingHandler {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly rlsTransaction: RlsTransactionService,
+    private readonly rlsTransaction: TransactionService,
     _eventBus: EventBusService,
     private readonly settingsHandler: GetBookingSettingsHandler,
     private readonly zoomMeetingService: ZoomMeetingService,
     private readonly refundHandler: RefundPaymentHandler,
     private readonly groupSessionCapacity: ProgramCapacityService,
+    private readonly financeLedger: BookingFinanceLedgerService,
   ) {}
 
   async execute(cmd: CancelBookingCommand) {
@@ -181,12 +183,8 @@ export class CancelBookingHandler {
         },
       });
       if (booking.couponCode) {
-        await tx.coupon.updateMany({
-          where: {
-            code: booking.couponCode,
-            usedCount: { gt: 0 },
-          },
-          data: { usedCount: { decrement: 1 } },
+        await this.financeLedger.releaseCouponUsageInTx(tx, {
+          code: booking.couponCode,
         });
       }
       // Session-package credit bookings: return the credit to its bucket in

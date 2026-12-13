@@ -1,4 +1,6 @@
+import { createPrismaMock } from '../../../../../test/factories';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { PackageLedgerService } from '../../../bookings/package-ledger/package-ledger.service';
 import {
   DiscountType,
   PackageConstraintDimension,
@@ -64,36 +66,24 @@ const PACKAGE_ROW = {
  * shape as the Prisma top-level — we pass `tx` through and mock `tx` too.
  */
 function buildPrisma() {
-  const sessionPackage = { findFirst: jest.fn() };
-  const client = { findFirst: jest.fn() };
-  const packagePurchase = { findUnique: jest.fn().mockResolvedValue(null) };
-  const packageCredit = { findMany: jest.fn().mockResolvedValue([]) };
-  const invoice = { findUnique: jest.fn() };
-  const payment = { findFirst: jest.fn() };
-  const tx = {
-    organizationSettings: { findFirst: jest.fn().mockResolvedValue({ vatRate: 0 }) },
-    sessionPackage: { findFirst: jest.fn() },
-    client: { findFirst: jest.fn() },
-    packagePurchase: {
-      create: jest.fn().mockResolvedValue({ id: PURCHASE_ID }),
-      findFirst: jest.fn().mockResolvedValue(null), // duplicate-check; null by default → not duplicate
-    },
-    packageCredit: { create: jest.fn().mockResolvedValue({}) },
-    invoice: {
-      findUnique: jest.fn().mockResolvedValue(null), // no existing invoice by default
-      create: jest.fn(),
-    },
-    outboxEvent: { create: jest.fn().mockResolvedValue({ id: PAYMENT_EVENT_ID }) },
-  };
-  return {
-    sessionPackage,
-    client,
-    packagePurchase,
-    packageCredit,
-    invoice,
-    payment,
-    _tx: tx,
-  };
+  const tx = createPrismaMock({
+    organizationSettings: { findFirst: { vatRate: new Prisma.Decimal(0) } },
+    sessionPackage: { findFirst: null },
+    client: { findFirst: null },
+    packagePurchase: { create: { id: PURCHASE_ID }, findFirst: null },
+    packageCredit: { create: {} },
+    invoice: { findUnique: null, create: { id: INVOICE_ID } },
+    outboxEvent: { create: { id: PAYMENT_EVENT_ID } },
+  });
+  const prisma = createPrismaMock({
+    sessionPackage: { findFirst: null },
+    client: { findFirst: null },
+    packagePurchase: { findUnique: null },
+    packageCredit: { findMany: [] },
+    invoice: { findUnique: null },
+    payment: { findFirst: null },
+  });
+  return Object.assign(prisma, { _tx: tx });
 }
 
 function buildProcessPayment() {
@@ -179,6 +169,7 @@ function buildHandler(
     pricing as never,
     processPayment as never,
     eventBus as never,
+    new PackageLedgerService() as never,
   );
   return { handler, tx, processPayment, eventBus, pricing };
 }
@@ -230,7 +221,7 @@ describe('CreatePackagePurchaseHandler', () => {
       expect(purchaseData.requestFingerprint).toMatch(/^[0-9a-f]{64}$/);
       // The handler must NOT re-create the package — package is a definition, not a per-purchase row.
       // tx.sessionPackage only exposes findFirst; the handler has no way to call create on it.
-      expect((tx.sessionPackage as unknown as { create?: unknown }).create).toBeUndefined();
+      expect(tx.sessionPackage.create).not.toHaveBeenCalled();
       // Should return the purchase plus its credits.
       expect(result.purchase).toBeDefined();
       expect(result.credits).toBeDefined();
