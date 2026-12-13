@@ -217,6 +217,9 @@ export interface PractitionerBookingOption {
 }
 
 export interface PractitionerBookingOptions {
+  /** Older servers omit these flags. Preserve the catalogue fallback in that case. */
+  showPrice?: boolean;
+  showDuration?: boolean;
   useCustomPricing: boolean;
   disabledDeliveryTypes: Array<'IN_PERSON' | 'ONLINE'>;
   options: PractitionerBookingOption[];

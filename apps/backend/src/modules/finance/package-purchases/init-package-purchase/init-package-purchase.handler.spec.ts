@@ -15,6 +15,7 @@ import {
   selfPurchaseFingerprint,
 } from "./init-package-purchase.handler";
 import { resolvePackageGroupOfferings } from "../../../org-experience/session-packages/package-group-offering.helper";
+import { PackageLedgerService } from '../../../bookings/package-ledger/package-ledger.service';
 
 jest.mock("../../../org-experience/session-packages/package-group-offering.helper", () => ({
   resolvePackageGroupOfferings: jest.fn(),
@@ -197,7 +198,7 @@ function buildHandler(
   tx = buildTx(),
 ) {
   // Use one shared payment-create spy while exposing the full Prisma read/CAS
-  // surface on every RlsTransactionService transaction client.
+  // surface on every TransactionService transaction client.
   tx.payment.create = prisma.payment.create;
   const transactionClient = {
     ...prisma,
@@ -217,6 +218,7 @@ function buildHandler(
     pricing as never,
     moyasar as never,
     native as never,
+    new PackageLedgerService() as never,
   );
   return { handler, prisma, pricing, moyasar, tx, rls, native };
 }

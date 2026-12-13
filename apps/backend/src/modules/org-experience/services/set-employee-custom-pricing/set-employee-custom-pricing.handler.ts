@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService, RlsTransactionService } from '../../../../infrastructure/database';
+import { PrismaService, TransactionService } from '../../../../infrastructure/database';
 import { normalizeDeliveryTypeInput } from '../delivery-type-input.helper';
 import { SetEmployeeCustomPricingCommand } from './set-employee-custom-pricing.dto';
 
@@ -9,7 +9,7 @@ export { SetEmployeeCustomPricingCommand };
 export class SetEmployeeCustomPricingHandler {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly rlsTransaction: RlsTransactionService,
+    private readonly rlsTransaction: TransactionService,
   ) {}
 
   async execute(cmd: SetEmployeeCustomPricingCommand) {
@@ -30,7 +30,7 @@ export class SetEmployeeCustomPricingHandler {
     }
 
     if (cmd.enabled === false) {
-      await this.rlsTransaction.withTransaction((tx: any) =>
+      await this.rlsTransaction.withTransaction((tx) =>
         tx.employeeServiceOption.updateMany({
           where: { employeeServiceId },
           data: { isActive: false },
@@ -40,7 +40,7 @@ export class SetEmployeeCustomPricingHandler {
     }
 
     // enabled === true
-    await this.rlsTransaction.withTransaction(async (tx: any) => {
+    await this.rlsTransaction.withTransaction(async (tx) => {
       for (const entry of cmd.types) {
         const deliveryType = normalizeDeliveryTypeInput(entry.deliveryType);
 

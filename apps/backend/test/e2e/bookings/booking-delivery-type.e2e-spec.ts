@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { createTestApp, request, MockPrisma, createAuthToken } from '../../helpers/create-test-app';
 import { JwtService } from '@nestjs/jwt';
+import { buildInvoice } from '../../factories';
 
 describe('Booking DeliveryType (e2e)', () => {
   let app: INestApplication;
@@ -37,6 +38,10 @@ describe('Booking DeliveryType (e2e)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    // Invoice creation returns the persisted row, including the booking's
+    // currency and totals consumed by the finance ledger.
+    prisma.invoice.findUnique.mockResolvedValue(null);
+    prisma.invoice.create.mockImplementation(({ data }) => Promise.resolve(buildInvoice(data)));
     prisma.branch.findFirst.mockResolvedValue({ id: BRANCH_ID, nameAr: 'الفرع', nameEn: 'Branch', isActive: true });
     prisma.client.findFirst.mockResolvedValue({ id: CLIENT_ID, isActive: true });
     prisma.employee.findFirst.mockResolvedValue({ id: EMPLOYEE_ID, name: 'موظف', nameAr: 'موظف', isActive: true });

@@ -137,6 +137,9 @@ docs/performance/*
 docs/plans/*
 !docs/plans/employee-email-payments-remediation.md
 !docs/plans/page-auth-architecture-remediation.md
+!docs/plans/maintainability-roadmap.md
+!docs/plans/handoffs/
+!docs/plans/handoffs/**
 !docs/archive/
 docs/archive/*
 !docs/archive/project-memory.md
@@ -148,6 +151,10 @@ docs/architecture/*
 !docs/architecture/clinic-service-booking-contract.md
 !docs/architecture/mobile-client-flow.md
 !docs/architecture/code-map.md
+# MNT-19.1 decision record: ownership of Client authentication fields.
+!docs/architecture/adr-002-client-auth-field-ownership.md
+!docs/architecture/module-boundaries-remaining.md
+!docs/architecture/adr-mnt-21-mobile-workspace-and-type-contract.md
 # Contains a QA login in clear text — keep local only
 docs/audits/2026-06-29-website-integration-audit.md
 .superpowers/

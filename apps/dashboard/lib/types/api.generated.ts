@@ -1260,7 +1260,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Approve a pending cancel request */
-        patch: operations["DashboardBookingsController_approveCancelBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_approveCancelBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/cancel": {
@@ -1277,7 +1277,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Cancel a booking */
-        patch: operations["DashboardBookingsController_cancelBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_cancelBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/check-in": {
@@ -1294,7 +1294,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Check in a client for a booking */
-        patch: operations["DashboardBookingsController_checkInBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_checkInBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/complete": {
@@ -1311,7 +1311,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Mark a booking as complete */
-        patch: operations["DashboardBookingsController_completeBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_completeBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/confirm": {
@@ -1328,7 +1328,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Confirm a booking */
-        patch: operations["DashboardBookingsController_confirmBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_confirmBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/no-show": {
@@ -1345,7 +1345,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Mark a booking as no-show */
-        patch: operations["DashboardBookingsController_noShowBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_noShowBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/reject-cancel": {
@@ -1362,7 +1362,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Reject a pending cancel request */
-        patch: operations["DashboardBookingsController_rejectCancelBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_rejectCancelBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/reschedule": {
@@ -1379,7 +1379,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Reschedule a booking */
-        patch: operations["DashboardBookingsController_rescheduleBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_rescheduleBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/restore-no-show": {
@@ -1396,7 +1396,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Restore a no-show booking to confirmed */
-        patch: operations["DashboardBookingsController_restoreNoShowBooking_v1"];
+        patch: operations["DashboardBookingsLifecycleController_restoreNoShowBooking_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/bookings/{id}/status-log": {
@@ -1407,7 +1407,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get the status transition log for a booking */
-        get: operations["DashboardBookingsController_getBookingStatusLog_v1"];
+        get: operations["DashboardBookingsHistoryController_getBookingStatusLog_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1424,7 +1424,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get the full activity timeline for a booking */
-        get: operations["DashboardBookingsController_getBookingTimeline_v1"];
+        get: operations["DashboardBookingsHistoryController_getBookingTimeline_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1443,7 +1443,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Retry creating Zoom meeting for a booking */
-        post: operations["DashboardBookingsController_retryZoomMeeting_v1"];
+        post: operations["DashboardBookingsLifecycleController_retryZoomMeeting_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1477,7 +1477,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transfer a session-package credit to another practitioner */
-        post: operations["DashboardBookingsController_transferCredit_v1"];
+        post: operations["DashboardBookingsCreditsController_transferCredit_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1494,7 +1494,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Book an appointment by consuming session-package credit */
-        post: operations["DashboardBookingsController_bookFromCredit_v1"];
+        post: operations["DashboardBookingsCreditsController_bookFromCredit_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1511,7 +1511,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Record a previous session and its actual financial facts */
-        post: operations["DashboardBookingsController_recordLateSession_v1"];
+        post: operations["DashboardBookingsLateEntryController_recordLateSession_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1526,7 +1526,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get permitted late session VAT and manual payment context */
-        get: operations["DashboardBookingsController_getLateSessionContext_v1"];
+        get: operations["DashboardBookingsLateEntryController_getLateSessionContext_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1543,7 +1543,7 @@ export interface paths {
             cookie?: never;
         };
         /** List a client's usable session-package credits matching a service/employee/duration */
-        get: operations["DashboardBookingsController_getMatchingCredits_v1"];
+        get: operations["DashboardBookingsCreditsController_getMatchingCredits_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1577,7 +1577,7 @@ export interface paths {
             cookie?: never;
         };
         /** List chat conversations */
-        get: operations["DashboardCommsController_listConversationsEndpoint_v1"];
+        get: operations["DashboardCommsChatController_listConversationsEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1594,7 +1594,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get a single conversation by ID */
-        get: operations["DashboardCommsController_getConversationEndpoint_v1"];
+        get: operations["DashboardCommsChatController_getConversationEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1617,7 +1617,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Close a conversation */
-        patch: operations["DashboardCommsController_closeConversationEndpoint_v1"];
+        patch: operations["DashboardCommsChatController_closeConversationEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/comms/chat/conversations/{id}/messages": {
@@ -1628,10 +1628,10 @@ export interface paths {
             cookie?: never;
         };
         /** List messages in a conversation */
-        get: operations["DashboardCommsController_listMessagesEndpoint_v1"];
+        get: operations["DashboardCommsChatController_listMessagesEndpoint_v1"];
         put?: never;
         /** Send a staff message in a conversation */
-        post: operations["DashboardCommsController_sendStaffMessageEndpoint_v1"];
+        post: operations["DashboardCommsChatController_sendStaffMessageEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1646,7 +1646,7 @@ export interface paths {
             cookie?: never;
         };
         /** List contact messages */
-        get: operations["DashboardCommsController_listContactMessagesEndpoint_v1"];
+        get: operations["DashboardCommsInboxController_listContactMessagesEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1669,7 +1669,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Update contact message status */
-        patch: operations["DashboardCommsController_updateContactMessageStatusEndpoint_v1"];
+        patch: operations["DashboardCommsInboxController_updateContactMessageStatusEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/comms/delivery-logs": {
@@ -1680,7 +1680,7 @@ export interface paths {
             cookie?: never;
         };
         /** List email delivery logs for this organization */
-        get: operations["DashboardCommsController_listDeliveryLogs_v1"];
+        get: operations["DashboardCommsChatController_listDeliveryLogs_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1697,10 +1697,10 @@ export interface paths {
             cookie?: never;
         };
         /** List email templates */
-        get: operations["DashboardCommsController_listEmailTemplatesEndpoint_v1"];
+        get: operations["DashboardCommsEmailTemplatesController_listEmailTemplatesEndpoint_v1"];
         put?: never;
         /** Create an email template */
-        post: operations["DashboardCommsController_createEmailTemplateEndpoint_v1"];
+        post: operations["DashboardCommsEmailTemplatesController_createEmailTemplateEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1715,14 +1715,14 @@ export interface paths {
             cookie?: never;
         };
         /** Get a single email template by ID */
-        get: operations["DashboardCommsController_getEmailTemplateEndpoint_v1"];
+        get: operations["DashboardCommsEmailTemplatesController_getEmailTemplateEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         /** Update an email template */
-        patch: operations["DashboardCommsController_updateEmailTemplateEndpoint_v1"];
+        patch: operations["DashboardCommsEmailTemplatesController_updateEmailTemplateEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/comms/email-templates/{id}/preview": {
@@ -1735,7 +1735,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Preview a rendered email template */
-        post: operations["DashboardCommsController_previewEmailTemplateEndpoint_v1"];
+        post: operations["DashboardCommsEmailTemplatesController_previewEmailTemplateEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1750,7 +1750,7 @@ export interface paths {
             cookie?: never;
         };
         /** List notifications for the current staff user */
-        get: operations["DashboardCommsController_listNotificationsEndpoint_v1"];
+        get: operations["DashboardCommsInboxController_listNotificationsEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1773,7 +1773,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Mark notifications as read (all or a single one) */
-        patch: operations["DashboardCommsController_markReadEndpoint_v1"];
+        patch: operations["DashboardCommsInboxController_markReadEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/comms/notifications/unread-count": {
@@ -1784,7 +1784,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get unread notification count for the current staff user */
-        get: operations["DashboardCommsController_getUnreadCountEndpoint_v1"];
+        get: operations["DashboardCommsInboxController_getUnreadCountEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3082,10 +3082,10 @@ export interface paths {
             cookie?: never;
         };
         /** List intake forms */
-        get: operations["DashboardOrganizationSettingsController_listIntakeFormsEndpoint_v1"];
+        get: operations["DashboardOrganizationIntakeFormsController_listIntakeFormsEndpoint_v1"];
         put?: never;
         /** Create an intake form */
-        post: operations["DashboardOrganizationSettingsController_createIntakeFormEndpoint_v1"];
+        post: operations["DashboardOrganizationIntakeFormsController_createIntakeFormEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3100,15 +3100,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get an intake form by ID */
-        get: operations["DashboardOrganizationSettingsController_getIntakeFormEndpoint_v1"];
+        get: operations["DashboardOrganizationIntakeFormsController_getIntakeFormEndpoint_v1"];
         put?: never;
         post?: never;
         /** Delete an intake form */
-        delete: operations["DashboardOrganizationSettingsController_deleteIntakeFormEndpoint_v1"];
+        delete: operations["DashboardOrganizationIntakeFormsController_deleteIntakeFormEndpoint_v1"];
         options?: never;
         head?: never;
         /** Update an intake form */
-        patch: operations["DashboardOrganizationSettingsController_updateIntakeFormEndpoint_v1"];
+        patch: operations["DashboardOrganizationIntakeFormsController_updateIntakeFormEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/organization/intake-forms/{formId}/fields": {
@@ -3120,7 +3120,7 @@ export interface paths {
         };
         get?: never;
         /** Replace all fields on an intake form */
-        put: operations["DashboardOrganizationSettingsController_setIntakeFieldsEndpoint_v1"];
+        put: operations["DashboardOrganizationIntakeFormsController_setIntakeFieldsEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3136,10 +3136,10 @@ export interface paths {
             cookie?: never;
         };
         /** Get intake form responses for a booking */
-        get: operations["DashboardOrganizationSettingsController_getIntakeFormResponsesEndpoint_v1"];
+        get: operations["DashboardOrganizationIntakeFormsController_getIntakeFormResponsesEndpoint_v1"];
         put?: never;
         /** Submit (or overwrite) intake answers on behalf of a client for a booking */
-        post: operations["DashboardOrganizationSettingsController_submitIntakeResponseEndpoint_v1"];
+        post: operations["DashboardOrganizationIntakeFormsController_submitIntakeResponseEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3191,10 +3191,10 @@ export interface paths {
             cookie?: never;
         };
         /** List session packages */
-        get: operations["DashboardOrganizationSettingsController_listSessionPackagesEndpoint_v1"];
+        get: operations["DashboardOrganizationPackagesController_listSessionPackagesEndpoint_v1"];
         put?: never;
         /** Create a session package */
-        post: operations["DashboardOrganizationSettingsController_createSessionPackageEndpoint_v1"];
+        post: operations["DashboardOrganizationPackagesController_createSessionPackageEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3209,15 +3209,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get a session package by id */
-        get: operations["DashboardOrganizationSettingsController_getSessionPackageEndpoint_v1"];
+        get: operations["DashboardOrganizationPackagesController_getSessionPackageEndpoint_v1"];
         put?: never;
         post?: never;
         /** Archive a session package */
-        delete: operations["DashboardOrganizationSettingsController_archiveSessionPackageEndpoint_v1"];
+        delete: operations["DashboardOrganizationPackagesController_archiveSessionPackageEndpoint_v1"];
         options?: never;
         head?: never;
         /** Update a session package */
-        patch: operations["DashboardOrganizationSettingsController_updateSessionPackageEndpoint_v1"];
+        patch: operations["DashboardOrganizationPackagesController_updateSessionPackageEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/organization/ratings": {
@@ -3263,10 +3263,10 @@ export interface paths {
             cookie?: never;
         };
         /** List services */
-        get: operations["DashboardOrganizationSettingsController_listServicesEndpoint_v1"];
+        get: operations["DashboardOrganizationServicesController_listServicesEndpoint_v1"];
         put?: never;
         /** Create a service */
-        post: operations["DashboardOrganizationSettingsController_createServiceEndpoint_v1"];
+        post: operations["DashboardOrganizationServicesController_createServiceEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3281,15 +3281,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get a service by id */
-        get: operations["DashboardOrganizationSettingsController_getServiceEndpoint_v1"];
+        get: operations["DashboardOrganizationServicesController_getServiceEndpoint_v1"];
         put?: never;
         post?: never;
         /** Archive a service */
-        delete: operations["DashboardOrganizationSettingsController_archiveServiceEndpoint_v1"];
+        delete: operations["DashboardOrganizationServicesController_archiveServiceEndpoint_v1"];
         options?: never;
         head?: never;
         /** Update a service */
-        patch: operations["DashboardOrganizationSettingsController_updateServiceEndpoint_v1"];
+        patch: operations["DashboardOrganizationServicesController_updateServiceEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/organization/services/{serviceId}/booking-types": {
@@ -3300,9 +3300,9 @@ export interface paths {
             cookie?: never;
         };
         /** Get booking type configs for a service */
-        get: operations["DashboardOrganizationSettingsController_getServiceBookingTypesEndpoint_v1"];
+        get: operations["DashboardOrganizationServicesController_getServiceBookingTypesEndpoint_v1"];
         /** Set booking type configs for a service */
-        put: operations["DashboardOrganizationSettingsController_setServiceBookingTypesEndpoint_v1"];
+        put: operations["DashboardOrganizationServicesController_setServiceBookingTypesEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3318,9 +3318,9 @@ export interface paths {
             cookie?: never;
         };
         /** Get duration options for a service */
-        get: operations["DashboardOrganizationSettingsController_getDurationOptionsEndpoint_v1"];
+        get: operations["DashboardOrganizationServicesController_getDurationOptionsEndpoint_v1"];
         /** Set duration options for a service */
-        put: operations["DashboardOrganizationSettingsController_setDurationOptionsEndpoint_v1"];
+        put: operations["DashboardOrganizationServicesController_setDurationOptionsEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3336,7 +3336,7 @@ export interface paths {
             cookie?: never;
         };
         /** List active employees who offer this service */
-        get: operations["DashboardOrganizationSettingsController_listServiceEmployeesEndpoint_v1"];
+        get: operations["DashboardOrganizationServicesController_listServiceEmployeesEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3355,7 +3355,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Restore an archived service */
-        post: operations["DashboardOrganizationSettingsController_restoreServiceEndpoint_v1"];
+        post: operations["DashboardOrganizationServicesController_restoreServiceEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3388,10 +3388,10 @@ export interface paths {
             cookie?: never;
         };
         /** List clients */
-        get: operations["DashboardPeopleController_listClientsEndpoint_v1"];
+        get: operations["DashboardPeopleClientsController_listClientsEndpoint_v1"];
         put?: never;
         /** Create a client */
-        post: operations["DashboardPeopleController_createClientEndpoint_v1"];
+        post: operations["DashboardPeopleClientsController_createClientEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3406,15 +3406,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get a client by ID */
-        get: operations["DashboardPeopleController_getClientEndpoint_v1"];
+        get: operations["DashboardPeopleClientsController_getClientEndpoint_v1"];
         put?: never;
         post?: never;
         /** Delete a client */
-        delete: operations["DashboardPeopleController_deleteClientEndpoint_v1"];
+        delete: operations["DashboardPeopleClientsController_deleteClientEndpoint_v1"];
         options?: never;
         head?: never;
         /** Update a client */
-        patch: operations["DashboardPeopleController_updateClientEndpoint_v1"];
+        patch: operations["DashboardPeopleClientsController_updateClientEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/people/clients/{id}/active": {
@@ -3431,7 +3431,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Enable or disable a client account */
-        patch: operations["DashboardPeopleController_setClientActiveEndpoint_v1"];
+        patch: operations["DashboardPeopleClientsController_setClientActiveEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/people/employees": {
@@ -3442,10 +3442,10 @@ export interface paths {
             cookie?: never;
         };
         /** List employees */
-        get: operations["DashboardPeopleController_listEmployeesEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeesController_listEmployeesEndpoint_v1"];
         put?: never;
         /** Create an employee */
-        post: operations["DashboardPeopleController_createEmployeeEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeesController_createEmployeeEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3462,7 +3462,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Upload an avatar image for an employee */
-        post: operations["DashboardPeopleController_uploadAvatarEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeeAccountController_uploadAvatarEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3479,7 +3479,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Upload a public profile image for an employee */
-        post: operations["DashboardPeopleController_uploadPublicImageEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeeAccountController_uploadPublicImageEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3495,7 +3495,7 @@ export interface paths {
         };
         get?: never;
         /** Set custom pricing for an employee on a service */
-        put: operations["DashboardPeopleController_setEmployeeCustomPricingEndpoint_v1"];
+        put: operations["DashboardPeopleEmployeeServicesController_setEmployeeCustomPricingEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3511,15 +3511,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get an employee by ID */
-        get: operations["DashboardPeopleController_getEmployeeEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeesController_getEmployeeEndpoint_v1"];
         put?: never;
         post?: never;
         /** Delete an employee */
-        delete: operations["DashboardPeopleController_deleteEmployeeEndpoint_v1"];
+        delete: operations["DashboardPeopleEmployeesController_deleteEmployeeEndpoint_v1"];
         options?: never;
         head?: never;
         /** Update an employee */
-        patch: operations["DashboardPeopleController_updateEmployeeEndpoint_v1"];
+        patch: operations["DashboardPeopleEmployeesController_updateEmployeeEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/people/employees/{id}/account": {
@@ -3530,15 +3530,15 @@ export interface paths {
             cookie?: never;
         };
         /** Get the login account linked to an employee */
-        get: operations["DashboardPeopleController_getEmployeeAccountEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeeAccountController_getEmployeeAccountEndpoint_v1"];
         put?: never;
         /** Create or link a login account for an employee */
-        post: operations["DashboardPeopleController_createEmployeeAccountEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeeAccountController_createEmployeeAccountEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
         /** Update an employee login account role or status */
-        patch: operations["DashboardPeopleController_updateEmployeeAccountEndpoint_v1"];
+        patch: operations["DashboardPeopleEmployeeAccountController_updateEmployeeAccountEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/people/employees/{id}/availability": {
@@ -3549,14 +3549,14 @@ export interface paths {
             cookie?: never;
         };
         /** Get an employee's availability schedule */
-        get: operations["DashboardPeopleController_getAvailabilityEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeeScheduleController_getAvailabilityEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         /** Update an employee's availability windows and exceptions */
-        patch: operations["DashboardPeopleController_updateAvailabilityEndpoint_v1"];
+        patch: operations["DashboardPeopleEmployeeScheduleController_updateAvailabilityEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/people/employees/{id}/available-days": {
@@ -3567,7 +3567,7 @@ export interface paths {
             cookie?: never;
         };
         /** Days that have at least one bookable slot — used to disable empty day chips in the wizard */
-        get: operations["DashboardPeopleController_getEmployeeAvailableDaysEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeesController_getEmployeeAvailableDaysEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3584,9 +3584,9 @@ export interface paths {
             cookie?: never;
         };
         /** Get an employee's break schedule */
-        get: operations["DashboardPeopleController_getBreaksEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeeScheduleController_getBreaksEndpoint_v1"];
         /** Set an employee's break schedule */
-        put: operations["DashboardPeopleController_putBreaksEndpoint_v1"];
+        put: operations["DashboardPeopleEmployeeScheduleController_putBreaksEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3602,10 +3602,10 @@ export interface paths {
             cookie?: never;
         };
         /** List availability exceptions for an employee */
-        get: operations["DashboardPeopleController_listEmployeeExceptionsEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeeScheduleController_listEmployeeExceptionsEndpoint_v1"];
         put?: never;
         /** Create an availability exception for an employee */
-        post: operations["DashboardPeopleController_createEmployeeExceptionEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeeScheduleController_createEmployeeExceptionEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3623,7 +3623,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Delete an availability exception */
-        delete: operations["DashboardPeopleController_deleteEmployeeExceptionEndpoint_v1"];
+        delete: operations["DashboardPeopleEmployeeScheduleController_deleteEmployeeExceptionEndpoint_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3639,7 +3639,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Submit an onboarding step for an employee */
-        post: operations["DashboardPeopleController_employeeOnboardingEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeesController_employeeOnboardingEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3654,7 +3654,7 @@ export interface paths {
             cookie?: never;
         };
         /** List ratings for an employee */
-        get: operations["DashboardPeopleController_listEmployeeRatingsEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeeAccountController_listEmployeeRatingsEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3671,10 +3671,10 @@ export interface paths {
             cookie?: never;
         };
         /** List services assigned to an employee */
-        get: operations["DashboardPeopleController_listEmployeeServicesEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeeServicesController_listEmployeeServicesEndpoint_v1"];
         put?: never;
         /** Assign a service to an employee */
-        post: operations["DashboardPeopleController_assignEmployeeServiceEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeeServicesController_assignEmployeeServiceEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3692,11 +3692,11 @@ export interface paths {
         put?: never;
         post?: never;
         /** Remove a service from an employee */
-        delete: operations["DashboardPeopleController_removeEmployeeServiceEndpoint_v1"];
+        delete: operations["DashboardPeopleEmployeeServicesController_removeEmployeeServiceEndpoint_v1"];
         options?: never;
         head?: never;
         /** Update an employee-service assignment */
-        patch: operations["DashboardPeopleController_updateEmployeeServiceEndpoint_v1"];
+        patch: operations["DashboardPeopleEmployeeServicesController_updateEmployeeServiceEndpoint_v1"];
         trace?: never;
     };
     "/api/v1/dashboard/people/employees/{id}/services/{serviceId}/delivery-types": {
@@ -3708,7 +3708,7 @@ export interface paths {
         };
         get?: never;
         /** Set the delivery types a practitioner opts out of for a service */
-        put: operations["DashboardPeopleController_setEmployeeDeliveryTypesEndpoint_v1"];
+        put: operations["DashboardPeopleEmployeeServicesController_setEmployeeDeliveryTypesEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3725,7 +3725,7 @@ export interface paths {
         };
         get?: never;
         /** Set practitioner-owned duration options for an employee on a service */
-        put: operations["DashboardPeopleController_setEmployeeDurationsEndpoint_v1"];
+        put: operations["DashboardPeopleEmployeeServicesController_setEmployeeDurationsEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3742,7 +3742,7 @@ export interface paths {
         };
         get?: never;
         /** Set employee-specific service options */
-        put: operations["DashboardPeopleController_setEmployeeServiceOptionsEndpoint_v1"];
+        put: operations["DashboardPeopleEmployeeServicesController_setEmployeeServiceOptionsEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3759,7 +3759,7 @@ export interface paths {
         };
         get?: never;
         /** Set whether a practitioner uses custom pricing for a service */
-        put: operations["DashboardPeopleController_setEmployeePricingModeEndpoint_v1"];
+        put: operations["DashboardPeopleEmployeeServicesController_setEmployeePricingModeEndpoint_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3775,7 +3775,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get bookable types + duration options for an employee-service pair */
-        get: operations["DashboardPeopleController_getEmployeeServiceTypesEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeeServicesController_getEmployeeServiceTypesEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3792,7 +3792,7 @@ export interface paths {
             cookie?: never;
         };
         /** Available booking slots for an employee on a given date */
-        get: operations["DashboardPeopleController_getEmployeeSlotsEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeesController_getEmployeeSlotsEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3809,10 +3809,10 @@ export interface paths {
             cookie?: never;
         };
         /** List an employee's vacations (exceptions) */
-        get: operations["DashboardPeopleController_listVacationsEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeeScheduleController_listVacationsEndpoint_v1"];
         put?: never;
         /** Create a vacation exception for an employee */
-        post: operations["DashboardPeopleController_createVacationEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeeScheduleController_createVacationEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3830,7 +3830,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Delete a vacation exception */
-        delete: operations["DashboardPeopleController_deleteVacationEndpoint_v1"];
+        delete: operations["DashboardPeopleEmployeeScheduleController_deleteVacationEndpoint_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3846,7 +3846,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Onboard a new employee with full profile details */
-        post: operations["DashboardPeopleController_onboardEmployeeEndpoint_v1"];
+        post: operations["DashboardPeopleEmployeesController_onboardEmployeeEndpoint_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3861,7 +3861,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get employee statistics */
-        get: operations["DashboardPeopleController_employeeStatsEndpoint_v1"];
+        get: operations["DashboardPeopleEmployeesController_employeeStatsEndpoint_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6625,31 +6625,119 @@ export interface components {
              */
             updatedAt: string;
         };
+        AiChatCompletionResponseDto: {
+            /**
+             * @description Assistant reply text
+             * @example نعمل من الأحد إلى الخميس، من ٩ صباحًا حتى ٥ مساءً.
+             */
+            reply: string;
+            /**
+             * Format: uuid
+             * @description Chat session UUID holding the conversation history (created on the first message)
+             * @example 00000000-0000-4000-a000-000000000010
+             */
+            sessionId: string;
+            /**
+             * @description Number of knowledge-base chunks used to ground the reply
+             * @example 3
+             */
+            sourcesUsed: number;
+        };
         AiProviderConfigResponseDto: {
+            /**
+             * @description Derived connection state: NOT_CONFIGURED, CONNECTED, FAILED, or RETEST_REQUIRED after a provider or model change.
+             * @example NOT_CONFIGURED
+             */
             connectionStatus: string;
+            /**
+             * @description Whether an encrypted credential is stored. The credential itself is never returned.
+             * @example true
+             */
             hasCredential: boolean;
+            /**
+             * @description Whether the assistant may call the provider for this center.
+             * @example false
+             */
             isEnabled: boolean;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When the stored credential was last tested, or null if it never was.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             lastTestedAt: string | null;
+            /**
+             * @description Machine-readable code from the last failed credential test, or null when it succeeded or never ran.
+             * @example PROVIDER_TIMEOUT
+             */
             lastTestErrorCode: string | null;
+            /**
+             * @description Result of the last credential test, or null if no test has run.
+             * @example true
+             */
             lastTestOk: boolean | null;
+            /**
+             * @description Maximum completion tokens currently configured for the provider, as a whole number.
+             * @example 800
+             */
             maxTokens: number;
+            /**
+             * @description Pinned provider model identifier used for assistant completions.
+             * @example deepseek/deepseek-v4-flash-0731
+             */
             model: string;
-            /** @enum {string} */
+            /**
+             * @description Configured AI provider identifier.
+             * @example OPENROUTER
+             * @enum {string}
+             */
             provider: "OPENROUTER";
+            /**
+             * @description Sampling temperature currently configured for the provider, from 0 to 2.
+             * @example 0.4
+             */
             temperature: number;
         };
         AiProviderModelSuggestionDto: {
+            /**
+             * @description Whether clients may send a model identifier outside the curated list.
+             * @example false
+             */
             allowCustom: boolean;
+            /**
+             * @description Curated model identifiers allowed for this provider.
+             * @example [
+             *       "deepseek/deepseek-v4-flash-0731"
+             *     ]
+             */
             models: string[];
-            /** @enum {string} */
+            /**
+             * @description AI provider these suggestions apply to.
+             * @example OPENROUTER
+             * @enum {string}
+             */
             provider: "OPENROUTER";
         };
         AiProviderTestResponseDto: {
+            /**
+             * @description Machine-readable failure code when ok is false, otherwise null.
+             * @example PROVIDER_RATE_LIMIT
+             */
             errorCode: string | null;
+            /**
+             * @description Whether the candidate credential completed a bounded provider call.
+             * @example true
+             */
             ok: boolean;
+            /**
+             * @description Whether the candidate was saved, which only happens after a successful test with saveCredential set to true.
+             * @example false
+             */
             persisted: boolean;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When this candidate test ran.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             testedAt: string | null;
         };
         ApiErrorDto: {
@@ -6747,6 +6835,325 @@ export interface components {
              */
             refundType?: "FULL" | "PARTIAL" | "NONE";
         };
+        ApprovedCancelBookingRecordDto: {
+            /**
+             * Format: date-time
+             * @description Instant until which automatic no-show is suppressed after a restore
+             * @example null
+             */
+            autoNoShowSuppressedAt: string | null;
+            /**
+             * @description Whether a refund was started automatically
+             * @example false
+             */
+            autoRefund: boolean;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Free-text cancellation notes
+             * @example null
+             */
+            cancelNotes: string | null;
+            /**
+             * @description Cancellation reason
+             * @example null
+             * @enum {string|null}
+             */
+            cancelReason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example null
+             */
+            confirmedAt: string | null;
+            /**
+             * @description Applied coupon code
+             * @example null
+             */
+            couponCode: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Client-supplied idempotency key for creation
+             * @example null
+             */
+            creationIdempotencyKey: string | null;
+            /**
+             * @description Canonical hash of the creation request paired with the idempotency key
+             * @example null
+             */
+            creationRequestHash: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Department name captured at booking time
+             * @example Counseling
+             */
+            departmentNameSnapshot: string | null;
+            /**
+             * @description Discounted price in halalas, decimal string
+             * @example null
+             */
+            discountedPrice: string | null;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * @description Service duration option UUID
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: date-time
+             * @description Hold expiry instant for unconfirmed bookings
+             * @example null
+             */
+            expiresAt: string | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description True for rows imported from the legacy system
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example null
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example null
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Package credit UUID when the booking consumes package credit
+             * @example null
+             */
+            packageCreditId: string | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Price in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price in halalas captured at booking time, decimal string
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * @description Program UUID for group bookings
+             * @example null
+             */
+            programId: string | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Booking status
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Number of Zoom creation attempts
+             * @example 0
+             */
+            zoomCreateAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Zoom creation lease expiry
+             * @example null
+             */
+            zoomCreateLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom creation lease
+             * @example null
+             */
+            zoomCreateLeaseOwner: string | null;
+            /**
+             * @description Durable Zoom creation phase
+             * @example BEFORE_CALL
+             */
+            zoomCreatePhase: string;
+            /**
+             * @description Zoom host URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the Zoom meeting was created
+             * @example null
+             */
+            zoomMeetingCreatedAt: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting id
+             * @example null
+             */
+            zoomMeetingId: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Zoom start URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Zoom sync lease expiry
+             * @example null
+             */
+            zoomSyncLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom sync lease
+             * @example null
+             */
+            zoomSyncLeaseOwner: string | null;
+            /**
+             * @description Zoom sync revision counter
+             * @example 0
+             */
+            zoomSyncRevision: number;
+        };
         ApproveRefundDto: {
             /**
              * @description ID of the refund request to approve
@@ -6817,6 +7224,33 @@ export interface components {
              * @example 09:00
              */
             startTime: string;
+        };
+        BankTransferAccountResponseDto: {
+            /**
+             * @description Bank name
+             * @example Saudi National Bank
+             */
+            bankName: string;
+            /**
+             * @description Account beneficiary name
+             * @example Sawaa Family Counseling Center
+             */
+            beneficiaryName: string;
+            /**
+             * @description Saudi IBAN
+             * @example SA0380000000608010167519
+             */
+            iban: string;
+            /**
+             * @description Stable account id used by the client app
+             * @example main-account
+             */
+            id: string;
+            /**
+             * @description Account label shown to clients
+             * @example Main account
+             */
+            label: string;
         };
         BankTransferAccountSettingsDto: {
             /**
@@ -6900,6 +7334,20 @@ export interface components {
              */
             serviceId?: string;
         };
+        BookingAvailableSlotDto: {
+            /**
+             * Format: date-time
+             * @description Slot end (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endTime: string;
+            /**
+             * Format: date-time
+             * @description Slot start (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            startTime: string;
+        };
         BookingConfigDurationOptionInputDto: {
             /**
              * @description Currency code
@@ -6951,7 +7399,7 @@ export interface components {
             /** @description Service custom availability windows scoped to this delivery channel */
             availabilityWindows?: components["schemas"]["ServiceAvailabilityWindowInputDto"][];
             /**
-             * @description Delivery channel for this service
+             * @description Delivery channel
              * @example IN_PERSON
              */
             deliveryType: components["schemas"]["DeliveryType"];
@@ -6978,12 +7426,1198 @@ export interface components {
              */
             useCustomAvailability?: boolean;
         };
-        /** @enum {string} */
-        BookingSource: "RECEPTION" | "ONLINE" | "WHATSAPP" | "AI_CHAT";
-        /** @enum {string} */
-        BookingStatus: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID";
+        BookingRecordDto: {
+            /**
+             * Format: date-time
+             * @description Instant until which automatic no-show is suppressed after a restore
+             * @example null
+             */
+            autoNoShowSuppressedAt: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Free-text cancellation notes
+             * @example null
+             */
+            cancelNotes: string | null;
+            /**
+             * @description Cancellation reason
+             * @example null
+             * @enum {string|null}
+             */
+            cancelReason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example null
+             */
+            confirmedAt: string | null;
+            /**
+             * @description Applied coupon code
+             * @example null
+             */
+            couponCode: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Client-supplied idempotency key for creation
+             * @example null
+             */
+            creationIdempotencyKey: string | null;
+            /**
+             * @description Canonical hash of the creation request paired with the idempotency key
+             * @example null
+             */
+            creationRequestHash: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Department name captured at booking time
+             * @example Counseling
+             */
+            departmentNameSnapshot: string | null;
+            /**
+             * @description Discounted price in halalas, decimal string
+             * @example null
+             */
+            discountedPrice: string | null;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * @description Service duration option UUID
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: date-time
+             * @description Hold expiry instant for unconfirmed bookings
+             * @example null
+             */
+            expiresAt: string | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description True for rows imported from the legacy system
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example null
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example null
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Package credit UUID when the booking consumes package credit
+             * @example null
+             */
+            packageCreditId: string | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Price in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price in halalas captured at booking time, decimal string
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * @description Program UUID for group bookings
+             * @example null
+             */
+            programId: string | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Booking status
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Number of Zoom creation attempts
+             * @example 0
+             */
+            zoomCreateAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Zoom creation lease expiry
+             * @example null
+             */
+            zoomCreateLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom creation lease
+             * @example null
+             */
+            zoomCreateLeaseOwner: string | null;
+            /**
+             * @description Durable Zoom creation phase
+             * @example BEFORE_CALL
+             */
+            zoomCreatePhase: string;
+            /**
+             * @description Zoom host URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the Zoom meeting was created
+             * @example null
+             */
+            zoomMeetingCreatedAt: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting id
+             * @example null
+             */
+            zoomMeetingId: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Zoom start URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Zoom sync lease expiry
+             * @example null
+             */
+            zoomSyncLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom sync lease
+             * @example null
+             */
+            zoomSyncLeaseOwner: string | null;
+            /**
+             * @description Zoom sync revision counter
+             * @example 0
+             */
+            zoomSyncRevision: number;
+        };
+        BookingRowClientDto: {
+            /**
+             * @description Client email; empty string when none is stored
+             * @example sara@example.com
+             */
+            email: string;
+            /**
+             * @description Client first name (split from the full name when no first name is stored)
+             * @example Sara
+             */
+            firstName: string;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            id: string;
+            /**
+             * @description Client last name
+             * @example Al-Harbi
+             */
+            lastName: string;
+            /**
+             * @description Client phone number
+             * @example +966500000000
+             */
+            phone: string | null;
+        };
+        BookingRowDto: {
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            adminNotes: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * @description Cancellation reason (for late entries the free-text notes win over the enum)
+             * @example CLIENT_REQUESTED
+             */
+            cancellationReason: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            cancelledBy: string | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example 2026-06-01T08:55:00.000Z
+             */
+            checkedInAt: string | null;
+            /** @description Client summary; null when the client row is missing */
+            client: components["schemas"]["BookingRowClientDto"] | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example 2026-05-30T09:00:00.000Z
+             */
+            confirmedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Business-timezone calendar date (YYYY-MM-DD)
+             * @example 2026-06-01
+             */
+            date: string | null;
+            /**
+             * @description Delivery channel, lower-case
+             * @example in_person
+             * @enum {string|null}
+             */
+            deliveryType: "in_person" | "online" | null;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /** @description Employee summary; null when the employee row is missing */
+            employee: components["schemas"]["BookingRowEmployeeDto"] | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            employeeService: Record<string, never> | null;
+            /**
+             * @description Always an empty string (legacy field kept for compatibility)
+             * @example
+             */
+            employeeServiceId: string;
+            /**
+             * Format: date-time
+             * @description End instant (UTC ISO); null only for a malformed legacy row
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string | null;
+            /**
+             * @description Business-timezone end time (HH:mm)
+             * @example 13:00
+             */
+            endTime: string | null;
+            /** @description Imported payment projection; only for historical imports */
+            historicalPayment: components["schemas"]["BookingRowHistoricalPaymentDto"] | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description Always false today (reserved)
+             * @example false
+             */
+            intakeFormAlreadySubmitted: boolean;
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            intakeFormId: string | null;
+            /** @description Invoice summary; null when no invoice exists */
+            invoice: components["schemas"]["BookingRowInvoiceDto"] | null;
+            /**
+             * @description True for rows imported from the legacy system (read-only)
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * @description True when the session was recorded after the fact (late entry)
+             * @example false
+             */
+            isLateEntry: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example 2026-06-02T09:00:00.000Z
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example 00000000-0000-0000-0000-000000000007
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text booking notes
+             * @example Prefers morning sessions
+             */
+            notes: string | null;
+            /** @description Package-credit funding details; null when not funded by a package */
+            packageFunding: components["schemas"]["BookingRowPackageFundingDto"] | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example true
+             */
+            payAtClinic: boolean;
+            /** @description Latest payment on the booking invoice; null when none */
+            payment: components["schemas"]["BookingRowPaymentDto"] | null;
+            /**
+             * @description Price in halalas captured at booking time
+             * @example 20000
+             */
+            priceSnapshot: number | null;
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            rescheduledFrom: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC ISO); null only for a malformed legacy row
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string | null;
+            /** @description Service summary; null for group-program bookings or a missing service */
+            service: components["schemas"]["BookingRowServiceDto"] | null;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Business-timezone start time (HH:mm)
+             * @example 12:00
+             */
+            startTime: string | null;
+            /**
+             * @description Booking status, lower-case
+             * @example confirmed
+             * @enum {string}
+             */
+            status: "pending" | "pending_group_fill" | "awaiting_payment" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "cancel_requested" | "deposit_paid";
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            suggestedRefundType: string | null;
+            /**
+             * @description Booking type, lower-case; INDIVIDUAL is reported as in_person
+             * @example in_person
+             * @enum {string}
+             */
+            type: "in_person" | "walk_in" | "group";
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Always null on dashboard reads: host URLs are stripped (P0-6)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL for the client
+             * @example https://zoom.us/j/123
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example CREATED
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Always null on dashboard reads: start URLs are stripped (P0-6)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+        };
+        BookingRowEmployeeDto: {
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            id: string;
+            /**
+             * @description Specialty (English); empty string when unset
+             * @example Family counseling
+             */
+            specialty: string;
+            /**
+             * @description Specialty (Arabic); empty string when unset
+             * @example الإرشاد الأسري
+             */
+            specialtyAr: string;
+            /** @description Employee name parts */
+            user: components["schemas"]["BookingRowEmployeeUserDto"];
+            /**
+             * @description Linked user UUID; empty string when the employee has no user
+             * @example 00000000-0000-0000-0000-000000000004
+             */
+            userId: string;
+        };
+        BookingRowEmployeeUserDto: {
+            /**
+             * @description Employee first name (split from the Arabic/display name)
+             * @example Ahmed
+             */
+            firstName: string;
+            /**
+             * @description Employee last name
+             * @example Al-Qahtani
+             */
+            lastName: string;
+        };
+        BookingRowHistoricalPaymentDto: {
+            /**
+             * @description Imported paid amount in halalas
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * @description Imported payment method label
+             * @example Cash
+             */
+            method: string | null;
+            /**
+             * @description True when the imported payment was paid but the booking is not CONFIRMED
+             * @example false
+             */
+            requiresReview: boolean;
+            /**
+             * @description Imported (Booknetic) payment status
+             * @example paid
+             * @enum {string}
+             */
+            status: "paid" | "not_paid" | "pending" | "canceled" | "unknown";
+        };
+        BookingRowInvoiceDto: {
+            /**
+             * @description Invoice UUID
+             * @example 00000000-0000-0000-0000-000000000008
+             */
+            id: string;
+            /**
+             * @description Total minus completed payments, in halalas
+             * @example 0
+             */
+            outstanding: number;
+            /**
+             * @description Invoice status (Prisma InvoiceStatus)
+             * @example PAID
+             */
+            status: string;
+            /**
+             * @description Net amount before VAT and discount, in halalas
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Total after discount, in halalas
+             * @example 20000
+             */
+            total: number;
+            /**
+             * @description VAT rate as a fraction of 1 (0 when VAT is off)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        BookingRowPackageFundingDto: {
+            /**
+             * @description Package credit UUID that funds this booking
+             * @example 00000000-0000-0000-0000-000000000009
+             */
+            creditId: string;
+            /**
+             * @description Session package UUID
+             * @example 00000000-0000-0000-0000-00000000000b
+             */
+            packageId: string;
+            /**
+             * @description Package name (Arabic)
+             * @example باقة 5 جلسات
+             */
+            packageNameAr: string;
+            /**
+             * @description Package name (English)
+             * @example 5-session package
+             */
+            packageNameEn: string | null;
+            /**
+             * @description Package purchase UUID
+             * @example 00000000-0000-0000-0000-00000000000a
+             */
+            purchaseId: string;
+            /**
+             * @description Net halalas the client paid for this one session (reporting only); null for credits issued before net value was tracked
+             * @example 18000
+             */
+            sessionValue: number | null;
+            /**
+             * @description State of the credit usage for this booking
+             * @example RESERVED
+             * @enum {string}
+             */
+            usageStatus: "RESERVED" | "CONSUMED" | "RETURNED";
+        };
+        BookingRowPaymentDto: {
+            /**
+             * @description Payment amount in halalas
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description effectiveReceivedAt, falling back to createdAt
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            collectionDate: string | null;
+            /**
+             * Format: date-time
+             * @description When the payment row was created
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            createdAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the money was actually received (manual receipts)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            effectiveReceivedAt: string | null;
+            /**
+             * @description Payment UUID
+             * @example 00000000-0000-0000-0000-000000000006
+             */
+            id: string;
+            /**
+             * @description Payment method mapped for the dashboard
+             * @example cash
+             * @enum {string}
+             */
+            method: "moyasar" | "bank_transfer" | "cash" | "mada" | "tabby";
+            /**
+             * Format: date-time
+             * @description When the payment was processed
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            processedAt: string | null;
+            /**
+             * @description Reason given when a receipt was entered after the fact
+             * @example Received at the front desk
+             */
+            receiptEntryReason: string | null;
+            /**
+             * @description Evidence reference of a manual receipt
+             * @example RCPT-1001
+             */
+            receiptEvidenceRef: string | null;
+            /**
+             * @description User who recorded a manual receipt
+             * @example 00000000-0000-0000-0000-000000000007
+             */
+            receiptRecordedBy: string | null;
+            /**
+             * @description Payment status mapped for the dashboard
+             * @example paid
+             * @enum {string}
+             */
+            status: "pending" | "awaiting" | "paid" | "failed" | "refunded" | "rejected";
+            /**
+             * @description Same value as amount, in halalas
+             * @example 20000
+             */
+            totalAmount: number;
+        };
+        BookingRowServiceDto: {
+            /**
+             * @description Catalog duration in minutes
+             * @example 60
+             */
+            duration: number;
+            /**
+             * @description Service UUID
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            id: string;
+            /**
+             * @description Service name (Arabic)
+             * @example استشارة أسرية
+             */
+            nameAr: string;
+            /**
+             * @description Service name (English); empty string when unset
+             * @example Family consultation
+             */
+            nameEn: string;
+            /**
+             * @description Current catalog price of the service, as stored (not a booking snapshot)
+             * @example 20000
+             */
+            price: number;
+        };
+        BookingSettingsRecordResponseDto: {
+            /**
+             * @description Hours after booking start to auto-complete the booking; 0 disables
+             * @example 2
+             */
+            autoCompleteAfterHours: number;
+            /**
+             * @description Whether the auto no-show grace is measured from the appointment end
+             * @example true
+             */
+            autoNoShowAfterEnd: boolean;
+            /**
+             * @description Minutes of grace before auto no-show; 0 disables
+             * @example 30
+             */
+            autoNoShowAfterMinutes: number;
+            /**
+             * @description Whether a cancellation is refunded automatically
+             * @example true
+             */
+            autoRefundOnCancel: boolean;
+            /**
+             * @description Branch UUID; null is the global default row
+             * @example null
+             */
+            branchId: string | null;
+            /**
+             * @description Buffer time between bookings in minutes
+             * @example 0
+             */
+            bufferMinutes: number;
+            /**
+             * @description Minimum hours before start to allow client cancellation
+             * @example null
+             */
+            clientCancelBeforeHours: number | null;
+            /**
+             * @description Client cancellation eligibility cutoff
+             * @example null
+             * @enum {string|null}
+             */
+            clientCancelCutoffMode: "BEFORE_START" | "BEFORE_CHECK_IN" | null;
+            /**
+             * @description Whether the explicit client cancellation policy is enabled
+             * @example false
+             */
+            clientCancellationPolicyEnabled: boolean;
+            /**
+             * @description Minimum hours before start that a client may reschedule
+             * @example 24
+             */
+            clientRescheduleMinHoursBefore: number;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Independent early cancellation partial refund percentage
+             * @example null
+             */
+            earlyCancelRefundPercent: number | null;
+            /**
+             * @description Hours before start that free cancellation is allowed
+             * @example 24
+             */
+            freeCancelBeforeHours: number;
+            /**
+             * @description Refund type when the free cancellation window is used
+             * @example FULL
+             * @enum {string}
+             */
+            freeCancelRefundType: "FULL" | "PARTIAL" | "NONE";
+            /**
+             * @description Booking settings row UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            id: string;
+            /**
+             * @description Percentage refunded on late cancellation
+             * @example 0
+             */
+            lateCancelRefundPercent: number;
+            /**
+             * @description Maximum days in advance a booking can be made
+             * @example 90
+             */
+            maxAdvanceBookingDays: number;
+            /**
+             * @description Maximum number of reschedules allowed per booking
+             * @example 3
+             */
+            maxReschedulesPerBooking: number;
+            /**
+             * @description Minimum lead time in minutes before a booking can be created
+             * @example 60
+             */
+            minBookingLeadMinutes: number;
+            /**
+             * @description Whether the pay-at-clinic option is enabled on client surfaces
+             * @example false
+             */
+            payAtClinicEnabled: boolean;
+            /**
+             * @description Whether cancellations require staff approval
+             * @example false
+             */
+            requireCancelApproval: boolean;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        BookingSettingsValuesDto: {
+            /**
+             * @description Hours after booking start to auto-complete the booking; 0 disables
+             * @example 2
+             */
+            autoCompleteAfterHours: number;
+            /**
+             * @description Whether the auto no-show grace is measured from the appointment end
+             * @example true
+             */
+            autoNoShowAfterEnd: boolean;
+            /**
+             * @description Minutes of grace before auto no-show; 0 disables
+             * @example 30
+             */
+            autoNoShowAfterMinutes: number;
+            /**
+             * @description Whether a cancellation is refunded automatically
+             * @example true
+             */
+            autoRefundOnCancel: boolean;
+            /**
+             * @description Buffer time between bookings in minutes
+             * @example 0
+             */
+            bufferMinutes: number;
+            /**
+             * @description Minimum hours before start to allow client cancellation
+             * @example null
+             */
+            clientCancelBeforeHours: number | null;
+            /**
+             * @description Client cancellation eligibility cutoff
+             * @example null
+             * @enum {string|null}
+             */
+            clientCancelCutoffMode: "BEFORE_START" | "BEFORE_CHECK_IN" | null;
+            /**
+             * @description Whether the explicit client cancellation policy is enabled
+             * @example false
+             */
+            clientCancellationPolicyEnabled: boolean;
+            /**
+             * @description Minimum hours before start that a client may reschedule
+             * @example 24
+             */
+            clientRescheduleMinHoursBefore: number;
+            /**
+             * @description Independent early cancellation partial refund percentage
+             * @example null
+             */
+            earlyCancelRefundPercent: number | null;
+            /**
+             * @description Hours before start that free cancellation is allowed
+             * @example 24
+             */
+            freeCancelBeforeHours: number;
+            /**
+             * @description Refund type when the free cancellation window is used
+             * @example FULL
+             * @enum {string}
+             */
+            freeCancelRefundType: "FULL" | "PARTIAL" | "NONE";
+            /**
+             * @description Percentage refunded on late cancellation
+             * @example 0
+             */
+            lateCancelRefundPercent: number;
+            /**
+             * @description Maximum days in advance a booking can be made
+             * @example 90
+             */
+            maxAdvanceBookingDays: number;
+            /**
+             * @description Maximum number of reschedules allowed per booking
+             * @example 3
+             */
+            maxReschedulesPerBooking: number;
+            /**
+             * @description Minimum lead time in minutes before a booking can be created
+             * @example 60
+             */
+            minBookingLeadMinutes: number;
+            /**
+             * @description Whether the pay-at-clinic option is enabled on client surfaces
+             * @example false
+             */
+            payAtClinicEnabled: boolean;
+            /**
+             * @description Whether cancellations require staff approval
+             * @example false
+             */
+            requireCancelApproval: boolean;
+        };
         /**
-         * @description Booking type
+         * @description Where the booking was created
+         * @enum {string}
+         */
+        BookingSource: "RECEPTION" | "ONLINE" | "WHATSAPP" | "AI_CHAT";
+        BookingsStatsResponseDto: {
+            /**
+             * @description Bookings completed today
+             * @example 7
+             */
+            completedToday: number;
+            /**
+             * @description Today's bookings that are PENDING, AWAITING_PAYMENT or CONFIRMED
+             * @example 3
+             */
+            pendingCount: number;
+            /**
+             * @description Revenue of today's completed bookings, in halalas
+             * @example 150000
+             */
+            revenueToday: number;
+            /**
+             * @description Bookings scheduled today
+             * @example 12
+             */
+            todayCount: number;
+        };
+        /**
+         * @description Booking status
+         * @enum {string}
+         */
+        BookingStatus: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID";
+        BookingStatusLogEntryDto: {
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            bookingId: string;
+            /**
+             * @description Who made the change (user id or system actor)
+             * @example 00000000-0000-0000-0000-000000000007
+             */
+            changedBy: string;
+            /**
+             * Format: date-time
+             * @description When the transition happened
+             * @example 2026-05-30T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Previous status; null for the first entry
+             * @example PENDING
+             * @enum {string|null}
+             */
+            fromStatus: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID" | null;
+            /**
+             * @description Log entry UUID
+             * @example 00000000-0000-0000-0000-00000000000d
+             */
+            id: string;
+            /**
+             * @description Reason given for the change
+             * @example null
+             */
+            reason: string | null;
+            /**
+             * @description Hash of the originating action request
+             * @example null
+             */
+            sourceActionHash: string | null;
+            /**
+             * @description Idempotency id of the originating action
+             * @example null
+             */
+            sourceActionId: string | null;
+            /**
+             * @description Stored result of the originating action (free-form JSON)
+             * @example null
+             */
+            sourceActionResult: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * @description New status
+             * @example CONFIRMED
+             * @enum {string}
+             */
+            toStatus: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID";
+        };
+        BookingTimelineEntryDto: {
+            /**
+             * @description User id, email or system actor that triggered it
+             * @example 00000000-0000-0000-0000-000000000007
+             */
+            actor: string | null;
+            /**
+             * @description Money in integer halalas (payment and refund entries only)
+             * @example 20000
+             */
+            amount: number | null;
+            /**
+             * Format: date-time
+             * @description When the event occurred
+             * @example 2026-05-30T09:00:00.000Z
+             */
+            at: string;
+            /**
+             * @description Previous status (status changes)
+             * @example PENDING
+             * @enum {string|null}
+             */
+            fromStatus: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID" | null;
+            /**
+             * @description Entry id, prefixed by its source (for example payment:<uuid>)
+             * @example payment:00000000-0000-0000-0000-000000000006
+             */
+            id: string;
+            /**
+             * @description Kind of event
+             * @example PAYMENT
+             * @enum {string}
+             */
+            kind: "CREATED" | "STATUS_CHANGE" | "RESCHEDULE" | "PAYMENT" | "REFUND" | "ACTIVITY";
+            /**
+             * @description Structured extras such as fromScheduledAt/toScheduledAt for reschedules
+             * @example null
+             */
+            meta: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * @description Payment method (payment entries)
+             * @example CASH
+             * @enum {string|null}
+             */
+            method: "ONLINE_CARD" | "BANK_TRANSFER" | "CASH" | "COUPON" | "MADA" | "TABBY" | null;
+            /**
+             * @description Payment status (payment entries)
+             * @example COMPLETED
+             * @enum {string|null}
+             */
+            paymentStatus: "PENDING" | "PENDING_VERIFICATION" | "COMPLETED" | "FAILED" | "PARTIALLY_REFUNDED" | "REFUNDED" | null;
+            /**
+             * @description Reason or description
+             * @example null
+             */
+            reason: string | null;
+            /**
+             * @description Refund status (refund entries)
+             * @example null
+             * @enum {string|null}
+             */
+            refundStatus: "PENDING_REVIEW" | "APPROVED" | "DENIED" | "PROCESSING" | "COMPLETED" | "FAILED" | "MANUAL_REVIEW" | null;
+            /**
+             * @description New status (status changes)
+             * @example CONFIRMED
+             * @enum {string|null}
+             */
+            toStatus: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID" | null;
+        };
+        /**
+         * @description Appointment shape
          * @enum {string}
          */
         BookingType: "INDIVIDUAL" | "WALK_IN" | "GROUP";
@@ -7133,6 +8767,62 @@ export interface components {
              * @example 00000000-0000-4000-a000-000000000003
              */
             id: string;
+        };
+        BranchEmployeeListEntryResponseDto: {
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            branchId: string;
+            /** @description Employee summary for the assignment */
+            employee: components["schemas"]["BranchEmployeeSummaryResponseDto"];
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            employeeId: string;
+            /**
+             * @description Assignment UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            id: string;
+        };
+        BranchEmployeeSummaryResponseDto: {
+            /**
+             * @description Employee email address
+             * @example khalid@example.com
+             */
+            email: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * @description Whether the employee account is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Display name: the Arabic name when present, otherwise the stored name
+             * @example خالد العتيبي
+             */
+            name: string;
+            /**
+             * @description English display name, falling back to the stored name
+             * @example Khalid Al-Otaibi
+             */
+            nameEn: string;
+            /**
+             * @description Specialty label (English)
+             * @example Family Therapy
+             */
+            specialty: string | null;
+            /**
+             * @description Specialty label (Arabic)
+             * @example علاج أسري
+             */
+            specialtyAr: string | null;
         };
         BranchHolidayResponseDto: {
             /**
@@ -7367,6 +9057,326 @@ export interface components {
              */
             window: "EARLY" | "LATE";
         };
+        CancelledBookingRecordDto: {
+            /**
+             * Format: date-time
+             * @description Instant until which automatic no-show is suppressed after a restore
+             * @example null
+             */
+            autoNoShowSuppressedAt: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Free-text cancellation notes
+             * @example null
+             */
+            cancelNotes: string | null;
+            /**
+             * @description Cancellation reason
+             * @example null
+             * @enum {string|null}
+             */
+            cancelReason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example null
+             */
+            confirmedAt: string | null;
+            /**
+             * @description Applied coupon code
+             * @example null
+             */
+            couponCode: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Client-supplied idempotency key for creation
+             * @example null
+             */
+            creationIdempotencyKey: string | null;
+            /**
+             * @description Canonical hash of the creation request paired with the idempotency key
+             * @example null
+             */
+            creationRequestHash: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Department name captured at booking time
+             * @example Counseling
+             */
+            departmentNameSnapshot: string | null;
+            /**
+             * @description Discounted price in halalas, decimal string
+             * @example null
+             */
+            discountedPrice: string | null;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * @description Service duration option UUID
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: date-time
+             * @description Hold expiry instant for unconfirmed bookings
+             * @example null
+             */
+            expiresAt: string | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description True for rows imported from the legacy system
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example null
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example null
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Package credit UUID when the booking consumes package credit
+             * @example null
+             */
+            packageCreditId: string | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Price in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price in halalas captured at booking time, decimal string
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * @description Program UUID for group bookings
+             * @example null
+             */
+            programId: string | null;
+            /**
+             * @description Refund decision applied by the cancellation policy
+             * @example FULL
+             * @enum {string}
+             */
+            refundType: "FULL" | "PARTIAL" | "NONE";
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Booking status
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Number of Zoom creation attempts
+             * @example 0
+             */
+            zoomCreateAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Zoom creation lease expiry
+             * @example null
+             */
+            zoomCreateLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom creation lease
+             * @example null
+             */
+            zoomCreateLeaseOwner: string | null;
+            /**
+             * @description Durable Zoom creation phase
+             * @example BEFORE_CALL
+             */
+            zoomCreatePhase: string;
+            /**
+             * @description Zoom host URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the Zoom meeting was created
+             * @example null
+             */
+            zoomMeetingCreatedAt: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting id
+             * @example null
+             */
+            zoomMeetingId: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Zoom start URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Zoom sync lease expiry
+             * @example null
+             */
+            zoomSyncLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom sync lease
+             * @example null
+             */
+            zoomSyncLeaseOwner: string | null;
+            /**
+             * @description Zoom sync revision counter
+             * @example 0
+             */
+            zoomSyncRevision: number;
+        };
         CancelProgramDto: {
             /** @description Token from the current cancellation preview */
             quoteToken: string;
@@ -7386,48 +9396,157 @@ export interface components {
         CatalogCategoryDto: {
             /**
              * @description Whether booking starts at the clinic or with a service selection
+             * @example SERVICES
              * @enum {string}
              */
             bookingMode: "DIRECT" | "SERVICES";
-            /** Format: uuid */
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Owning department UUID, or null when the category sits at the root
+             * @example 00000000-0000-4000-a000-000000000010
+             */
+            departmentId: string | null;
+            /**
+             * @description Icon background colour (hex), or null
+             * @example #2FA694
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Lucide icon name, or null
+             * @example HeartHandshake
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Category UUID
+             * @example 00000000-0000-4000-a000-000000000020
+             */
             id: string;
-            /** @description Short-lived presigned image URL (signed per response), or null */
-            imageUrl: Record<string, never> | null;
+            /**
+             * @description Short-lived presigned image URL (signed per response), or null
+             * @example https://media.example.com/cat.png?sig=abc
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the category is active
+             * @example true
+             */
+            isActive: boolean;
             /**
              * @description Category kind, independent of department and name
              * @example CLINIC
              * @enum {string}
              */
             kind: "CLINIC" | "SERVICE_GROUP";
-            /** @example استشارات */
+            /**
+             * @description Arabic category name
+             * @example استشارات
+             */
             nameAr: string;
-            /** @example Consultations */
-            nameEn: Record<string, never> | null;
+            /**
+             * @description English category name, or null
+             * @example Consultations
+             */
+            nameEn: string | null;
+            /**
+             * @description Human-facing sequential category reference
+             * @example 1024
+             */
+            ref: number;
             /**
              * @description Display order
              * @example 0
              */
             sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
         };
         CatalogDepartmentDto: {
-            /** Format: uuid */
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description, or null
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description, or null
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Icon identifier, or null
+             * @example HeartHandshake
+             */
+            icon: string | null;
+            /**
+             * Format: uuid
+             * @description Department UUID
+             * @example 00000000-0000-4000-a000-000000000010
+             */
             id: string;
-            /** @example الاستشارات الأسرية */
+            /**
+             * @description Whether the department is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the department header is shown; false means its categories render at the root
+             * @example true
+             */
+            isVisible: boolean;
+            /**
+             * @description Arabic department name
+             * @example الاستشارات الأسرية
+             */
             nameAr: string;
-            /** @example Family Counseling */
-            nameEn: Record<string, never> | null;
+            /**
+             * @description English department name, or null
+             * @example Family Counseling
+             */
+            nameEn: string | null;
             /**
              * @description Display order
              * @example 0
              */
             sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
         };
         CatalogServiceBookingConfigDto: {
-            /** @enum {string} */
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             * @enum {string}
+             */
             deliveryType: "IN_PERSON" | "ONLINE";
-            /** @example 45 */
+            /**
+             * @description Default duration in minutes for this channel
+             * @example 45
+             */
             durationMins: number;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Booking-config UUID
+             * @example 00000000-0000-4000-a000-000000000041
+             */
             id: string;
             /**
              * @description Price in integer halalas (Prisma Decimal serialized as string)
@@ -7436,50 +9555,108 @@ export interface components {
             price: string;
         };
         CatalogServiceDto: {
-            /** @description Active per-delivery-type booking configs */
+            /**
+             * @description Active per-delivery-type booking configs
+             * @example []
+             */
             bookingConfigs: components["schemas"]["CatalogServiceBookingConfigDto"][];
             /**
              * Format: uuid
-             * @description Owning service category
+             * @description Owning service category UUID, or null for an uncategorized service
+             * @example 00000000-0000-4000-a000-000000000020
              */
-            categoryId: string;
-            /** @example SAR */
+            categoryId: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
             currency: string;
-            descriptionAr: Record<string, never> | null;
-            descriptionEn: Record<string, never> | null;
-            /** @example 45 */
+            /**
+             * @description Arabic description, or null
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description, or null
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Default session duration in minutes
+             * @example 45
+             */
             durationMins: number;
             /** @description Service-level duration options (practitioner-owned rows excluded) */
             durationOptions: components["schemas"]["CatalogServiceDurationOptionDto"][];
-            iconBgColor: Record<string, never> | null;
-            iconName: Record<string, never> | null;
-            /** Format: uuid */
+            /**
+             * @description Icon background colour (hex), or null
+             * @example null
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Lucide icon name, or null
+             * @example null
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
             id: string;
-            /** @description Short-lived presigned image URL (signed per response), or null */
-            imageUrl: Record<string, never> | null;
-            /** @description Present for includeDirectClinics; internal direct-clinic services are not listed as standalone services */
+            /**
+             * @description Short-lived presigned image URL (signed per response), or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Present for includeDirectClinics; internal direct-clinic services are not listed as standalone services
+             * @example false
+             */
             isHidden?: boolean;
-            /** @example جلسة استشارة فردية */
+            /**
+             * @description Arabic service name
+             * @example جلسة استشارة فردية
+             */
             nameAr: string;
-            /** @example Individual Counseling Session */
-            nameEn: Record<string, never> | null;
+            /**
+             * @description English service name, or null
+             * @example Individual Counseling Session
+             */
+            nameEn: string | null;
             /**
              * @description Price in integer halalas (Prisma Decimal serialized as string)
              * @example 15000
              */
             price: string;
-            /** @description Whether to display the duration on the booking surface */
+            /**
+             * @description Whether to display the duration on the booking surface (inverse of hideDurationOnBooking)
+             * @example true
+             */
             showDuration: boolean;
-            /** @description Whether to display the price on the booking surface */
+            /**
+             * @description Whether to display the price on the booking surface (inverse of hidePriceOnBooking)
+             * @example true
+             */
             showPrice: boolean;
         };
         CatalogServiceDurationOptionDto: {
-            /** @example 45 */
+            /**
+             * @description Duration in minutes
+             * @example 45
+             */
             durationMins: number;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Duration-option UUID
+             * @example 00000000-0000-4000-a000-000000000031
+             */
             id: string;
-            /** @example 45 دقيقة */
-            label: Record<string, never> | null;
+            /**
+             * @description Localized option label (`ServiceDurationOption.label`, non-null in the schema)
+             * @example 45 دقيقة
+             */
+            label: string;
             /**
              * @description Price in integer halalas (Prisma Decimal serialized as string)
              * @example 15000
@@ -7712,42 +9889,128 @@ export interface components {
              */
             userMessage: string;
         };
+        /**
+         * @description Message kind
+         * @enum {string}
+         */
+        ChatMessageKind: "TEXT" | "ACTION_CARD" | "OPERATION_RESULT" | "SYSTEM_EVENT";
         ChatMessageResponseDto: {
+            /**
+             * @description Message text as stored for the conversation.
+             * @example أريد حجز موعد
+             */
             body: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Client idempotency id echoed back, or null when the client sent none.
+             * @example 00000000-0000-4000-a000-000000000021
+             */
             clientMessageId?: string | null;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Conversation UUID the message belongs to.
+             * @example 00000000-0000-4000-a000-000000000001
+             */
             conversationId: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Creation instant.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             createdAt: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Message UUID.
+             * @example 00000000-0000-4000-a000-000000000020
+             */
             id: string;
-            /** @enum {string} */
+            /**
+             * @description Message kind: plain text, action card, operation result, or system event.
+             * @example TEXT
+             * @enum {string}
+             */
             kind: "TEXT" | "ACTION_CARD" | "OPERATION_RESULT" | "SYSTEM_EVENT";
+            /**
+             * @description Sanitized free-form public metadata; present only when it matches an allow-listed variant.
+             * @example {
+             *       "action": "OFFER_HANDOFF",
+             *       "reason": "USER_REQUESTED"
+             *     }
+             */
             metadata?: {
                 [key: string]: unknown;
             };
-            /** @enum {string} */
+            /**
+             * @description Who sent the message.
+             * @example CLIENT
+             * @enum {string}
+             */
             senderType: "CLIENT" | "EMPLOYEE" | "VISITOR" | "AI" | "STAFF" | "SYSTEM";
         };
+        /**
+         * @description Operation status
+         * @enum {string}
+         */
+        ChatOperationStatus: "AWAITING_AUTH" | "AWAITING_EXISTING_BOOKING_ACK" | "AWAITING_CONFIRMATION" | "EXECUTING" | "SUCCEEDED" | "FAILED" | "DECLINED" | "EXPIRED";
+        /**
+         * @description Operation type
+         * @enum {string}
+         */
+        ChatOperationType: "LIST_OWN_APPOINTMENTS" | "CREATE_BOOKING" | "RESCHEDULE_BOOKING" | "CANCEL_BOOKING";
         ClaimGuestConversationDto: Record<string, never>;
         ClaimGuestConversationResponseDto: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Owning client UUID, or null for a guest conversation.
+             * @example 00000000-0000-4000-a000-000000000002
+             */
             clientId?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Creation instant.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             createdAt: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Assigned employee UUID, or null.
+             * @example null
+             */
             employeeId?: string | null;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Conversation UUID.
+             * @example 00000000-0000-4000-a000-000000000001
+             */
             id: string;
+            /**
+             * @description Whether the assistant answers this conversation.
+             * @example true
+             */
             isAiChat: boolean;
+            /**
+             * @description Conversation language code.
+             * @example ar
+             */
             language: string;
+            /**
+             * @description Chat operations re-linked to the authenticated client by the claim, each a public-safe operation projection. Empty when nothing was pending.
+             * @example []
+             */
             resumedOperations: {
                 [key: string]: unknown;
             }[];
-            /** @enum {string} */
+            /**
+             * @description Conversation status.
+             * @example AI_ACTIVE
+             * @enum {string}
+             */
             status: "OPEN" | "AI_ACTIVE" | "WAITING_FOR_STAFF" | "STAFF_ACTIVE" | "CLOSED";
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Last update instant.
+             * @example 2026-03-01T10:05:00.000Z
+             */
             updatedAt: string;
         };
         /**
@@ -7945,6 +10208,299 @@ export interface components {
             /** @description Fractional VAT rate (0 when the center is not VAT-registered) */
             vatRate: number;
         };
+        ClientBookingInvoiceResponseDto: {
+            /**
+             * @description Booking UUID, or null
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas
+             * @example 0
+             */
+            discountAmt: number;
+            /**
+             * Format: date-time
+             * @description Due instant, or null
+             * @example null
+             */
+            dueAt: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * @description Whether a paid receipt PDF exists. Fetch it with `GET /client/invoices/:id/pdf`; the receipt storage key is never returned here.
+             * @example true
+             */
+            hasReceipt: boolean;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issue instant, or null
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Package purchase UUID, or null
+             * @example null
+             */
+            packagePurchaseId: string | null;
+            /**
+             * Format: date-time
+             * @description Paid instant, or null
+             * @example 2026-05-20T09:05:00.000Z
+             */
+            paidAt: string | null;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * @description Refunded VAT amount in halalas
+             * @example 0
+             */
+            refundedVatAmt: number;
+            /**
+             * @description Seller name shown on the invoice
+             * @example مركز سواء
+             */
+            sellerName: string;
+            /**
+             * @description Invoice status (Prisma enum)
+             * @example PAID
+             */
+            status: string;
+            /**
+             * @description Net amount before VAT and discount, in halalas
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Invoice total in halalas
+             * @example 20000
+             */
+            total: number;
+            /**
+             * @description VAT amount in halalas
+             * @example 0
+             */
+            vatAmt: number;
+            /**
+             * @description VAT rate as a fraction of 1 (0 when VAT is off)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        ClientBookingJoinResponseDto: {
+            /**
+             * @description Zoom attendee join URL; null when the meeting has not been created yet (the booking is re-read after the create attempt).
+             * @example https://zoom.us/j/123456789
+             */
+            joinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Scheduled session start (ISO 8601 UTC)
+             * @example 2026-05-20T07:00:00.000Z
+             */
+            scheduledAt: string;
+        };
+        ClientBookingMutationDto: {
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape (Prisma enum)
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant, or null
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Cancellation reason (Prisma enum), or null
+             * @example null
+             */
+            cancelReason: components["schemas"]["CancellationReason"] | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant, or null
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * Format: date-time
+             * @description Completion instant, or null
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant, or null
+             * @example 2026-05-19T09:00:00.000Z
+             */
+            confirmedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T06:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel (Prisma enum)
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration captured at booking time, or null
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-05-20T08:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: uuid
+             * @description Booking UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description No-show instant, or null
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Client pays at the center
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Booked price in halalas, serialized as a decimal string
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price captured at booking time, decimal string, or null
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-05-20T07:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-4000-a000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Booking status (Prisma enum)
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-20T06:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Zoom attendee join URL, or null
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * @description Zoom meeting creation state, or null
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+        };
         ClientBookingPaymentDto: {
             /** @description Amount in halalas */
             amount: number;
@@ -7965,6 +10521,371 @@ export interface components {
             status: "pending" | "awaiting" | "paid" | "failed" | "refunded" | "rejected";
             /** @description Amount in halalas (alias of amount) */
             totalAmount: number;
+        };
+        ClientBookingRatingResponseDto: {
+            /**
+             * Format: uuid
+             * @description Rated booking UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId: string;
+            /**
+             * Format: uuid
+             * @description Client UUID derived from the booking
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            clientId: string;
+            /**
+             * @description Optional client comment, or null
+             * @example Great session
+             */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Employee UUID derived from the booking
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Rating UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether the rating is publicly visible. Always false on creation: client-supplied visibility is ignored.
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description Rating score from 1 to 5
+             * @example 5
+             */
+            score: number;
+        };
+        ClientBookingRecordDto: {
+            /**
+             * Format: date-time
+             * @description Instant until which automatic no-show is suppressed after a restore
+             * @example null
+             */
+            autoNoShowSuppressedAt: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Free-text cancellation notes
+             * @example null
+             */
+            cancelNotes: string | null;
+            /**
+             * @description Cancellation reason
+             * @example null
+             * @enum {string|null}
+             */
+            cancelReason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example null
+             */
+            confirmedAt: string | null;
+            /**
+             * @description Applied coupon code
+             * @example null
+             */
+            couponCode: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Client-supplied idempotency key for creation
+             * @example null
+             */
+            creationIdempotencyKey: string | null;
+            /**
+             * @description Canonical hash of the creation request paired with the idempotency key
+             * @example null
+             */
+            creationRequestHash: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Department name captured at booking time
+             * @example Counseling
+             */
+            departmentNameSnapshot: string | null;
+            /**
+             * @description Discounted price in halalas, decimal string
+             * @example null
+             */
+            discountedPrice: string | null;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * @description Service duration option UUID
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: date-time
+             * @description Hold expiry instant for unconfirmed bookings
+             * @example null
+             */
+            expiresAt: string | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description True for rows imported from the legacy system
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example null
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example null
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Package credit UUID when the booking consumes package credit
+             * @example null
+             */
+            packageCreditId: string | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Price in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price in halalas captured at booking time, decimal string
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * @description Program UUID for group bookings
+             * @example null
+             */
+            programId: string | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Booking status
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Number of Zoom creation attempts
+             * @example 0
+             */
+            zoomCreateAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Zoom creation lease expiry
+             * @example null
+             */
+            zoomCreateLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom creation lease
+             * @example null
+             */
+            zoomCreateLeaseOwner: string | null;
+            /**
+             * @description Durable Zoom creation phase
+             * @example BEFORE_CALL
+             */
+            zoomCreatePhase: string;
+            /**
+             * @description Zoom host URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the Zoom meeting was created
+             * @example null
+             */
+            zoomMeetingCreatedAt: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting id
+             * @example null
+             */
+            zoomMeetingId: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Zoom start URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Zoom sync lease expiry
+             * @example null
+             */
+            zoomSyncLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom sync lease
+             * @example null
+             */
+            zoomSyncLeaseOwner: string | null;
+            /**
+             * @description Zoom sync revision counter
+             * @example 0
+             */
+            zoomSyncRevision: number;
+        };
+        ClientBookingRescheduleResponseDto: {
+            /** @description The rescheduled booking, client-safe projection */
+            booking: components["schemas"]["ClientBookingMutationDto"];
         };
         ClientBookingServiceDto: {
             /** @description Service duration in minutes */
@@ -8069,44 +10990,361 @@ export interface components {
             /** @description Whether this submits a request for staff approval instead of cancelling immediately */
             requiresApproval: boolean;
         };
+        ClientChatAssistantRecoveryMetadataDto: {
+            /**
+             * @description Metadata discriminant
+             * @example ASSISTANT_RECOVERY
+             * @enum {string}
+             */
+            action: "ASSISTANT_RECOVERY";
+            /**
+             * @description Whether the client may retry the assistant reply
+             * @example true
+             */
+            canRetry: boolean;
+        };
         ClientChatConversationCursorMetaDto: {
+            /**
+             * @description Whether more conversations exist after this page.
+             * @example false
+             */
             hasMore: boolean;
+            /**
+             * @description Page size actually applied to this read, after clamping to 1-100.
+             * @example 20
+             */
             limit: number;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Conversation UUID to send as `cursor` for the next page, or null when this page is the last.
+             * @example 00000000-0000-4000-a000-000000000001
+             */
             nextCursor: string | null;
         };
         ClientChatConversationDetailDto: {
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Creation instant.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             createdAt: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Conversation UUID.
+             * @example 00000000-0000-4000-a000-000000000001
+             */
             id: string;
+            /**
+             * @description Whether the assistant answers this conversation.
+             * @example true
+             */
             isAiChat: boolean;
+            /**
+             * @description Conversation language code.
+             * @example ar
+             */
             language: string;
-            /** @enum {string} */
+            /**
+             * @description Conversation status.
+             * @example AI_ACTIVE
+             * @enum {string}
+             */
             status: "OPEN" | "AI_ACTIVE" | "WAITING_FOR_STAFF" | "STAFF_ACTIVE" | "CLOSED";
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Last update instant.
+             * @example 2026-03-01T10:05:00.000Z
+             */
+            updatedAt: string;
+        };
+        ClientChatConversationDto: {
+            /**
+             * Format: uuid
+             * @description Owning client UUID, or null for a guest conversation
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Assigned employee UUID, or null
+             * @example null
+             */
+            employeeId: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether the assistant answers this conversation
+             * @example true
+             */
+            isAiChat: boolean;
+            /**
+             * @description Conversation language code
+             * @example ar
+             */
+            language: string;
+            /**
+             * @description Conversation status
+             * @example AI_ACTIVE
+             */
+            status: components["schemas"]["ConversationStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-20T09:05:00.000Z
+             */
             updatedAt: string;
         };
         ClientChatConversationSummaryDto: {
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Creation instant.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             createdAt: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Conversation UUID.
+             * @example 00000000-0000-4000-a000-000000000001
+             */
             id: string;
+            /**
+             * @description Preview of the newest message, or null when the conversation has none.
+             * @example {
+             *       "kind": "TEXT",
+             *       "preview": "أريد حجز موعد",
+             *       "senderType": "CLIENT"
+             *     }
+             */
             lastMessage: components["schemas"]["ClientChatLastMessageDto"] | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When the newest message was sent, or null when the conversation has none.
+             * @example 2026-03-01T10:05:00.000Z
+             */
             lastMessageAt: string | null;
-            /** @enum {string} */
+            /**
+             * @description Conversation status.
+             * @example AI_ACTIVE
+             * @enum {string}
+             */
             status: "OPEN" | "AI_ACTIVE" | "WAITING_FOR_STAFF" | "STAFF_ACTIVE" | "CLOSED";
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Last update instant.
+             * @example 2026-03-01T10:05:00.000Z
+             */
             updatedAt: string;
         };
+        ClientChatHandoffMetadataDto: {
+            /**
+             * @description Metadata discriminant
+             * @example OFFER_HANDOFF
+             * @enum {string}
+             */
+            action: "OFFER_HANDOFF";
+            /**
+             * @description Why reception handoff was offered
+             * @example USER_REQUESTED
+             * @enum {string}
+             */
+            reason: "OUT_OF_SCOPE" | "USER_REQUESTED" | "LIMIT_REACHED";
+        };
         ClientChatLastMessageDto: {
-            /** @enum {string} */
+            /**
+             * @description Kind of the last message.
+             * @example TEXT
+             * @enum {string}
+             */
             kind: "TEXT" | "ACTION_CARD" | "OPERATION_RESULT" | "SYSTEM_EVENT";
             /** @description Whitespace-normalized safe message preview */
             preview: string;
-            /** @enum {string} */
+            /**
+             * @description Who sent the last message.
+             * @example CLIENT
+             * @enum {string}
+             */
             senderType: "CLIENT" | "EMPLOYEE" | "VISITOR" | "AI" | "STAFF" | "SYSTEM";
+        };
+        ClientChatMessageDto: {
+            /**
+             * @description Message body
+             * @example أريد حجز موعد
+             */
+            body: string;
+            /**
+             * Format: uuid
+             * @description Client idempotency id echoed back, or null
+             * @example 00000000-0000-4000-a000-000000000021
+             */
+            clientMessageId: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            conversationId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Message UUID
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            id: string;
+            /**
+             * @description Message kind
+             * @example TEXT
+             */
+            kind: components["schemas"]["ChatMessageKind"];
+            /** @description Sanitized public metadata; absent unless it matches an allow-listed variant */
+            metadata?: components["schemas"]["ClientChatHandoffMetadataDto"] | components["schemas"]["ClientChatAssistantRecoveryMetadataDto"] | components["schemas"]["ClientChatOperationCardMetadataDto"] | components["schemas"]["ClientChatOperationResultMetadataDto"];
+            /**
+             * @description Who sent the message
+             * @example CLIENT
+             */
+            senderType: components["schemas"]["MessageSenderType"];
+        };
+        ClientChatMessagePageDto: {
+            /** @description Messages on this page (newest first) */
+            data: components["schemas"]["ClientChatMessageDto"][];
+            /** @description Cursor pagination metadata */
+            meta: components["schemas"]["ClientChatMessagePageMetaDto"];
+        };
+        ClientChatMessagePageMetaDto: {
+            /**
+             * @description Whether more messages exist after this page
+             * @example false
+             */
+            hasMore: boolean;
+            /**
+             * @description Page size used for this read
+             * @example 20
+             */
+            limit: number;
+            /**
+             * Format: uuid
+             * @description Cursor for the next page, or null when exhausted
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        ClientChatOperationCardMetadataDto: {
+            /**
+             * @description Metadata discriminant
+             * @example CHAT_OPERATION
+             * @enum {string}
+             */
+            action: "CHAT_OPERATION";
+            /** @description Prepared operation shown on the card */
+            operation: components["schemas"]["ClientChatOperationDto"];
+        };
+        ClientChatOperationDto: {
+            /**
+             * @description Booking UUID touched by the operation, or null
+             * @example null
+             */
+            bookingId: string | null;
+            /**
+             * @description Confirmation steps already recorded
+             * @example 0
+             */
+            confirmationCount: number;
+            /**
+             * @description Machine-readable failure code, or null
+             * @example null
+             */
+            errorCode: string | null;
+            /**
+             * Format: date-time
+             * @description Expiry instant (ISO 8601)
+             * @example 2026-05-20T10:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description Operation UUID
+             * @example 00000000-0000-4000-a000-000000000010
+             */
+            id: string;
+            /**
+             * @description Confirmation steps required before execution
+             * @example 1
+             */
+            requiredConfirmations: number;
+            /**
+             * @description Operation status
+             * @example AWAITING_CONFIRMATION
+             */
+            status: components["schemas"]["ChatOperationStatus"];
+            /**
+             * @description Sanitized display summary. The mapper keeps only these keys (nested allow-list for `existingBooking`/`proposedBooking`): action, intent, existingBooking, proposedBooking, scheduledAt, endsAt, oldScheduledAt, newScheduledAt, newEndsAt, durationMins, price, currency, serviceName, employeeName, branchName, deliveryType, status. Dates are ISO strings, `durationMins`/`price` are finite non-negative numbers, and unsafe markup/URLs are dropped.
+             * @example {
+             *       "action": "CREATE_BOOKING",
+             *       "currency": "SAR",
+             *       "scheduledAt": "2026-06-02T09:00:00.000Z",
+             *       "serviceName": "Family consultation"
+             *     }
+             */
+            summary: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Operation type
+             * @example CREATE_BOOKING
+             */
+            type: components["schemas"]["ChatOperationType"];
+            /**
+             * @description Optimistic-lock version; send it back as `expectedVersion`
+             * @example 1
+             */
+            version: number;
+        };
+        ClientChatOperationResultMetadataDto: {
+            /**
+             * @description Booking UUID created/rescheduled by the operation, or null. Absent on a declined result.
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId?: string | null;
+            /**
+             * @description Operation UUID (safe id charset)
+             * @example 00000000-0000-4000-a000-000000000010
+             */
+            operationId: string;
+            /**
+             * @description Outcome code. Absent on a declined result.
+             * @example BOOKING_CREATED
+             * @enum {string}
+             */
+            outcome?: "BOOKING_CREATED" | "BOOKING_RESCHEDULED" | "BOOKING_CANCELLED" | "CANCELLATION_REQUESTED" | "OPERATION_FAILED" | "APPOINTMENTS_LISTED";
+            /**
+             * @description Terminal operation status
+             * @example SUCCEEDED
+             * @enum {string}
+             */
+            status: "SUCCEEDED" | "FAILED" | "DECLINED";
+            /**
+             * @description True when the Zoom URL sync is still pending
+             * @example true
+             */
+            syncPending?: boolean;
+            /**
+             * @description Operation type
+             * @example CREATE_BOOKING
+             */
+            type: components["schemas"]["ChatOperationType"];
         };
         ClientCreateBookingDto: {
             /** @description Booking type (legacy; prefer deliveryType) */
@@ -8185,6 +11423,301 @@ export interface components {
          * @enum {string}
          */
         ClientGender: "MALE" | "FEMALE" | "male" | "female";
+        ClientInvoiceDto: {
+            /**
+             * @description Booking UUID, or null
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas
+             * @example 0
+             */
+            discountAmt: number;
+            /**
+             * Format: date-time
+             * @description Due instant, or null
+             * @example null
+             */
+            dueAt: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * @description Whether a paid receipt PDF exists. Fetch it with `GET /client/invoices/:id/pdf`; the receipt storage key is never returned on these routes.
+             * @example true
+             */
+            hasReceipt: boolean;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issue instant, or null
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Sequential invoice number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * @description Package purchase UUID, or null
+             * @example null
+             */
+            packagePurchaseId: string | null;
+            /**
+             * Format: date-time
+             * @description Paid instant, or null
+             * @example 2026-05-20T09:05:00.000Z
+             */
+            paidAt: string | null;
+            /** @description Client-safe payments on this invoice */
+            payments: components["schemas"]["ClientInvoicePaymentDto"][];
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * @description Refunded VAT amount in halalas
+             * @example 0
+             */
+            refundedVatAmt: number;
+            /**
+             * @description Seller name shown on the invoice
+             * @example مركز سواء
+             */
+            sellerName: string;
+            /**
+             * @description Invoice status (Prisma enum)
+             * @example PAID
+             */
+            status: string;
+            /**
+             * @description Net amount before VAT and discount, in halalas
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Invoice total in halalas
+             * @example 20000
+             */
+            total: number;
+            /**
+             * @description VAT amount in halalas
+             * @example 0
+             */
+            vatAmt: number;
+            /**
+             * @description VAT rate as a fraction of 1 (0 when VAT is off)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        ClientInvoiceListItemDto: {
+            /**
+             * @description Related booking UUID, or null
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas
+             * @example 0
+             */
+            discountAmt: number;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issue instant, or null
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Sequential invoice number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Paid instant, or null
+             * @example 2026-05-20T09:05:00.000Z
+             */
+            paidAt: string | null;
+            /**
+             * @description Latest payment status (Prisma enum), or null when no payment exists
+             * @example COMPLETED
+             */
+            paymentStatus: string | null;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * Format: date-time
+             * @description Appointment start instant, or null
+             * @example 2026-05-20T07:00:00.000Z
+             */
+            scheduledAt: string | null;
+            /**
+             * @description Service name snapshot, or an empty string when absent
+             * @example Family consultation
+             */
+            serviceName: string;
+            /**
+             * @description Invoice status (Prisma enum)
+             * @example PAID
+             */
+            status: string;
+            /**
+             * @description Subtotal in halalas
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Invoice total in halalas
+             * @example 20000
+             */
+            total: number;
+            /**
+             * @description VAT amount in halalas
+             * @example 0
+             */
+            vatAmt: number;
+            /**
+             * @description VAT rate as a fraction of 1 (0 when VAT is off)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        ClientInvoiceListResponseDto: {
+            /** @description Invoices on the requested page */
+            items: components["schemas"]["ClientInvoiceListItemDto"][];
+            /**
+             * @description Outstanding balance across all client invoices, in halalas
+             * @example 25000
+             */
+            outstandingBalance: number;
+            /**
+             * @description 1-based page number
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Records per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total matching invoices
+             * @example 8
+             */
+            total: number;
+        };
+        ClientInvoicePaymentDto: {
+            /**
+             * @description Amount in halalas
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Payment method (Prisma enum)
+             * @example ONLINE_CARD
+             */
+            method: string;
+            /**
+             * @description Sequential payment number
+             * @example 42
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example null
+             */
+            processedAt: string | null;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * @description Payment status (Prisma enum)
+             * @example COMPLETED
+             */
+            status: string;
+        };
+        ClientInvoicePdfUrlDto: {
+            /**
+             * @description Short-lived presigned download URL for the paid receipt PDF (5 minutes)
+             * @example https://minio.local/finance-invoices/receipts/00000000-0000-4000-a000-000000000002.pdf?X-Amz-Expires=300
+             */
+            url: string;
+        };
         ClientLoginDto: {
             /**
              * @description Client email address (provide either email or phone, not both)
@@ -8201,6 +11734,68 @@ export interface components {
              * @example +966501234567
              */
             phone?: string;
+        };
+        ClientNotificationFcmTokenDto: {
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Registration UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Last time this device registered
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            lastSeenAt: string;
+            /**
+             * @description Device platform
+             * @example ios
+             */
+            platform: string;
+            /**
+             * @description FCM registration token
+             * @example fcm-token-placeholder
+             */
+            token: string;
+        };
+        ClientNotificationPageDto: {
+            /** @description Notifications on the requested page */
+            items: components["schemas"]["NotificationResponseDto"][];
+            /**
+             * @description 1-based page number
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Records per page
+             * @example 20
+             */
+            pageSize: number;
+            /**
+             * @description Total matching notifications
+             * @example 8
+             */
+            total: number;
+        };
+        ClientNotificationUnreadCountDto: {
+            /**
+             * @description Number of unread notifications for the authenticated client
+             * @example 3
+             */
+            count: number;
         };
         ClientPackageBookDto: {
             /**
@@ -8240,6 +11835,503 @@ export interface components {
              * @description Service target for legacy flexible credits
              */
             serviceId?: string;
+        };
+        ClientPackageCreditAvailabilityDto: {
+            /**
+             * @description Whether the credit can be booked right now
+             * @example true
+             */
+            bookable: boolean;
+            /**
+             * @description Machine reason when not bookable, or null
+             * @example null
+             */
+            reason: string | null;
+        };
+        ClientPackageCreditConstraintDto: {
+            /**
+             * @description Constraint dimension
+             * @example SERVICE
+             * @enum {string}
+             */
+            dimension: "SERVICE" | "PRACTITIONER" | "DURATION" | "DELIVERY_TYPE";
+            /**
+             * @description Constraint mode
+             * @example INCLUDE
+             * @enum {string}
+             */
+            mode: "ANY" | "INCLUDE" | "EXCLUDE";
+            /**
+             * @description Flattened target ids for the constraint; empty for ANY
+             * @example [
+             *       "00000000-0000-4000-a000-000000000010"
+             *     ]
+             */
+            targetIds: string[];
+        };
+        ClientPackageCreditDto: {
+            /** @description Live bookability of the bucket */
+            availability: components["schemas"]["ClientPackageCreditAvailabilityDto"];
+            /**
+             * @description Category booking mode, or null
+             * @example SERVICES
+             * @enum {string|null}
+             */
+            categoryBookingMode: "DIRECT" | "SERVICES" | null;
+            /**
+             * @description Service category UUID, or null
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            categoryId: string | null;
+            /**
+             * @description Service category name (Arabic)
+             * @example الإرشاد الأسري
+             */
+            categoryNameAr: string;
+            /**
+             * @description Service category name (English), or null
+             * @example Family counseling
+             */
+            categoryNameEn: string | null;
+            /** @description Snapshot eligibility rules */
+            constraints: components["schemas"]["ClientPackageCreditConstraintDto"][];
+            /**
+             * @description Frozen delivery channel, or null
+             * @example IN_PERSON
+             */
+            deliveryTypeSnapshot: string | null;
+            /**
+             * @description Department UUID, or null
+             * @example null
+             */
+            departmentId: string | null;
+            /**
+             * @description Department name (Arabic)
+             * @example الإرشاد
+             */
+            departmentNameAr: string;
+            /**
+             * @description Department name (English), or null
+             * @example Counseling
+             */
+            departmentNameEn: string | null;
+            /**
+             * @description Group UUID this bucket depends on, or null
+             * @example null
+             */
+            dependsOnGroupId: string | null;
+            /**
+             * @description Duration label (Arabic)
+             * @example ٦٠ دقيقة
+             */
+            durationLabelAr: string;
+            /**
+             * @description Duration label (English), or null
+             * @example 60 minutes
+             */
+            durationLabelEn: string | null;
+            /**
+             * @description Duration in minutes, or null
+             * @example 60
+             */
+            durationMins: number | null;
+            /**
+             * @description Frozen duration in minutes, or null
+             * @example 60
+             */
+            durationMinsSnapshot: number | null;
+            /**
+             * @description Pinned duration option UUID, or null
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Pinned employee UUID, or null
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            employeeId: string | null;
+            /**
+             * @description Employee name (Arabic)
+             * @example أحمد الغامدي
+             */
+            employeeNameAr: string;
+            /**
+             * @description Employee name (English), or null
+             * @example Ahmed Al-Ghamdi
+             */
+            employeeNameEn: string | null;
+            /**
+             * @description Frozen employee name, or null
+             * @example Ahmed Al-Ghamdi
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * @description Purchase group label, or null
+             * @example null
+             */
+            groupLabel: string | null;
+            /**
+             * Format: uuid
+             * @description Credit bucket UUID
+             * @example 00000000-0000-4000-a000-000000000011
+             */
+            id: string;
+            /**
+             * @description Frozen list price in halalas, or null
+             * @example 20000
+             */
+            listPriceSnapshot: number | null;
+            /**
+             * @description Net paid value for this credit in halalas, or null
+             * @example 18000
+             */
+            netValue: number | null;
+            /**
+             * @description Purchase group UUID, or null
+             * @example null
+             */
+            purchaseGroupId: string | null;
+            /**
+             * @description Remaining sessions: total − used − reserved
+             * @example 3
+             */
+            remaining: number;
+            /**
+             * @description Reserved (booked, not delivered) sessions
+             * @example 1
+             */
+            reservedQuantity: number;
+            /**
+             * @description Sequence mode of the group, or null
+             * @example null
+             * @enum {string|null}
+             */
+            sequenceMode: "ORDERED" | "UNORDERED" | null;
+            /**
+             * @description Pinned service UUID, or null for flexible credits
+             * @example 00000000-0000-4000-a000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Whether the service/employee are still active and linked
+             * @example true
+             */
+            serviceIsBookable: boolean;
+            /**
+             * @description Service name (Arabic)
+             * @example استشارة أسرية
+             */
+            serviceNameAr: string;
+            /**
+             * @description Service name (English), or null
+             * @example Family consultation
+             */
+            serviceNameEn: string | null;
+            /**
+             * @description Frozen service name, or null
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Position within the purchase group, or null
+             * @example null
+             */
+            sessionPosition: number | null;
+            /**
+             * @description Total sessions in this bucket
+             * @example 5
+             */
+            totalQuantity: number;
+            /**
+             * @description Unit price snapshot in halalas
+             * @example 20000
+             */
+            unitPriceSnapshot: number;
+            /**
+             * @description Consumed sessions
+             * @example 1
+             */
+            usedQuantity: number;
+        };
+        ClientPackageOfferSnapshotDto: {
+            /**
+             * @description Package family UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            familyId: string;
+            /**
+             * @description Family name (Arabic)
+             * @example باقة أسرة
+             */
+            familyNameAr: string;
+            /**
+             * @description Family name (English), or null
+             * @example Family package
+             */
+            familyNameEn: string | null;
+            /**
+             * @description Option name (Arabic)
+             * @example خمس جلسات
+             */
+            optionNameAr: string;
+            /**
+             * @description Option name (English), or null
+             * @example Five sessions
+             */
+            optionNameEn: string | null;
+            /**
+             * @description Session count at purchase time
+             * @example 5
+             */
+            sessionCount: number;
+        };
+        ClientPackagePurchaseDto: {
+            /**
+             * @description Net amount paid in halalas
+             * @example 80000
+             */
+            amountPaid: number;
+            /**
+             * @description Branch UUID (declared optional on the handler row type)
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId?: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /** @description Credit buckets of this purchase */
+            credits: components["schemas"]["ClientPackageCreditDto"][];
+            /**
+             * @description Discount snapshot in halalas
+             * @example 0
+             */
+            discountSnapshot: number;
+            /**
+             * @description Package family UUID, or null
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            familyId: string | null;
+            /**
+             * @description Family name (Arabic), or null
+             * @example باقة أسرة
+             */
+            familyNameAr: string | null;
+            /**
+             * @description Family name (English), or null
+             * @example Family package
+             */
+            familyNameEn: string | null;
+            /**
+             * Format: uuid
+             * @description Package purchase UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Purchase invoice UUID, or null (declared optional on the handler row type)
+             * @example 00000000-0000-4000-a000-000000000008
+             */
+            invoiceId?: string | null;
+            /**
+             * @description Credit model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /** @description Frozen offer identity, or null for legacy purchases */
+            offerSnapshot: components["schemas"]["ClientPackageOfferSnapshotDto"] | null;
+            /**
+             * @description Option name (Arabic), or null
+             * @example خمس جلسات
+             */
+            optionNameAr: string | null;
+            /**
+             * @description Option name (English), or null
+             * @example Five sessions
+             */
+            optionNameEn: string | null;
+            /**
+             * @description Package family UUID from the offer snapshot, or null (declared optional on the handler row type)
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            packageFamilyId?: string | null;
+            /**
+             * Format: uuid
+             * @description Session package UUID
+             * @example 00000000-0000-4000-a000-000000000031
+             */
+            packageId: string;
+            /**
+             * @description Package name (Arabic)
+             * @example باقة خمس جلسات
+             */
+            packageNameAr: string;
+            /**
+             * @description Package name (English), or null
+             * @example Five-session package
+             */
+            packageNameEn: string | null;
+            /**
+             * Format: date-time
+             * @description Paid instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            paidAt: string;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundAmount: number;
+            /**
+             * Format: date-time
+             * @description Refunded instant, or null
+             * @example null
+             */
+            refundedAt: string | null;
+            /**
+             * @description Session count from the offer snapshot, or null
+             * @example 5
+             */
+            sessionCount: number | null;
+            /**
+             * @description Purchase status
+             * @example ACTIVE
+             */
+            status: components["schemas"]["PackagePurchaseStatus"];
+            /**
+             * @description Subtotal snapshot in halalas
+             * @example 80000
+             */
+            subtotalSnapshot: number;
+            /**
+             * @description VAT-inclusive amount charged in halalas
+             * @example 80000
+             */
+            totalCharged: number;
+            /**
+             * @description VAT on the purchase invoice in halalas; 0 when VAT is off
+             * @example 0
+             */
+            vatAmount: number;
+        };
+        ClientPaymentRecordDto: {
+            /**
+             * @description Payment amount in halalas (decimal string)
+             * @example 20000
+             */
+            amount: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description ISO 4217 currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: date-time
+             * @description Instant the money was actually received, or null
+             * @example null
+             */
+            effectiveReceivedAt: string | null;
+            /**
+             * @description Failure or refund reason, or null
+             * @example null
+             */
+            failureReason: string | null;
+            /**
+             * @description Provider transaction reference (Moyasar payment id), or null
+             * @example null
+             */
+            gatewayRef: string | null;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000a1
+             */
+            id: string;
+            /**
+             * @description Idempotency key stored on the row, or null
+             * @example null
+             */
+            idempotencyKey: string | null;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-0000000000a2
+             */
+            invoiceId: string;
+            /**
+             * @description Payment method used
+             * @example CASH
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description SHA-256 of the native checkout configuration, or null
+             * @example null
+             */
+            nativeConfigFingerprint: string | null;
+            /**
+             * @description Sequential payment number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            processedAt: string | null;
+            /**
+             * @description Reason recorded with the receipt entry, or null
+             * @example null
+             */
+            receiptEntryReason: string | null;
+            /**
+             * @description Receipt evidence reference, or null
+             * @example null
+             */
+            receiptEvidenceRef: string | null;
+            /**
+             * @description Staff user UUID that recorded the receipt, or null
+             * @example null
+             */
+            receiptRecordedBy: string | null;
+            /**
+             * @description MinIO receipt path, or null
+             * @example null
+             */
+            receiptUrl: string | null;
+            /**
+             * @description Refunded amount in halalas (decimal string)
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * Format: date-time
+             * @description Provider-refund lease expiry, or null
+             * @example null
+             */
+            refundProviderLeaseExpiresAt: string | null;
+            /**
+             * @description Provider-refund lease owner, or null
+             * @example null
+             */
+            refundProviderLeaseOwner: string | null;
+            /** @example COMPLETED */
+            status: components["schemas"]["PaymentStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
         };
         ClientPhoneChallengeDto: {
             /**
@@ -8374,6 +12466,30 @@ export interface components {
              */
             score: number;
         };
+        ClientRefundRequestResponseDto: {
+            /**
+             * @description Refundable amount in halalas
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Refund request UUID
+             * @example 00000000-0000-4000-a000-000000000050
+             */
+            id: string;
+            /**
+             * @description Refund request status (Prisma enum); always PENDING_REVIEW on creation
+             * @example PENDING_REVIEW
+             */
+            status: string;
+        };
         ClientRequestHandoffDto: Record<string, never>;
         ClientRequestRefundDto: {
             /**
@@ -8496,7 +12612,7 @@ export interface components {
              * @example true
              */
             isActive: boolean;
-            /** @description Most recent past booking (populated for list results) */
+            /** @description Most recent past booking (populated for list results; null on detail, create and update) */
             lastBooking: components["schemas"]["ClientBookingSummaryDto"] | null;
             /**
              * Format: date-time
@@ -8529,7 +12645,7 @@ export interface components {
              * @example Saudi
              */
             nationality: string | null;
-            /** @description Next future booking (populated for list results) */
+            /** @description Next future booking (populated for list results; null on detail, create and update) */
             nextBooking: components["schemas"]["ClientBookingSummaryDto"] | null;
             /**
              * @description Internal notes about the client
@@ -8616,6 +12732,18 @@ export interface components {
              * @example موافقة المدير
              */
             note?: string;
+        };
+        CommsBilingualErrorDto: {
+            /**
+             * @description Arabic error message
+             * @example فشل إرسال رسالة الاختبار: timeout
+             */
+            ar: string;
+            /**
+             * @description English error message
+             * @example Failed to send test email: timeout
+             */
+            en: string;
         };
         CompleteBookingDto: {
             /**
@@ -8736,6 +12864,488 @@ export interface components {
              * @example استفسار عن الحجز
              */
             subject: string | null;
+        };
+        ConversationAssistantRecoveryMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example ASSISTANT_RECOVERY
+             * @enum {string}
+             */
+            action: "ASSISTANT_RECOVERY";
+            /**
+             * @description Whether the visitor may retry the failed message
+             * @example true
+             */
+            canRetry: boolean;
+        };
+        ConversationCursorMetaDto: {
+            /**
+             * @description Whether another page exists
+             * @example false
+             */
+            hasMore: boolean;
+            /**
+             * @description Page size used for the response
+             * @example 20
+             */
+            limit: number;
+            /**
+             * Format: uuid
+             * @description Cursor for the next page, or null when exhausted
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        ConversationHandoffMessageMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example OFFER_HANDOFF
+             * @enum {string}
+             */
+            action: "OFFER_HANDOFF";
+            /**
+             * @description Why the assistant offered a hand-off
+             * @example USER_REQUESTED
+             * @enum {string}
+             */
+            reason: "OUT_OF_SCOPE" | "USER_REQUESTED" | "LIMIT_REACHED";
+        };
+        ConversationHandoffSummaryDto: {
+            /**
+             * @description Alternative options the visitor accepted, when provided
+             * @example [
+             *       "صباحاً",
+             *       "بعد العصر"
+             *     ]
+             */
+            acceptableAlternatives?: string[];
+            /**
+             * @description Staff-facing hand-off category
+             * @example USER_REQUESTED
+             * @enum {string}
+             */
+            category: "USER_REQUESTED" | "COMPLAINT" | "FINANCIAL_EXCEPTION" | "UNAVAILABLE_APPOINTMENT" | "OTHER";
+            /**
+             * @description Outcome the visitor is looking for
+             * @example تعديل موعد الجلسة القادمة
+             */
+            desiredOutcome: string;
+            /**
+             * Format: uuid
+             * @description Practitioner UUID mentioned in the hand-off, when provided
+             * @example 00000000-4000-4000-a000-000000000003
+             */
+            practitionerId?: string;
+            /**
+             * @description Short summary of what the visitor asked for
+             * @example العميل يطلب التحدث مع موظفة الاستقبال
+             */
+            requestSummary: string;
+            /**
+             * Format: uuid
+             * @description Service UUID mentioned in the hand-off, when provided
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            serviceId?: string;
+        };
+        ConversationInboxResponseDto: {
+            /** @description Conversations on the requested page */
+            data: components["schemas"]["ConversationResponseDto"][];
+            /** @description Keyset pagination metadata */
+            meta: components["schemas"]["ConversationCursorMetaDto"];
+        };
+        ConversationMessageResponseDto: {
+            /**
+             * @description Message body
+             * @example مرحباً، كيف أستطيع مساعدتك؟
+             */
+            body: string;
+            /**
+             * @description Client-generated idempotency identifier, or null
+             * @example staff-1
+             */
+            clientMessageId: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation the message belongs to
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            conversationId: string;
+            /**
+             * Format: date-time
+             * @description Message creation timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Message identifier
+             * @example 00000000-4000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * @description Message kind
+             * @example TEXT
+             * @enum {string}
+             */
+            kind: "TEXT" | "ACTION_CARD" | "OPERATION_RESULT" | "SYSTEM_EVENT";
+            /** @description Safe public metadata; omitted when the stored metadata is missing or unsafe */
+            metadata?: components["schemas"]["ConversationHandoffMessageMetadataDto"] | components["schemas"]["ConversationAssistantRecoveryMetadataDto"] | components["schemas"]["ConversationOperationMetadataDto"] | components["schemas"]["ConversationOperationResultMetadataDto"];
+            /**
+             * @description Message author type
+             * @example STAFF
+             * @enum {string}
+             */
+            senderType: "CLIENT" | "EMPLOYEE" | "VISITOR" | "AI" | "STAFF" | "SYSTEM";
+        };
+        ConversationMessagesResponseDto: {
+            /** @description Messages on the requested page */
+            data: components["schemas"]["ConversationMessageResponseDto"][];
+            /** @description Keyset pagination metadata */
+            meta: components["schemas"]["ConversationCursorMetaDto"];
+        };
+        ConversationOperationMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example CHAT_OPERATION
+             * @enum {string}
+             */
+            action: "CHAT_OPERATION";
+            /** @description Public operation card */
+            operation: components["schemas"]["ConversationPublicOperationDto"];
+        };
+        ConversationOperationResultMetadataDto: {
+            /**
+             * Format: uuid
+             * @description Booking referenced by the result; omitted for declined operations
+             */
+            bookingId?: string | null;
+            /**
+             * @description Operation identifier
+             * @example op-1
+             */
+            operationId: string;
+            /**
+             * @description Result outcome label; omitted for declined operations
+             * @example BOOKING_CREATED
+             */
+            outcome?: string;
+            /**
+             * @description Terminal operation status
+             * @example SUCCEEDED
+             * @enum {string}
+             */
+            status: "SUCCEEDED" | "FAILED" | "DECLINED";
+            /**
+             * @description Set to true only when the booking still needs provider sync
+             * @example true
+             */
+            syncPending?: boolean;
+            /**
+             * @description Operation type
+             * @example CREATE_BOOKING
+             * @enum {string}
+             */
+            type: "LIST_OWN_APPOINTMENTS" | "CREATE_BOOKING" | "RESCHEDULE_BOOKING" | "CANCEL_BOOKING";
+        };
+        ConversationPublicOperationDto: {
+            /**
+             * Format: uuid
+             * @description Booking created by the operation, or null
+             * @example null
+             */
+            bookingId: string | null;
+            /**
+             * @description Confirmations collected so far
+             * @example 0
+             */
+            confirmationCount: number;
+            /**
+             * @description Failure code, or null when the operation has not failed
+             * @example null
+             */
+            errorCode: string | null;
+            /**
+             * Format: date-time
+             * @description Operation expiry as an ISO 8601 timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description Operation identifier
+             * @example op-1
+             */
+            id: string;
+            /**
+             * @description Confirmations required before execution
+             * @example 1
+             */
+            requiredConfirmations: number;
+            /**
+             * @description Operation lifecycle status
+             * @example AWAITING_CONFIRMATION
+             * @enum {string}
+             */
+            status: "AWAITING_AUTH" | "AWAITING_EXISTING_BOOKING_ACK" | "AWAITING_CONFIRMATION" | "EXECUTING" | "SUCCEEDED" | "FAILED" | "DECLINED" | "EXPIRED";
+            /** @description Sanitized display summary of the operation */
+            summary: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Operation type
+             * @example CREATE_BOOKING
+             * @enum {string}
+             */
+            type: "LIST_OWN_APPOINTMENTS" | "CREATE_BOOKING" | "RESCHEDULE_BOOKING" | "CANCEL_BOOKING";
+            /**
+             * @description Optimistic concurrency version
+             * @example 1
+             */
+            version: number;
+        };
+        ConversationReadResponseDto: {
+            /**
+             * @description How many messages were marked read by this call
+             * @example 3
+             */
+            markedReadCount: number;
+            /**
+             * Format: date-time
+             * @description Timestamp written to the marked messages
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            readAt: string;
+        };
+        ConversationResponseDto: {
+            /**
+             * Format: uuid
+             * @description Dashboard user currently handling the conversation, or null
+             * @example null
+             */
+            assignedStaffUserId: string | null;
+            /**
+             * Format: uuid
+             * @description Owning client UUID, or null for a guest conversation
+             * @example null
+             */
+            clientId: string | null;
+            /**
+             * @description Unread messages for the visitor
+             * @example 0
+             */
+            clientUnreadCount: number;
+            /**
+             * Format: date-time
+             * @description When the conversation was closed, or null
+             * @example null
+             */
+            closedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Conversation creation timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Guest display name, or null for a signed-in client
+             * @example سارة
+             */
+            guestName: string | null;
+            /**
+             * @description Guest phone number, or null when not supplied
+             * @example +966501234567
+             */
+            guestPhone: string | null;
+            /**
+             * Format: date-time
+             * @description When the visitor requested a human hand-off, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            handoffRequestedAt: string | null;
+            /** @description Safe hand-off summary, or null when no hand-off was requested */
+            handoffSummary: components["schemas"]["ConversationHandoffSummaryDto"] | null;
+            /**
+             * Format: uuid
+             * @description Conversation identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether the conversation is handled by the administrative assistant
+             * @example true
+             */
+            isAiChat: boolean;
+            /**
+             * @description Conversation language code
+             * @example ar
+             */
+            language: string;
+            /**
+             * Format: date-time
+             * @description Timestamp of the latest message, or null for an empty conversation
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            lastMessageAt: string | null;
+            /**
+             * Format: date-time
+             * @description When a dashboard user claimed the conversation, or null
+             * @example null
+             */
+            staffClaimedAt: string | null;
+            /**
+             * @description Unread messages for staff
+             * @example 2
+             */
+            staffUnreadCount: number;
+            /**
+             * @description Conversation lifecycle status
+             * @example WAITING_FOR_STAFF
+             * @enum {string}
+             */
+            status: "OPEN" | "AI_ACTIVE" | "WAITING_FOR_STAFF" | "STAFF_ACTIVE" | "CLOSED";
+            /**
+             * Format: date-time
+             * @description Conversation update timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        /**
+         * @description Conversation status
+         * @enum {string}
+         */
+        ConversationStatus: "OPEN" | "AI_ACTIVE" | "WAITING_FOR_STAFF" | "STAFF_ACTIVE" | "CLOSED";
+        CouponListResponseDto: {
+            /** @description Coupons on the requested page, newest first */
+            items: components["schemas"]["CouponRecordDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        CouponRecordDto: {
+            /**
+             * @description Unique coupon code
+             * @example WELCOME10
+             */
+            code: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description, or null
+             * @example خصم الترحيب
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description, or null
+             * @example Welcome discount
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Discount calculation type
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            discountType: "PERCENTAGE" | "FIXED";
+            /**
+             * @description Discount value: percent for PERCENTAGE, halalas for FIXED (decimal string)
+             * @example 10
+             */
+            discountValue: string;
+            /**
+             * Format: date-time
+             * @description Expiry instant, or null for no expiry
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            expiresAt: string | null;
+            /**
+             * Format: uuid
+             * @description Coupon UUID
+             * @example 00000000-0000-4000-a000-0000000000c1
+             */
+            id: string;
+            /**
+             * @description Whether the coupon is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Total redemption limit, or null
+             * @example 100
+             */
+            maxUses: number | null;
+            /**
+             * @description Per-client redemption limit, or null
+             * @example 1
+             */
+            maxUsesPerUser: number | null;
+            /**
+             * @description Minimum order amount in halalas (decimal string), or null
+             * @example 5000
+             */
+            minOrderAmt: string | null;
+            /**
+             * @description Sequential coupon reference used in CPN-prefixed links
+             * @example 1024
+             */
+            ref: number;
+            /**
+             * @description Service UUIDs the coupon is restricted to (empty = unrestricted)
+             * @example [
+             *       "00000000-0000-4000-a000-0000000000c2"
+             *     ]
+             */
+            serviceIds: string[];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Redemptions recorded so far
+             * @example 3
+             */
+            usedCount: number;
+        };
+        CouponRedemptionRecordDto: {
+            /**
+             * Format: uuid
+             * @description Redeeming client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * Format: uuid
+             * @description Coupon UUID
+             * @example 00000000-0000-4000-a000-0000000000c1
+             */
+            couponId: string;
+            /**
+             * @description Discount actually subtracted in halalas (decimal string)
+             * @example 2000
+             */
+            discount: string;
+            /**
+             * Format: uuid
+             * @description Redemption UUID
+             * @example 00000000-0000-4000-a000-0000000000c3
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-0000000000c4
+             */
+            invoiceId: string;
+            /**
+             * Format: date-time
+             * @description Redemption instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            redeemedAt: string;
         };
         CreateBookingDto: {
             /**
@@ -9121,7 +13731,7 @@ export interface components {
              * @example false
              */
             isExisting: boolean;
-            /** @description Most recent past booking (populated for list results) */
+            /** @description Most recent past booking (populated for list results; null on detail, create and update) */
             lastBooking: components["schemas"]["ClientBookingSummaryDto"] | null;
             /**
              * Format: date-time
@@ -9154,7 +13764,7 @@ export interface components {
              * @example Saudi
              */
             nationality: string | null;
-            /** @description Next future booking (populated for list results) */
+            /** @description Next future booking (populated for list results; null on detail, create and update) */
             nextBooking: components["schemas"]["ClientBookingSummaryDto"] | null;
             /**
              * @description Internal notes about the client
@@ -9291,6 +13901,325 @@ export interface components {
              *     ]
              */
             serviceIds?: string[];
+        };
+        CreatedBookingRecordDto: {
+            /**
+             * Format: date-time
+             * @description Instant until which automatic no-show is suppressed after a restore
+             * @example null
+             */
+            autoNoShowSuppressedAt: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Free-text cancellation notes
+             * @example null
+             */
+            cancelNotes: string | null;
+            /**
+             * @description Cancellation reason
+             * @example null
+             * @enum {string|null}
+             */
+            cancelReason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example null
+             */
+            confirmedAt: string | null;
+            /**
+             * @description Applied coupon code
+             * @example null
+             */
+            couponCode: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Client-supplied idempotency key for creation
+             * @example null
+             */
+            creationIdempotencyKey: string | null;
+            /**
+             * @description Canonical hash of the creation request paired with the idempotency key
+             * @example null
+             */
+            creationRequestHash: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Department name captured at booking time
+             * @example Counseling
+             */
+            departmentNameSnapshot: string | null;
+            /**
+             * @description Discounted price in halalas, decimal string
+             * @example null
+             */
+            discountedPrice: string | null;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * @description Service duration option UUID
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: date-time
+             * @description Hold expiry instant for unconfirmed bookings
+             * @example null
+             */
+            expiresAt: string | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description Invoice UUID created with the booking; null when none exists
+             * @example 00000000-0000-0000-0000-000000000008
+             */
+            invoiceId: string | null;
+            /**
+             * @description True for rows imported from the legacy system
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example null
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example null
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Package credit UUID when the booking consumes package credit
+             * @example null
+             */
+            packageCreditId: string | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Price in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price in halalas captured at booking time, decimal string
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * @description Program UUID for group bookings
+             * @example null
+             */
+            programId: string | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Booking status
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Number of Zoom creation attempts
+             * @example 0
+             */
+            zoomCreateAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Zoom creation lease expiry
+             * @example null
+             */
+            zoomCreateLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom creation lease
+             * @example null
+             */
+            zoomCreateLeaseOwner: string | null;
+            /**
+             * @description Durable Zoom creation phase
+             * @example BEFORE_CALL
+             */
+            zoomCreatePhase: string;
+            /**
+             * @description Zoom host URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the Zoom meeting was created
+             * @example null
+             */
+            zoomMeetingCreatedAt: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting id
+             * @example null
+             */
+            zoomMeetingId: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Zoom start URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Zoom sync lease expiry
+             * @example null
+             */
+            zoomSyncLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom sync lease
+             * @example null
+             */
+            zoomSyncLeaseOwner: string | null;
+            /**
+             * @description Zoom sync revision counter
+             * @example 0
+             */
+            zoomSyncRevision: number;
         };
         CreateDepartmentDto: {
             /**
@@ -9793,25 +14722,72 @@ export interface components {
             type: "BUG" | "FEATURE_REQUEST" | "OTHER";
         };
         CreateProgramDto: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Branch where the program is offered
+             * @example 88888888-8888-4888-8888-888888888888
+             */
             branchId: string;
-            /** @default SAR */
+            /**
+             * @description Program price currency code
+             * @default SAR
+             * @example SAR
+             */
             currency: string;
+            /**
+             * @description Number of program days
+             * @example 3
+             */
             daysCount: number;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Owning department identifier
+             * @example 77777777-7777-4777-8777-777777777777
+             */
             departmentId: string;
-            /** @description Deposit amount in integer halalas (must be <= price) */
+            /**
+             * @description Deposit amount in integer halalas (must be <= price)
+             * @example 30000
+             */
             depositAmount?: number;
-            /** @default false */
+            /**
+             * @description Whether the program accepts a deposit
+             * @default false
+             * @example true
+             */
             depositEnabled: boolean;
+            /**
+             * @description Arabic staff-facing description
+             * @example برنامج لتنمية مهارات التواصل الأسري
+             */
             descriptionAr?: string;
+            /**
+             * @description English staff-facing description
+             * @example A program for family communication skills
+             */
             descriptionEn?: string;
+            /**
+             * @description Number of program hours per day
+             * @example 2
+             */
             hoursPerDay: number;
-            /** @default false */
+            /**
+             * @description Whether the program is published in the public catalog
+             * @default false
+             * @example true
+             */
             isPublic: boolean;
-            /** @default 30 */
+            /**
+             * @description Maximum number of enrolled participants
+             * @default 30
+             * @example 12
+             */
             maxParticipants: number;
-            /** @default 1 */
+            /**
+             * @description Minimum participants required for the program
+             * @default 1
+             * @example 3
+             */
             minParticipants: number;
             /** @description Arabic display name */
             nameAr: string;
@@ -9819,7 +14795,15 @@ export interface components {
             nameEn?: string;
             /** @description Price in integer halalas */
             price: number;
+            /**
+             * @description Arabic public catalog description
+             * @example تعرف على مهارات التواصل الأسري
+             */
             publicDescriptionAr?: string;
+            /**
+             * @description English public catalog description
+             * @example Learn family communication skills
+             */
             publicDescriptionEn?: string;
             /** @description Supervising employee IDs */
             supervisorIds: string[];
@@ -10400,7 +15384,7 @@ export interface components {
             deleted: boolean;
         };
         /**
-         * @description Delivery channel (IN_PERSON or ONLINE)
+         * @description Delivery channel
          * @enum {string}
          */
         DeliveryType: "IN_PERSON" | "ONLINE";
@@ -10829,6 +15813,226 @@ export interface components {
              */
             next: "EmailEntryUnavailableDto";
         };
+        EmailSettingsResponseDto: {
+            /**
+             * Format: date-time
+             * @description Creation time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Whether encrypted provider credentials are stored (credentials themselves are never returned)
+             * @example true
+             */
+            credentialsConfigured: boolean;
+            /**
+             * Format: uuid
+             * @description Email configuration row identifier
+             * @example 00000000-0000-4000-a000-0000000000c1
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Last test send time as an ISO 8601 UTC timestamp, or null when never tested
+             * @example null
+             */
+            lastTestAt: string | null;
+            /**
+             * @description Whether the last test send succeeded, or null when never tested
+             * @example null
+             */
+            lastTestOk: boolean | null;
+            /**
+             * @description Configured email provider
+             * @example RESEND
+             * @enum {string}
+             */
+            provider: "NONE" | "SMTP" | "RESEND" | "SENDGRID" | "MAILCHIMP";
+            /**
+             * @description Sender email address, or null when unset
+             * @example noreply@example.com
+             */
+            senderEmail: string | null;
+            /**
+             * @description Sender display name, or null when unset
+             * @example عيادة سواء
+             */
+            senderName: string | null;
+            /**
+             * Format: date-time
+             * @description Last update time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        EmailSettingsTestResultDto: {
+            /** @description Bilingual failure reason when the send failed */
+            error?: components["schemas"]["CommsBilingualErrorDto"];
+            /**
+             * @description Provider-assigned message identifier when the send succeeded
+             * @example provider-message-example
+             */
+            messageId?: string;
+            /**
+             * @description Whether the provider accepted the test message
+             * @example true
+             */
+            ok: boolean;
+        };
+        EmailTemplatePreviewResponseDto: {
+            /**
+             * @description Rendered HTML body with context values escaped
+             * @example <p>Hello Fatima</p>
+             */
+            body: string;
+            /**
+             * @description Rendered subject line (plain text, variables interpolated)
+             * @example تم تأكيد حجزك
+             */
+            subject: string;
+        };
+        EmailTemplateResponseDto: {
+            /**
+             * @description Block-builder source of truth (free-form JSON column). Null for legacy raw-HTML templates; otherwise the block array the builder wrote.
+             * @example null
+             */
+            blocks: string | number | boolean | unknown[] | ({
+                [key: string]: unknown;
+            } | null);
+            /**
+             * Format: date-time
+             * @description Creation time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Rendered HTML body; when `blocks` is present this is derived from it
+             * @example <p>Hello {{name}}</p>
+             */
+            htmlBody: string;
+            /**
+             * Format: uuid
+             * @description Template UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+            /**
+             * @description Whether the template is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Display name shown to staff
+             * @example تأكيد الحجز
+             */
+            name: string;
+            /**
+             * @description Unique slug the sender code looks the template up by
+             * @example booking-confirmed
+             */
+            slug: string;
+            /**
+             * @description Email subject line (Handlebars variables allowed)
+             * @example تم تأكيد حجزك
+             */
+            subject: string;
+            /**
+             * Format: date-time
+             * @description Last update time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        EmployeeAssignedServiceDto: {
+            /**
+             * @description Buffer minutes after a session for this link
+             * @example 10
+             */
+            bufferMinutes: number;
+            /**
+             * @description Delivery types this practitioner does not offer for the service
+             * @example []
+             */
+            disabledDeliveryTypes: ("IN_PERSON" | "ONLINE")[];
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description EmployeeService link UUID
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            id: string;
+            /**
+             * @description Whether the link is active
+             * @example true
+             */
+            isActive: boolean;
+            /** @description Service row; null when the service no longer exists */
+            service: components["schemas"]["ServiceRecordDto"] | null;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            serviceId: string;
+            /**
+             * @description Whether the practitioner prices this service from owned duration rows
+             * @example false
+             */
+            useCustomPricing: boolean;
+        };
+        EmployeeAvailabilityExceptionRecordDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-09-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            employeeId: string;
+            /**
+             * Format: date-time
+             * @description Inclusive last date of the time-off range
+             * @example 2026-09-21T00:00:00.000Z
+             */
+            endDate: string;
+            /**
+             * Format: date-time
+             * @description Partial-day end instant; null means end of day
+             * @example null
+             */
+            endTime: string | null;
+            /**
+             * Format: uuid
+             * @description Availability exception UUID
+             * @example 00000000-0000-4000-a000-000000000011
+             */
+            id: string;
+            /**
+             * @description When true only the start instant matters (full-day leave)
+             * @example false
+             */
+            isStartTimeOnly: boolean;
+            /**
+             * @description Reason for the time-off exception
+             * @example Annual leave
+             */
+            reason: string | null;
+            /**
+             * Format: date-time
+             * @description Inclusive first date of the time-off range
+             * @example 2026-09-20T00:00:00.000Z
+             */
+            startDate: string;
+        };
         EmployeeAvailabilityExceptionResponseDto: {
             /**
              * Format: date-time
@@ -10887,6 +16091,58 @@ export interface components {
              */
             windows: components["schemas"]["EmployeeAvailabilityWindowResponseDto"][];
         };
+        EmployeeAvailabilityUpdateResponseDto: {
+            /** @description Persisted availability exceptions */
+            exceptions: components["schemas"]["EmployeeAvailabilityExceptionRecordDto"][];
+            /** @description Persisted availability windows */
+            windows: components["schemas"]["EmployeeAvailabilityWindowRecordDto"][];
+        };
+        EmployeeAvailabilityWindowRecordDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Day of week (0 = Sunday, 6 = Saturday)
+             * @example 1
+             */
+            dayOfWeek: number;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            employeeId: string;
+            /**
+             * @description Window end time (HH:MM)
+             * @example 17:00
+             */
+            endTime: string;
+            /**
+             * Format: uuid
+             * @description Availability window UUID
+             * @example 00000000-0000-4000-a000-000000000010
+             */
+            id: string;
+            /**
+             * @description Whether the window is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Window start time (HH:MM)
+             * @example 09:00
+             */
+            startTime: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
         EmployeeAvailabilityWindowResponseDto: {
             /**
              * @description Day of week (0=Sunday through 6=Saturday)
@@ -10905,6 +16161,71 @@ export interface components {
             isActive: boolean;
             /** @example 09:00 */
             startTime: string;
+        };
+        EmployeeBranchRecordDto: {
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-0000000000a0
+             */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Employee branch link UUID
+             * @example 00000000-0000-4000-a000-000000000090
+             */
+            id: string;
+        };
+        EmployeeBreakRecordDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Day of week (0 = Sunday, 6 = Saturday)
+             * @example 1
+             */
+            dayOfWeek: number;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            employeeId: string;
+            /**
+             * @description Break end time (HH:MM)
+             * @example 14:00
+             */
+            endTime: string;
+            /**
+             * Format: uuid
+             * @description Break UUID
+             * @example 00000000-0000-4000-a000-000000000012
+             */
+            id: string;
+            /**
+             * @description Break start time (HH:MM)
+             * @example 13:00
+             */
+            startTime: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        EmployeeBreaksResponseDto: {
+            /** @description Break windows for the employee */
+            breaks: components["schemas"]["EmployeeBreakRecordDto"][];
         };
         EmployeeCancelBookingDto: {
             /**
@@ -10982,6 +16303,256 @@ export interface components {
             /** @example 60 */
             retryAfterSeconds: number;
         };
+        EmployeeCustomPricingResponseDto: {
+            /**
+             * @description Whether any active override carries a custom price or duration
+             * @example true
+             */
+            hasCustomPricing: boolean;
+            /** @description Active overrides grouped by delivery type */
+            serviceTypes: components["schemas"]["EmployeeCustomPricingTypeDto"][];
+        };
+        EmployeeCustomPricingTypeDto: {
+            /**
+             * @description Service-level base duration in minutes
+             * @example 50
+             */
+            baseDurationMins: number;
+            /**
+             * @description Service-level base price in halalas
+             * @example 25000
+             */
+            basePrice: number;
+            /**
+             * @description Legacy alias of deliveryType (deprecated)
+             * @example IN_PERSON
+             */
+            bookingType: string;
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Effective duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Synthetic type id (`<employeeServiceId>:<deliveryType>`)
+             * @example link-uuid:IN_PERSON
+             */
+            id: string;
+            /**
+             * @description Always true for returned entries
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether an override is applied
+             * @example true
+             */
+            isCustom: boolean;
+            /**
+             * @description Effective price in halalas
+             * @example 30000
+             */
+            price: number;
+        };
+        EmployeeDeliveryTypesResponseDto: {
+            /**
+             * @description Persisted disabled delivery types
+             * @example [
+             *       "ONLINE"
+             *     ]
+             */
+            disabledDeliveryTypes: ("IN_PERSON" | "ONLINE")[];
+        };
+        EmployeeDetailResponseDto: {
+            /** @description Active weekly availability windows, ordered by day */
+            availability: {
+                /** @example 1 */
+                dayOfWeek?: number;
+                /** @example 17:00 */
+                endTime?: string;
+                /** @example true */
+                isActive?: boolean;
+                /** @example 09:00 */
+                startTime?: string;
+            }[];
+            /**
+             * @description Avatar URL
+             * @example https://cdn.example.com/avatars/khalid.jpg
+             */
+            avatarUrl: string | null;
+            /**
+             * @description Average rating (0–5)
+             * @example 4.7
+             */
+            averageRating: number | null;
+            /**
+             * @description Short biography in English
+             * @example Family therapist with 10 years of experience.
+             */
+            bio: string | null;
+            /**
+             * @description Short biography in Arabic
+             * @example معالج أسري بخبرة 10 سنوات.
+             */
+            bioAr: string | null;
+            /**
+             * @description Total booking count
+             * @example 120
+             */
+            bookingCount: number;
+            /** @description Assigned branch UUIDs */
+            branchIds: string[];
+            /**
+             * Format: date-time
+             * @description Creation timestamp
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Education details in English
+             * @example King Saud University
+             */
+            education: string | null;
+            /**
+             * @description Education details in Arabic
+             * @example جامعة الملك سعود
+             */
+            educationAr: string | null;
+            /**
+             * @description Email address
+             * @example khalid@example.com
+             */
+            email: string | null;
+            /**
+             * @description Employment type
+             * @example FULL_TIME
+             * @enum {string}
+             */
+            employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACT";
+            /** @description Date-range availability exceptions */
+            exceptions: components["schemas"]["EmployeeAvailabilityExceptionRecordDto"][];
+            /**
+             * @description Years of experience
+             * @example 8
+             */
+            experience: number | null;
+            /**
+             * @description Gender (uppercase enum)
+             * @example MALE
+             * @enum {string|null}
+             */
+            gender: "MALE" | "FEMALE" | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000000
+             */
+            id: string;
+            /**
+             * @description Employee activation permits booking admission; does not guarantee a free slot
+             * @example true
+             */
+            isAcceptingBookings: boolean;
+            /**
+             * @description Whether the employee is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the employee is published in the directory
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description Full display name
+             * @example Dr. Khalid Al-Otaibi
+             */
+            name: string;
+            /**
+             * @description Arabic name
+             * @example خالد العتيبي
+             */
+            nameAr: string | null;
+            /**
+             * @description English name
+             * @example Khalid Al-Otaibi
+             */
+            nameEn: string | null;
+            /**
+             * @description Onboarding status
+             * @example COMPLETED
+             * @enum {string}
+             */
+            onboardingStatus: "PENDING" | "IN_PROGRESS" | "COMPLETED";
+            /**
+             * @description Phone number
+             * @example +966501234567
+             */
+            phone: string | null;
+            /**
+             * @description Public biography in Arabic
+             * @example null
+             */
+            publicBioAr: string | null;
+            /**
+             * @description Public biography in English
+             * @example null
+             */
+            publicBioEn: string | null;
+            /**
+             * @description Readable selected public portrait URL
+             * @example null
+             */
+            publicImageUrl: string | null;
+            /**
+             * @description Total rating count
+             * @example 32
+             */
+            ratingCount: number;
+            /**
+             * @description Sequential employee reference
+             * @example 1024
+             */
+            ref: number;
+            /** @description Assigned service UUIDs */
+            serviceIds: string[];
+            /**
+             * @description Public directory slug
+             * @example null
+             */
+            slug: string | null;
+            /**
+             * @description Specialty label
+             * @example Family Therapy
+             */
+            specialty: string | null;
+            /**
+             * @description Specialty label in Arabic
+             * @example علاج أسري
+             */
+            specialtyAr: string | null;
+            /**
+             * @description Job title
+             * @example Senior Therapist
+             */
+            title: string | null;
+            /**
+             * Format: date-time
+             * @description Last update timestamp
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Linked user UUID
+             * @example 00000000-0000-0000-0000-000000000000
+             */
+            userId: string | null;
+        };
         EmployeeDurationItemDto: {
             /**
              * @description Duration in minutes (≥ 1)
@@ -11017,6 +16588,53 @@ export interface components {
             deliveryType: string;
             /** @description Duration items for this delivery type */
             items: components["schemas"]["EmployeeDurationItemDto"][];
+        };
+        EmployeeEffectiveDurationDto: {
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             */
+            deliveryType: string;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * Format: uuid
+             * @description Duration option UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Whether the row is inherited from the service defaults
+             * @example false
+             */
+            isInherited: boolean;
+            /**
+             * @description Label (English)
+             * @example 60 min
+             */
+            label: string;
+            /**
+             * @description Label (Arabic)
+             * @example 60 دقيقة
+             */
+            labelAr: string;
+            /**
+             * @description Price in halalas (converted from Decimal)
+             * @example 30000
+             */
+            price: number;
+        };
+        EmployeeEffectiveDurationGroupDto: {
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             */
+            deliveryType: string;
+            /** @description Effective duration rows for this type */
+            durations: components["schemas"]["EmployeeEffectiveDurationDto"][];
         };
         /**
          * @description Gender
@@ -11079,17 +16697,157 @@ export interface components {
              */
             phone?: string;
         };
+        EmployeeOnboardResponseDto: {
+            /** @description The created employee with its links */
+            employee: components["schemas"]["EmployeeWriteResponseDto"];
+            /**
+             * @description Human-readable result message
+             * @example Employee onboarded successfully
+             */
+            message: string;
+            /**
+             * @description Always true
+             * @example true
+             */
+            success: boolean;
+        };
+        EmployeePricingModeResponseDto: {
+            /**
+             * @description Persisted custom-pricing flag
+             * @example true
+             */
+            useCustomPricing: boolean;
+        };
+        EmployeeRatingListMetaDto: {
+            /**
+             * @description Whether a next page exists
+             * @example true
+             */
+            hasNextPage: boolean;
+            /**
+             * @description Whether a previous page exists
+             * @example false
+             */
+            hasPreviousPage: boolean;
+            /**
+             * @description Ratings per page
+             * @example 20
+             */
+            limit: number;
+            /**
+             * @description 1-based page number
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Total matching ratings
+             * @example 42
+             */
+            total: number;
+            /**
+             * @description Total number of pages
+             * @example 3
+             */
+            totalPages: number;
+        };
+        EmployeeRatingRecordDto: {
+            /**
+             * Format: uuid
+             * @description Rated booking UUID
+             * @example 00000000-0000-4000-a000-000000000070
+             */
+            bookingId: string;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000080
+             */
+            clientId: string;
+            /**
+             * @description Review comment
+             * @example Excellent session
+             */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Rating UUID
+             * @example 00000000-0000-4000-a000-000000000060
+             */
+            id: string;
+            /**
+             * @description Whether the rating is approved for public display
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description Score from one to five
+             * @example 5
+             */
+            score: number;
+        };
+        EmployeeRatingsResponseDto: {
+            /** @description Ratings on the requested page */
+            items: components["schemas"]["EmployeeRatingRecordDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["EmployeeRatingListMetaDto"];
+            /**
+             * @description Score counts (1–5) across every rating for this employee
+             * @example {
+             *       "1": 0,
+             *       "2": 1,
+             *       "3": 2,
+             *       "4": 4,
+             *       "5": 9
+             *     }
+             */
+            starCounts: {
+                [key: string]: number;
+            };
+        };
         EmployeeResponseDto: {
+            /** @description Active weekly availability windows, ordered by day */
+            availability: {
+                /** @example 1 */
+                dayOfWeek?: number;
+                /** @example 17:00 */
+                endTime?: string;
+                /** @example true */
+                isActive?: boolean;
+                /** @example 09:00 */
+                startTime?: string;
+            }[];
             /**
              * @description Avatar URL
              * @example https://cdn.example.com/avatars/khalid.jpg
              */
-            avatarUrl?: Record<string, never> | null;
+            avatarUrl: string | null;
             /**
              * @description Average rating (0–5)
              * @example 4.7
              */
-            averageRating: Record<string, never> | null;
+            averageRating: number | null;
+            /**
+             * @description Short biography in English
+             * @example Family therapist with 10 years of experience.
+             */
+            bio: string | null;
+            /**
+             * @description Short biography in Arabic
+             * @example معالج أسري بخبرة 10 سنوات.
+             */
+            bioAr: string | null;
             /**
              * @description Total booking count
              * @example 120
@@ -11104,15 +16862,37 @@ export interface components {
              */
             createdAt: string;
             /**
+             * @description Education details in English
+             * @example King Saud University
+             */
+            education: string | null;
+            /**
+             * @description Education details in Arabic
+             * @example جامعة الملك سعود
+             */
+            educationAr: string | null;
+            /**
              * @description Email address
              * @example khalid@example.com
              */
-            email?: Record<string, never> | null;
+            email: string | null;
             /**
              * @description Employment type
              * @example FULL_TIME
+             * @enum {string}
              */
-            employmentType: string;
+            employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACT";
+            /**
+             * @description Years of experience
+             * @example 8
+             */
+            experience: number | null;
+            /**
+             * @description Gender (uppercase enum)
+             * @example MALE
+             * @enum {string|null}
+             */
+            gender: "MALE" | "FEMALE" | null;
             /**
              * @description Employee UUID
              * @example 00000000-0000-0000-0000-000000000000
@@ -11128,8 +16908,11 @@ export interface components {
              * @example true
              */
             isActive: boolean;
-            /** @description Whether the employee is published in the directory */
-            isPublic?: boolean;
+            /**
+             * @description Whether the employee is published in the directory
+             * @example false
+             */
+            isPublic: boolean;
             /**
              * @description Full display name
              * @example Dr. Khalid Al-Otaibi
@@ -11139,47 +16922,70 @@ export interface components {
              * @description Arabic name
              * @example خالد العتيبي
              */
-            nameAr?: Record<string, never> | null;
+            nameAr: string | null;
             /**
              * @description English name
              * @example Khalid Al-Otaibi
              */
-            nameEn?: Record<string, never> | null;
+            nameEn: string | null;
             /**
              * @description Onboarding status
              * @example COMPLETED
+             * @enum {string}
              */
-            onboardingStatus: string;
+            onboardingStatus: "PENDING" | "IN_PROGRESS" | "COMPLETED";
             /**
              * @description Phone number
              * @example +966501234567
              */
-            phone?: Record<string, never> | null;
-            /** @description Public biography in Arabic */
-            publicBioAr?: string | null;
-            /** @description Public biography in English */
-            publicBioEn?: string | null;
-            /** @description Readable selected public portrait URL */
-            publicImageUrl?: string | null;
+            phone: string | null;
+            /**
+             * @description Public biography in Arabic
+             * @example null
+             */
+            publicBioAr: string | null;
+            /**
+             * @description Public biography in English
+             * @example null
+             */
+            publicBioEn: string | null;
+            /**
+             * @description Readable selected public portrait URL
+             * @example null
+             */
+            publicImageUrl: string | null;
             /**
              * @description Total rating count
              * @example 32
              */
             ratingCount: number;
+            /**
+             * @description Sequential employee reference
+             * @example 1024
+             */
+            ref: number;
             /** @description Assigned service UUIDs */
             serviceIds: string[];
-            /** @description Public directory slug */
-            slug?: string | null;
+            /**
+             * @description Public directory slug
+             * @example null
+             */
+            slug: string | null;
             /**
              * @description Specialty label
              * @example Family Therapy
              */
-            specialty?: Record<string, never> | null;
+            specialty: string | null;
+            /**
+             * @description Specialty label in Arabic
+             * @example علاج أسري
+             */
+            specialtyAr: string | null;
             /**
              * @description Job title
              * @example Senior Therapist
              */
-            title?: Record<string, never> | null;
+            title: string | null;
             /**
              * Format: date-time
              * @description Last update timestamp
@@ -11190,11 +16996,98 @@ export interface components {
              * @description Linked user UUID
              * @example 00000000-0000-0000-0000-000000000000
              */
-            userId?: Record<string, never> | null;
+            userId: string | null;
+        };
+        EmployeeScheduleResponseDto: {
+            /** @description Date-range availability exceptions */
+            exceptions: components["schemas"]["EmployeeAvailabilityExceptionRecordDto"][];
+            /** @description Recurring weekly availability windows */
+            schedule: components["schemas"]["EmployeeAvailabilityWindowRecordDto"][];
+        };
+        EmployeeScopedClientResponseDto: {
+            /**
+             * @description Account type
+             * @example full
+             * @enum {string}
+             */
+            accountType: "full" | "walk_in";
+            /**
+             * @description Avatar image URL
+             * @example https://cdn.example.com/avatars/sara.jpg
+             */
+            avatarUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Creation timestamp
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Date of birth (ISO 8601)
+             * @example 1990-06-15T00:00:00.000Z
+             */
+            dateOfBirth: string | null;
+            /**
+             * @description Email address
+             * @example sara@example.com
+             */
+            email: string | null;
+            /**
+             * @description First name
+             * @example Sara
+             */
+            firstName: string | null;
+            /**
+             * @description Gender (lowercase)
+             * @example female
+             * @enum {string|null}
+             */
+            gender: "male" | "female" | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000000
+             */
+            id: string;
+            /**
+             * @description Whether the account is active
+             * @example true
+             */
+            isActive: boolean;
+            /** @description Most recent past booking (populated for list results; null on detail, create and update) */
+            lastBooking: components["schemas"]["ClientBookingSummaryDto"] | null;
+            /**
+             * @description Last name
+             * @example Al-Harbi
+             */
+            lastName: string | null;
+            /**
+             * @description Full display name
+             * @example Sara Al-Harbi
+             */
+            name: string;
+            /** @description Next future booking (populated for list results; null on detail, create and update) */
+            nextBooking: components["schemas"]["ClientBookingSummaryDto"] | null;
+            /**
+             * @description Mobile phone number
+             * @example +966501234567
+             */
+            phone: string | null;
+            /**
+             * @description Sequential client reference
+             * @example 1024
+             */
+            ref: number;
+            /**
+             * Format: date-time
+             * @description Last update timestamp
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
         };
         EmployeeServiceOptionInputDto: {
             /**
-             * @description Delivery channel for this override
+             * @description Delivery channel
              * @example IN_PERSON
              */
             deliveryType?: components["schemas"]["DeliveryType"] | null;
@@ -11220,6 +17113,206 @@ export interface components {
              */
             priceOverride?: Record<string, never> | null;
         };
+        EmployeeServiceOptionRecordDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /** @description The overridden duration option */
+            durationOption: components["schemas"]["ServiceDurationOptionRecordDto"];
+            /**
+             * Format: uuid
+             * @description Service duration option UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            durationOptionId: string;
+            /**
+             * @description Duration override in minutes
+             * @example null
+             */
+            durationOverride: number | null;
+            /**
+             * @description EmployeeService link UUID
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            employeeServiceId: string;
+            /**
+             * Format: uuid
+             * @description Employee service option UUID
+             * @example 00000000-0000-4000-a000-000000000050
+             */
+            id: string;
+            /**
+             * @description Whether the override is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Price override in halalas, decimal string
+             * @example null
+             */
+            priceOverride: string | null;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        EmployeeServiceRecordDto: {
+            /**
+             * @description Buffer minutes after a session for this link
+             * @example 10
+             */
+            bufferMinutes: number;
+            /**
+             * @description Delivery types this practitioner does not offer for the service
+             * @example []
+             */
+            disabledDeliveryTypes: ("IN_PERSON" | "ONLINE")[];
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description EmployeeService link UUID
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            id: string;
+            /**
+             * @description Whether the link is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            serviceId: string;
+            /**
+             * @description Whether the practitioner prices this service from owned duration rows
+             * @example false
+             */
+            useCustomPricing: boolean;
+        };
+        EmployeeServiceTypeDto: {
+            /**
+             * @description Legacy alias of deliveryType (deprecated)
+             * @example IN_PERSON
+             */
+            bookingType: string;
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Top-level duration in minutes
+             * @example 60
+             */
+            duration: number;
+            /** @description Effective duration options for this type */
+            durationOptions: components["schemas"]["EmployeeServiceTypeDurationOptionDto"][];
+            /**
+             * Format: uuid
+             * @description EmployeeService link UUID
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            employeeServiceId: string;
+            /**
+             * @description Synthetic type id (`<employeeServiceId>:<deliveryType>`)
+             * @example link-uuid:IN_PERSON
+             */
+            id: string;
+            /**
+             * @description Whether the type is bookable
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Top-level price in halalas
+             * @example 30000
+             */
+            price: number;
+            /**
+             * @description Whether the practitioner has scoped duration rows for this type
+             * @example true
+             */
+            useCustomOptions: boolean;
+        };
+        EmployeeServiceTypeDurationOptionDto: {
+            /**
+             * @description Effective duration in minutes
+             * @example 60
+             */
+            durationMinutes: number;
+            /**
+             * @description Synthetic employee-service type id
+             * @example link-uuid:IN_PERSON
+             */
+            employeeServiceTypeId: string;
+            /**
+             * Format: uuid
+             * @description Duration option UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Whether the option is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether this is the default option
+             * @example true
+             */
+            isDefault: boolean;
+            /**
+             * @description Label (English)
+             * @example 60 min
+             */
+            label: string;
+            /**
+             * @description Label (Arabic)
+             * @example 60 دقيقة
+             */
+            labelAr: string;
+            /**
+             * @description Effective price in halalas
+             * @example 30000
+             */
+            price: number;
+            /**
+             * @description Display order
+             * @example 0
+             */
+            sortOrder: number;
+        };
+        EmployeeSlotDto: {
+            /**
+             * @description Slot end time (HH:MM UTC)
+             * @example 09:30
+             */
+            endTime: string;
+            /**
+             * @description Slot start time (HH:MM UTC)
+             * @example 09:00
+             */
+            startTime: string;
+        };
         EmployeeStatsResponseDto: {
             /**
              * @description Active employee count
@@ -11230,7 +17323,7 @@ export interface components {
              * @description Average rating across all employees
              * @example 4.5
              */
-            avgRating?: Record<string, never> | null;
+            avgRating: number | null;
             /**
              * @description Inactive employee count
              * @example 3
@@ -11241,6 +17334,170 @@ export interface components {
              * @example 15
              */
             total: number;
+        };
+        EmployeeWriteResponseDto: {
+            /**
+             * @description Stored avatar reference
+             * @example null
+             */
+            avatarUrl: string | null;
+            /**
+             * @description Short biography (English)
+             * @example null
+             */
+            bio: string | null;
+            /**
+             * @description Short biography (Arabic)
+             * @example null
+             */
+            bioAr: string | null;
+            /** @description Assigned branches */
+            branches: components["schemas"]["EmployeeBranchRecordDto"][];
+            /**
+             * @description Commission rate (0–1), decimal string
+             * @example 1.0000
+             */
+            commissionRate: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Education details (English)
+             * @example null
+             */
+            education: string | null;
+            /**
+             * @description Education details (Arabic)
+             * @example null
+             */
+            educationAr: string | null;
+            /**
+             * @description Email address
+             * @example khalid@example.com
+             */
+            email: string | null;
+            /**
+             * @description Employment type
+             * @example FULL_TIME
+             * @enum {string}
+             */
+            employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACT";
+            /**
+             * @description Years of experience
+             * @example 8
+             */
+            experience: number | null;
+            /**
+             * @description Gender
+             * @example MALE
+             * @enum {string|null}
+             */
+            gender: "MALE" | "FEMALE" | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000000
+             */
+            id: string;
+            /**
+             * @description Whether the employee is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the employee is published in the directory
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description Spoken languages
+             * @example [
+             *       "العربية",
+             *       "English"
+             *     ]
+             */
+            languages: string[];
+            /**
+             * @description Full display name
+             * @example Dr. Khalid Al-Otaibi
+             */
+            name: string;
+            /**
+             * @description Arabic name
+             * @example خالد العتيبي
+             */
+            nameAr: string | null;
+            /**
+             * @description English name
+             * @example Khalid Al-Otaibi
+             */
+            nameEn: string | null;
+            /**
+             * @description Onboarding status
+             * @example PENDING
+             * @enum {string}
+             */
+            onboardingStatus: "PENDING" | "IN_PROGRESS" | "COMPLETED";
+            /**
+             * @description Phone number
+             * @example +966501234567
+             */
+            phone: string | null;
+            /**
+             * @description Public biography (Arabic)
+             * @example null
+             */
+            publicBioAr: string | null;
+            /**
+             * @description Public biography (English)
+             * @example null
+             */
+            publicBioEn: string | null;
+            /**
+             * @description Stored public portrait reference
+             * @example null
+             */
+            publicImageUrl: string | null;
+            /**
+             * @description Sequential employee reference
+             * @example 1024
+             */
+            ref: number;
+            /** @description Assigned service links */
+            services: components["schemas"]["EmployeeServiceRecordDto"][];
+            /**
+             * @description Public directory slug
+             * @example null
+             */
+            slug: string | null;
+            /**
+             * @description Specialty label (English)
+             * @example Family Therapy
+             */
+            specialty: string | null;
+            /**
+             * @description Specialty label (Arabic)
+             * @example علاج أسري
+             */
+            specialtyAr: string | null;
+            /**
+             * @description Job title
+             * @example Senior Therapist
+             */
+            title: string | null;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Linked user UUID
+             * @example null
+             */
+            userId: string | null;
         };
         /**
          * @description Employment type
@@ -11253,6 +17510,39 @@ export interface components {
              * @description Client being enrolled on-behalf
              */
             clientId: string;
+        };
+        EnsuredInvoiceDto: {
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Unpaid balance in integer halalas
+             * @example 20000
+             */
+            outstanding: number;
+            /**
+             * @description Invoice status at read time
+             * @example DRAFT
+             */
+            status: string;
+            /**
+             * @description Subtotal in integer halalas
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Invoice total in integer halalas
+             * @example 20000
+             */
+            total: number;
+            /**
+             * @description VAT rate as a fraction (0..1)
+             * @example 0
+             */
+            vatRate: number;
         };
         GenerateReportDto: {
             /**
@@ -11403,6 +17693,341 @@ export interface components {
              * @example +966501234567
              */
             guestPhone: string;
+        };
+        HealthCheckResultDto: {
+            /**
+             * @description All indicator results, keyed by name
+             * @example {
+             *       "database": {
+             *         "status": "up"
+             *       },
+             *       "minio": {
+             *         "status": "up"
+             *       },
+             *       "queue": {
+             *         "status": "up"
+             *       },
+             *       "redis": {
+             *         "status": "up"
+             *       }
+             *     }
+             */
+            details: {
+                [key: string]: components["schemas"]["HealthIndicatorResultDto"];
+            };
+            /**
+             * @description Failed indicators, keyed by name; empty when healthy
+             * @example {}
+             */
+            error: {
+                [key: string]: components["schemas"]["HealthIndicatorResultDto"];
+            };
+            /**
+             * @description Deployed git SHA, or "unknown" when unset
+             * @example a1b2c3d
+             */
+            gitSha: string;
+            /**
+             * @description Results of the healthy indicators, keyed by name
+             * @example {
+             *       "database": {
+             *         "status": "up"
+             *       },
+             *       "minio": {
+             *         "status": "up"
+             *       },
+             *       "queue": {
+             *         "status": "up"
+             *       },
+             *       "redis": {
+             *         "status": "up"
+             *       }
+             *     }
+             */
+            info: {
+                [key: string]: components["schemas"]["HealthIndicatorResultDto"];
+            };
+            /**
+             * @description Aggregate health status
+             * @example ok
+             * @enum {string}
+             */
+            status: "ok" | "error";
+            /**
+             * @description Running application version
+             * @example 2.2.0
+             */
+            version: string;
+        };
+        HealthIndicatorResultDto: {
+            /**
+             * @description Failure message when the indicator is down
+             * @example Redis unreachable
+             */
+            message?: string;
+            /**
+             * @description Indicator status
+             * @example up
+             * @enum {string}
+             */
+            status: "up" | "down";
+        };
+        HealthLivenessResponseDto: {
+            /**
+             * @description Deployed git SHA (GIT_SHA), or "unknown" when unset
+             * @example a1b2c3d
+             */
+            gitSha: string;
+            /**
+             * @description Process liveness marker
+             * @example ok
+             * @enum {string}
+             */
+            status: "ok";
+            /**
+             * Format: date-time
+             * @description Instant the probe was answered
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            timestamp: string;
+            /**
+             * @description Running application version (APP_VERSION, package version, or "unknown")
+             * @example 2.2.0
+             */
+            version: string;
+        };
+        HolidayRecordDto: {
+            /**
+             * @description Branch UUID the holiday belongs to
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            branchId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Holiday date; the column is a calendar date stored at UTC midnight
+             * @example 2026-09-23T00:00:00.000Z
+             */
+            date: string;
+            /**
+             * @description Holiday record UUID
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            id: string;
+            /**
+             * @description Arabic holiday name
+             * @example اليوم الوطني
+             */
+            nameAr: string;
+            /**
+             * @description English holiday name
+             * @example National Day
+             */
+            nameEn: string | null;
+        };
+        IdentityPermissionCatalogEntryDto: {
+            /**
+             * @description CASL action from the shared catalog
+             * @example read
+             */
+            action: string;
+            /**
+             * @description Synthetic catalog id (`<Subject>:<action>`)
+             * @example Booking:read
+             */
+            id: string;
+            /**
+             * @description CASL subject from the shared catalog
+             * @example Booking
+             */
+            module: string;
+        };
+        IdentityRoleDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Role UUID
+             * @example 00000000-0000-4000-a000-0000000000f3
+             */
+            id: string;
+            /**
+             * @description Whether this is a built-in system role
+             * @example false
+             */
+            isSystem: boolean;
+            /**
+             * @description Role display name
+             * @example Program coordinator
+             */
+            name: string;
+            /** @description Permissions granted to the role */
+            permissions: components["schemas"]["IdentityRolePermissionDto"][];
+            /**
+             * @description Whether an admin has customized a system role's permissions
+             * @example false
+             */
+            permissionsCustomized: boolean;
+            /**
+             * @description Built-in role key for system roles, or null
+             * @example null
+             */
+            systemKey: components["schemas"]["UserRole"] | null;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        IdentityRolePermissionDto: {
+            /**
+             * @description CASL action
+             * @example read
+             */
+            action: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Owning custom-role UUID
+             * @example 00000000-0000-4000-a000-0000000000f3
+             */
+            customRoleId: string;
+            /**
+             * Format: uuid
+             * @description Permission row UUID
+             * @example 00000000-0000-4000-a000-0000000000f2
+             */
+            id: string;
+            /**
+             * @description CASL subject
+             * @example Booking
+             */
+            subject: string;
+        };
+        IdentityUserRecordDto: {
+            /**
+             * @description Avatar URL, or null
+             * @example null
+             */
+            avatarUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Assigned custom role UUID, or null
+             * @example null
+             */
+            customRoleId: string | null;
+            /**
+             * Format: email
+             * @description User email address
+             * @example coordinator@example.test
+             */
+            email: string;
+            /**
+             * Format: date-time
+             * @description Email-verification instant, or null
+             * @example null
+             */
+            emailVerifiedAt: string | null;
+            /**
+             * @description Failed login attempts since the last reset
+             * @example 0
+             */
+            failedLoginAttempts: number;
+            /**
+             * @description First name, or null
+             * @example Sara
+             */
+            firstName: string | null;
+            /**
+             * @description Gender, or null
+             * @example FEMALE
+             */
+            gender: components["schemas"]["UserGender"] | null;
+            /**
+             * Format: uuid
+             * @description User UUID
+             * @example 00000000-0000-4000-a000-0000000000f1
+             */
+            id: string;
+            /**
+             * @description Whether the account is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether this user is a super admin
+             * @example false
+             */
+            isSuperAdmin: boolean;
+            /**
+             * @description Last name, or null
+             * @example Al-Harbi
+             */
+            lastName: string | null;
+            /**
+             * Format: date-time
+             * @description Login lockout expiry, or null
+             * @example null
+             */
+            lockedUntil: string | null;
+            /**
+             * @description Display name
+             * @example Sara Al-Harbi
+             */
+            name: string;
+            /**
+             * @description Phone number, or null
+             * @example +966501234567
+             */
+            phone: string | null;
+            /**
+             * Format: date-time
+             * @description Phone-verification instant, or null
+             * @example null
+             */
+            phoneVerifiedAt: string | null;
+            /**
+             * @description Numeric user reference used in USR-prefixed links
+             * @example 42
+             */
+            ref: number;
+            /**
+             * @description Built-in role
+             * @example EMPLOYEE
+             */
+            role: components["schemas"]["UserRole"];
+            /**
+             * @description Token version used to invalidate outstanding JWTs
+             * @example 0
+             */
+            tokenVersion: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
         };
         InitClientPaymentDto: {
             /**
@@ -11750,41 +18375,558 @@ export interface components {
              */
             id: string;
         };
+        InvoiceDetailResponseDto: {
+            /**
+             * @description Booking UUID, or null for package-purchase invoices
+             * @example null
+             */
+            bookingId: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description ISO 4217 currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas (decimal string)
+             * @example 0
+             */
+            discountAmt: string;
+            /**
+             * Format: date-time
+             * @description Manual-discount instant, or null
+             * @example null
+             */
+            discountAppliedAt: string | null;
+            /**
+             * @description Staff user UUID that applied the manual discount, or null
+             * @example null
+             */
+            discountAppliedBy: string | null;
+            /**
+             * @description Discount reason UUID, or null
+             * @example null
+             */
+            discountReasonId: string | null;
+            /**
+             * Format: date-time
+             * @description Payment due instant, or null
+             * @example null
+             */
+            dueAt: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID recorded on the invoice
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issuance instant, or null before the first payment
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Free-form invoice notes, or null
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Sequential invoice number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * @description Package-purchase UUID, or null for booking invoices
+             * @example null
+             */
+            packagePurchaseId: string | null;
+            /**
+             * Format: date-time
+             * @description Full-payment instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            paidAt: string | null;
+            /** @description Payments recorded against the invoice, newest first */
+            payments: components["schemas"]["PaymentRecordDto"][];
+            /**
+             * Format: date-time
+             * @description Legacy PDF generation instant, or null
+             * @example null
+             */
+            pdfGeneratedAt: string | null;
+            /**
+             * @description Legacy pre-payment PDF object key, or null
+             * @example null
+             */
+            pdfUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Paid-receipt issuance instant, or null
+             * @example null
+             */
+            receiptIssuedAt: string | null;
+            /**
+             * @description Payment UUID that triggered the receipt, or null
+             * @example null
+             */
+            receiptPaymentId: string | null;
+            /**
+             * @description Frozen paid-receipt object key, or null
+             * @example null
+             */
+            receiptPdfKey: string | null;
+            /**
+             * @description Refunded amount in halalas (decimal string)
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * @description Refunded VAT in halalas (decimal string)
+             * @example 0
+             */
+            refundedVatAmt: string;
+            /**
+             * Format: date-time
+             * @description Instant the invoice was sent to the client, or null
+             * @example null
+             */
+            sentToClientAt: string | null;
+            /**
+             * @description Invoice status
+             * @example PAID
+             */
+            status: components["schemas"]["InvoiceStatus"];
+            /**
+             * @description Subtotal before discount and VAT, in halalas (decimal string)
+             * @example 20000
+             */
+            subtotal: string;
+            /**
+             * @description Invoice total in halalas (decimal string)
+             * @example 20000
+             */
+            total: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description VAT amount in halalas (decimal string)
+             * @example 0
+             */
+            vatAmt: string;
+            /**
+             * @description VAT rate as a fraction (0..1), serialized as a decimal string
+             * @example 0
+             */
+            vatRate: string;
+        };
+        InvoiceListResponseDto: {
+            /** @description Invoices on the requested page, newest first */
+            items: components["schemas"]["InvoiceListRowDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        InvoiceListRowDto: {
+            /**
+             * @description Related booking UUID, or null
+             * @example null
+             */
+            bookingId: string | null;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * @description Resolved client display name, or null when the client row is gone
+             * @example Sara Al-Harbi
+             */
+            clientName: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description ISO 4217 currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Whether a paid receipt key or legacy pdfUrl is present on the invoice
+             * @example true
+             */
+            hasPdf: boolean;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issuance instant, or null before the first payment
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Sequential invoice number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Full-payment instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            paidAt: string | null;
+            /**
+             * @description Refunded amount in halalas, serialized as a decimal string
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * Format: date-time
+             * @description Instant the invoice was sent to the client, or null
+             * @example null
+             */
+            sentToClientAt: string | null;
+            /**
+             * @description Invoice status
+             * @example PAID
+             */
+            status: components["schemas"]["InvoiceStatus"];
+            /**
+             * @description Subtotal in halalas, serialized as a decimal string
+             * @example 20000
+             */
+            subtotal: string;
+            /**
+             * @description Invoice total in halalas, serialized as a decimal string
+             * @example 20000
+             */
+            total: string;
+            /**
+             * @description VAT amount in halalas, serialized as a decimal string
+             * @example 0
+             */
+            vatAmt: string;
+        };
+        InvoicePdfUrlDto: {
+            /**
+             * @description Presigned URL valid for five minutes
+             * @example https://minio.example.test/finance-invoices/receipts/inv-1.pdf?X-Amz-Signature=…
+             */
+            url: string;
+        };
+        InvoiceRecordDto: {
+            /**
+             * @description Booking UUID, or null for package-purchase invoices
+             * @example null
+             */
+            bookingId: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description ISO 4217 currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas (decimal string)
+             * @example 0
+             */
+            discountAmt: string;
+            /**
+             * Format: date-time
+             * @description Manual-discount instant, or null
+             * @example null
+             */
+            discountAppliedAt: string | null;
+            /**
+             * @description Staff user UUID that applied the manual discount, or null
+             * @example null
+             */
+            discountAppliedBy: string | null;
+            /**
+             * @description Discount reason UUID, or null
+             * @example null
+             */
+            discountReasonId: string | null;
+            /**
+             * Format: date-time
+             * @description Payment due instant, or null
+             * @example null
+             */
+            dueAt: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID recorded on the invoice
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issuance instant, or null before the first payment
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Free-form invoice notes, or null
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Sequential invoice number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * @description Package-purchase UUID, or null for booking invoices
+             * @example null
+             */
+            packagePurchaseId: string | null;
+            /**
+             * Format: date-time
+             * @description Full-payment instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            paidAt: string | null;
+            /**
+             * Format: date-time
+             * @description Legacy PDF generation instant, or null
+             * @example null
+             */
+            pdfGeneratedAt: string | null;
+            /**
+             * @description Legacy pre-payment PDF object key, or null
+             * @example null
+             */
+            pdfUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Paid-receipt issuance instant, or null
+             * @example null
+             */
+            receiptIssuedAt: string | null;
+            /**
+             * @description Payment UUID that triggered the receipt, or null
+             * @example null
+             */
+            receiptPaymentId: string | null;
+            /**
+             * @description Frozen paid-receipt object key, or null
+             * @example null
+             */
+            receiptPdfKey: string | null;
+            /**
+             * @description Refunded amount in halalas (decimal string)
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * @description Refunded VAT in halalas (decimal string)
+             * @example 0
+             */
+            refundedVatAmt: string;
+            /**
+             * Format: date-time
+             * @description Instant the invoice was sent to the client, or null
+             * @example null
+             */
+            sentToClientAt: string | null;
+            /**
+             * @description Invoice status
+             * @example PAID
+             */
+            status: components["schemas"]["InvoiceStatus"];
+            /**
+             * @description Subtotal before discount and VAT, in halalas (decimal string)
+             * @example 20000
+             */
+            subtotal: string;
+            /**
+             * @description Invoice total in halalas (decimal string)
+             * @example 20000
+             */
+            total: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description VAT amount in halalas (decimal string)
+             * @example 0
+             */
+            vatAmt: string;
+            /**
+             * @description VAT rate as a fraction (0..1), serialized as a decimal string
+             * @example 0
+             */
+            vatRate: string;
+        };
         /** @enum {string} */
         InvoiceStatus: "DRAFT" | "ISSUED" | "PAID" | "PARTIALLY_PAID" | "PARTIALLY_REFUNDED" | "VOID" | "REFUNDED";
         KnowledgeDocumentDetailResponseDto: {
+            /**
+             * @description Indexed chunks of the current content, ordered by chunkIndex.
+             * @example [
+             *       {
+             *         "chunkIndex": 0,
+             *         "id": "00000000-0000-4000-a000-000000000051",
+             *         "tokenCount": 128
+             *       }
+             *     ]
+             */
             chunks: {
                 chunkIndex?: number;
                 /** Format: uuid */
                 id?: string;
                 tokenCount?: number;
             }[];
+            /**
+             * @description Plain-text document body, or null when the document holds no stored text.
+             * @example Clinic opening hours are Sunday to Thursday, 09:00 to 17:00.
+             */
             content: Record<string, never> | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Creation instant.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             createdAt: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Document UUID.
+             * @example 00000000-0000-4000-a000-000000000050
+             */
             id: string;
+            /**
+             * @description Whether the document is available to the assistant.
+             * @example false
+             */
             isPublished: boolean;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When indexing last completed successfully, or null if the current content was never indexed.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             lastIndexedAt: Record<string, never> | null;
+            /**
+             * @description Machine-readable code from the last failed indexing attempt, or null.
+             * @example CONTENT_MISSING
+             */
             lastIndexErrorCode: Record<string, never> | null;
+            /**
+             * @description Free-form JSON metadata supplied with the document.
+             * @example {
+             *       "source": "admin"
+             *     }
+             */
             metadata: Record<string, never> | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Publication instant, or null while the document is unpublished.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             publishedAt: Record<string, never> | null;
+            /**
+             * @description Document source reference: an HTTPS URL for `url` entries, otherwise null.
+             * @example https://example.com/faq
+             */
             sourceRef: Record<string, never> | null;
-            /** @enum {string} */
+            /**
+             * @description Document source: manually authored text, or a page fetched from sourceRef.
+             * @example manual
+             * @enum {string}
+             */
             sourceType: "manual" | "url";
             /**
+             * @description Indexing status; reset to PENDING whenever content or source changes.
              * @example PENDING
              * @enum {string}
              */
             status: "PENDING" | "EMBEDDED" | "FAILED";
+            /**
+             * @description Document title.
+             * @example Clinic FAQ
+             */
             title: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Last update instant.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             updatedAt: string;
         };
         KnowledgeDocumentPageResponseDto: {
+            /**
+             * @description Documents on this page, newest first.
+             * @example []
+             */
             data: components["schemas"]["KnowledgeDocumentSummaryResponseDto"][];
+            /**
+             * @description Pagination metadata for the full result set.
+             * @example {
+             *       "limit": 20,
+             *       "page": 1,
+             *       "total": 1,
+             *       "totalPages": 1
+             *     }
+             */
             meta?: {
                 limit: number;
                 page: number;
@@ -11793,34 +18935,93 @@ export interface components {
             };
         };
         KnowledgeDocumentSummaryResponseDto: {
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Creation instant.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             createdAt: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Document UUID.
+             * @example 00000000-0000-4000-a000-000000000050
+             */
             id: string;
+            /**
+             * @description Whether the document is available to the assistant.
+             * @example false
+             */
             isPublished: boolean;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When indexing last completed successfully, or null if the current content was never indexed.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             lastIndexedAt: Record<string, never> | null;
+            /**
+             * @description Machine-readable code from the last failed indexing attempt, or null.
+             * @example CONTENT_MISSING
+             */
             lastIndexErrorCode: Record<string, never> | null;
+            /**
+             * @description Free-form JSON metadata supplied with the document.
+             * @example {
+             *       "source": "admin"
+             *     }
+             */
             metadata: Record<string, never> | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Publication instant, or null while the document is unpublished.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             publishedAt: Record<string, never> | null;
+            /**
+             * @description Document source reference: an HTTPS URL for `url` entries, otherwise null.
+             * @example https://example.com/faq
+             */
             sourceRef: Record<string, never> | null;
-            /** @enum {string} */
+            /**
+             * @description Document source: manually authored text, or a page fetched from sourceRef.
+             * @example manual
+             * @enum {string}
+             */
             sourceType: "manual" | "url";
             /**
+             * @description Indexing status; reset to PENDING whenever content or source changes.
              * @example PENDING
              * @enum {string}
              */
             status: "PENDING" | "EMBEDDED" | "FAILED";
+            /**
+             * @description Document title.
+             * @example Clinic FAQ
+             */
             title: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Last update instant.
+             * @example 2026-03-01T10:00:00.000Z
+             */
             updatedAt: string;
         };
         KnowledgeReindexResponseDto: {
+            /**
+             * @description SHA-256 hex digest of the document content being indexed.
+             * @example 0000000000000000000000000000000000000000000000000000000000000000
+             */
             contentHash: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Document UUID queued for reindexing.
+             * @example 00000000-0000-4000-a000-000000000050
+             */
             documentId: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Outbox event UUID for the reindex request, or null when no new event was created.
+             * @example 00000000-0000-4000-a000-000000000052
+             */
             eventId: Record<string, never> | null;
             /**
              * @example PENDING
@@ -11828,8 +19029,347 @@ export interface components {
              */
             status: "PENDING";
         };
+        LateEntryInvoiceDto: {
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            bookingId: string | null;
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-06-02T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas (converted to a number)
+             * @example 0
+             */
+            discountAmt: number;
+            /**
+             * Format: date-time
+             * @description When the discount was applied
+             * @example null
+             */
+            discountAppliedAt: string | null;
+            /**
+             * @description User who applied the discount
+             * @example null
+             */
+            discountAppliedBy: string | null;
+            /**
+             * @description Discount reason UUID
+             * @example null
+             */
+            discountReasonId: string | null;
+            /**
+             * Format: date-time
+             * @description Due instant
+             * @example null
+             */
+            dueAt: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Invoice UUID
+             * @example 00000000-0000-0000-0000-000000000008
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issue instant
+             * @example null
+             */
+            issuedAt: string | null;
+            /**
+             * @description Invoice notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Sequential invoice number
+             * @example 1001
+             */
+            number: number;
+            /**
+             * @description Total minus paid/refunded payments, in halalas
+             * @example 0
+             */
+            outstanding: number;
+            /**
+             * @description Package purchase UUID (package invoices only)
+             * @example null
+             */
+            packagePurchaseId: string | null;
+            /**
+             * Format: date-time
+             * @description Paid instant
+             * @example null
+             */
+            paidAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the PDF was generated
+             * @example null
+             */
+            pdfGeneratedAt: string | null;
+            /**
+             * @description Stored PDF URL
+             * @example null
+             */
+            pdfUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the paid receipt was issued
+             * @example null
+             */
+            receiptIssuedAt: string | null;
+            /**
+             * @description Payment that triggered the receipt
+             * @example null
+             */
+            receiptPaymentId: string | null;
+            /**
+             * @description Frozen paid-receipt object key
+             * @example null
+             */
+            receiptPdfKey: string | null;
+            /**
+             * @description Refunded amount in halalas, decimal string (not converted)
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * @description Refunded VAT in halalas, decimal string (not converted)
+             * @example 0
+             */
+            refundedVatAmt: string;
+            /**
+             * Format: date-time
+             * @description When the invoice was sent to the client
+             * @example null
+             */
+            sentToClientAt: string | null;
+            /**
+             * @description Invoice status
+             * @example ISSUED
+             * @enum {string}
+             */
+            status: "DRAFT" | "ISSUED" | "PAID" | "PARTIALLY_PAID" | "PARTIALLY_REFUNDED" | "VOID" | "REFUNDED";
+            /**
+             * @description Net amount before VAT and discount, in halalas (converted to a number)
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Total after discount in halalas (converted to a number)
+             * @example 20000
+             */
+            total: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-06-02T09:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description VAT amount in halalas (converted to a number)
+             * @example 0
+             */
+            vatAmt: number;
+            /**
+             * @description VAT rate as a fraction of 1 (converted to a number)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        LateEntryPaymentDto: {
+            /**
+             * @description Amount in halalas (converted to a number)
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description effectiveReceivedAt, falling back to createdAt
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            collectionDate: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-06-02T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: date-time
+             * @description When the money was actually received
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            effectiveReceivedAt: string | null;
+            /**
+             * @description Failure reason
+             * @example null
+             */
+            failureReason: string | null;
+            /**
+             * @description Gateway payment reference
+             * @example null
+             */
+            gatewayRef: string | null;
+            /**
+             * @description Payment UUID
+             * @example 00000000-0000-0000-0000-000000000006
+             */
+            id: string;
+            /**
+             * @description Idempotency key
+             * @example null
+             */
+            idempotencyKey: string | null;
+            /**
+             * @description Invoice UUID
+             * @example 00000000-0000-0000-0000-000000000008
+             */
+            invoiceId: string;
+            /**
+             * @description Payment method
+             * @example CASH
+             * @enum {string}
+             */
+            method: "ONLINE_CARD" | "BANK_TRANSFER" | "CASH" | "COUPON" | "MADA" | "TABBY";
+            /**
+             * @description Fingerprint of the native checkout configuration
+             * @example null
+             */
+            nativeConfigFingerprint: string | null;
+            /**
+             * @description Sequential payment number
+             * @example 2001
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Processing instant
+             * @example null
+             */
+            processedAt: string | null;
+            /**
+             * @description Reason the receipt was entered after the fact
+             * @example null
+             */
+            receiptEntryReason: string | null;
+            /**
+             * @description Evidence reference of the receipt
+             * @example RCPT-1001
+             */
+            receiptEvidenceRef: string | null;
+            /**
+             * @description User who recorded the receipt
+             * @example 00000000-0000-0000-0000-000000000007
+             */
+            receiptRecordedBy: string | null;
+            /**
+             * @description Stored receipt file path
+             * @example null
+             */
+            receiptUrl: string | null;
+            /**
+             * @description Refunded amount in halalas, decimal string (not converted)
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * Format: date-time
+             * @description Refund provider lease expiry
+             * @example null
+             */
+            refundProviderLeaseExpiresAt: string | null;
+            /**
+             * @description Worker holding the refund provider lease
+             * @example null
+             */
+            refundProviderLeaseOwner: string | null;
+            /**
+             * @description Payment status
+             * @example COMPLETED
+             * @enum {string}
+             */
+            status: "PENDING" | "PENDING_VERIFICATION" | "COMPLETED" | "FAILED" | "PARTIALLY_REFUNDED" | "REFUNDED";
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-06-02T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        LateEntryResultDto: {
+            /** @description The recorded booking in the dashboard read projection */
+            booking: components["schemas"]["BookingRowDto"];
+            /** @description Invoice created for the session; null when none */
+            invoice: components["schemas"]["LateEntryInvoiceDto"] | null;
+            /**
+             * @description Always true
+             * @example true
+             * @enum {boolean}
+             */
+            isLateEntry: true;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example 2026-06-02T09:00:00.000Z
+             */
+            lateEntryRecordedAt: string;
+            /**
+             * @description User id who recorded the late entry
+             * @example 00000000-0000-0000-0000-000000000007
+             */
+            lateEntryRecordedBy: string;
+            /**
+             * @description Outstanding balance in halalas
+             * @example 0
+             */
+            outstanding: number;
+            /** @description Latest payment on the invoice; null when none */
+            payment: components["schemas"]["LateEntryPaymentDto"] | null;
+        };
         ListClientChatConversationsResponseDto: {
+            /**
+             * @description Conversations owned by the authenticated client, most recent activity first.
+             * @example []
+             */
             data: components["schemas"]["ClientChatConversationSummaryDto"][];
+            /**
+             * @description Cursor pagination metadata.
+             * @example {
+             *       "hasMore": false,
+             *       "limit": 20,
+             *       "nextCursor": null
+             *     }
+             */
             meta: components["schemas"]["ClientChatConversationCursorMetaDto"];
         };
         ListMetaDto: {
@@ -11938,6 +19478,463 @@ export interface components {
              */
             notificationId?: string;
         };
+        MatchingCreditAvailabilityDto: {
+            /**
+             * @description Whether the credit can be booked now
+             * @example true
+             */
+            bookable: boolean;
+            /**
+             * @description Why the credit is not bookable; null when bookable
+             * @example null
+             */
+            reason: string | null;
+        };
+        MatchingCreditDto: {
+            /** @description Computed availability of the credit */
+            availability: components["schemas"]["MatchingCreditAvailabilityDto"];
+            /**
+             * Format: date-time
+             * @description Credit creation instant
+             * @example 2026-05-30T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Package credit UUID
+             * @example 00000000-0000-0000-0000-000000000009
+             */
+            creditId: string;
+            /**
+             * @description Group this one depends on
+             * @example null
+             */
+            dependsOnGroupId: string | null;
+            /**
+             * @description Pinned duration option UUID; null on flexible credits
+             * @example 00000000-0000-0000-0000-000000000010
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Pinned employee UUID; null on flexible credits
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string | null;
+            /**
+             * @description Group label (grouped packages)
+             * @example null
+             */
+            groupLabel: string | null;
+            /**
+             * @description Package model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /**
+             * @description Purchase group UUID (grouped packages)
+             * @example null
+             */
+            purchaseGroupId: string | null;
+            /**
+             * @description Package purchase UUID
+             * @example 00000000-0000-0000-0000-00000000000a
+             */
+            purchaseId: string;
+            /**
+             * @description totalQuantity - usedQuantity - reservedQuantity
+             * @example 3
+             */
+            remaining: number;
+            /**
+             * @description Sessions booked but not yet delivered (they occupy a seat)
+             * @example 1
+             */
+            reservedQuantity: number;
+            /**
+             * @description Whether group sessions must be consumed in order
+             * @example null
+             * @enum {string|null}
+             */
+            sequenceMode: "ORDERED" | "UNORDERED" | null;
+            /**
+             * @description Pinned service UUID; null on flexible (rule-based) credits
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Position of the session inside its group
+             * @example null
+             */
+            sessionPosition: number | null;
+            /**
+             * @description Total sessions in the credit
+             * @example 5
+             */
+            totalQuantity: number;
+            /**
+             * @description Sessions already delivered
+             * @example 1
+             */
+            usedQuantity: number;
+        };
+        /**
+         * @description Who sent the message
+         * @enum {string}
+         */
+        MessageSenderType: "CLIENT" | "EMPLOYEE" | "VISITOR" | "AI" | "STAFF" | "SYSTEM";
+        MobileAuthEmailVerificationSentDto: {
+            /**
+             * @description True when the verification email was enqueued (also true when the email was already verified).
+             * @example true
+             */
+            success: boolean;
+        };
+        MobileAuthLoginOtpSentDto: {
+            /**
+             * @description Identifier masked for display; a generic value is returned even when no code was sent.
+             * @example p***@example.test
+             */
+            maskedIdentifier: string;
+        };
+        MobileAuthRegisteredUserDto: {
+            /**
+             * @description Phone number masked for display; the full number never echoes back.
+             * @example +966***78
+             */
+            maskedPhone: string;
+            /**
+             * Format: uuid
+             * @description User id of the pending self-signup that must verify its phone OTP.
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            userId: string;
+        };
+        MobileAuthTokenPairDto: {
+            /**
+             * @description Native access token (JWT). Never logged or persisted outside the device secure store.
+             * @example synthetic-access-token
+             */
+            accessToken: string;
+            /**
+             * @description Rotated native refresh token; the presented token is revoked on success.
+             * @example synthetic-refresh-token
+             */
+            refreshToken: string;
+        };
+        MobileBookingRecordDto: {
+            /**
+             * Format: date-time
+             * @description Instant until which automatic no-show is suppressed after a restore
+             * @example null
+             */
+            autoNoShowSuppressedAt: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Free-text cancellation notes
+             * @example null
+             */
+            cancelNotes: string | null;
+            /**
+             * @description Cancellation reason
+             * @example null
+             * @enum {string|null}
+             */
+            cancelReason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example null
+             */
+            confirmedAt: string | null;
+            /**
+             * @description Applied coupon code
+             * @example null
+             */
+            couponCode: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Client-supplied idempotency key for creation
+             * @example null
+             */
+            creationIdempotencyKey: string | null;
+            /**
+             * @description Canonical hash of the creation request paired with the idempotency key
+             * @example null
+             */
+            creationRequestHash: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Department name captured at booking time
+             * @example Counseling
+             */
+            departmentNameSnapshot: string | null;
+            /**
+             * @description Discounted price in halalas, decimal string
+             * @example null
+             */
+            discountedPrice: string | null;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * @description Service duration option UUID
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: date-time
+             * @description Hold expiry instant for unconfirmed bookings
+             * @example null
+             */
+            expiresAt: string | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description True for rows imported from the legacy system
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example null
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example null
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Package credit UUID when the booking consumes package credit
+             * @example null
+             */
+            packageCreditId: string | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Price in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price in halalas captured at booking time, decimal string
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * @description Program UUID for group bookings
+             * @example null
+             */
+            programId: string | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Booking status
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Number of Zoom creation attempts
+             * @example 0
+             */
+            zoomCreateAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Zoom creation lease expiry
+             * @example null
+             */
+            zoomCreateLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom creation lease
+             * @example null
+             */
+            zoomCreateLeaseOwner: string | null;
+            /**
+             * @description Durable Zoom creation phase
+             * @example BEFORE_CALL
+             */
+            zoomCreatePhase: string;
+            /**
+             * @description Zoom host URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the Zoom meeting was created
+             * @example null
+             */
+            zoomMeetingCreatedAt: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting id
+             * @example null
+             */
+            zoomMeetingId: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Zoom start URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Zoom sync lease expiry
+             * @example null
+             */
+            zoomSyncLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom sync lease
+             * @example null
+             */
+            zoomSyncLeaseOwner: string | null;
+            /**
+             * @description Zoom sync revision counter
+             * @example 0
+             */
+            zoomSyncRevision: number;
+        };
         MobileCancelBookingDto: {
             /**
              * @description Explicit acceptance of the displayed current cancellation and refund terms
@@ -11961,6 +19958,1185 @@ export interface components {
              * @description Stable UUID for retrying the same cancellation
              */
             sourceActionId?: string;
+        };
+        MobileCancelledBookingRecordDto: {
+            /**
+             * Format: date-time
+             * @description Instant until which automatic no-show is suppressed after a restore
+             * @example null
+             */
+            autoNoShowSuppressedAt: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Free-text cancellation notes
+             * @example null
+             */
+            cancelNotes: string | null;
+            /**
+             * @description Cancellation reason
+             * @example null
+             * @enum {string|null}
+             */
+            cancelReason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example null
+             */
+            confirmedAt: string | null;
+            /**
+             * @description Applied coupon code
+             * @example null
+             */
+            couponCode: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Client-supplied idempotency key for creation
+             * @example null
+             */
+            creationIdempotencyKey: string | null;
+            /**
+             * @description Canonical hash of the creation request paired with the idempotency key
+             * @example null
+             */
+            creationRequestHash: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Department name captured at booking time
+             * @example Counseling
+             */
+            departmentNameSnapshot: string | null;
+            /**
+             * @description Discounted price in halalas, decimal string
+             * @example null
+             */
+            discountedPrice: string | null;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * @description Service duration option UUID
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: date-time
+             * @description Hold expiry instant for unconfirmed bookings
+             * @example null
+             */
+            expiresAt: string | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description True for rows imported from the legacy system
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example null
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example null
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Package credit UUID when the booking consumes package credit
+             * @example null
+             */
+            packageCreditId: string | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Price in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price in halalas captured at booking time, decimal string
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * @description Program UUID for group bookings
+             * @example null
+             */
+            programId: string | null;
+            /**
+             * @description Refund decision applied by the cancellation policy
+             * @example FULL
+             * @enum {string}
+             */
+            refundType: "FULL" | "PARTIAL" | "NONE";
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Booking status
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Number of Zoom creation attempts
+             * @example 0
+             */
+            zoomCreateAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Zoom creation lease expiry
+             * @example null
+             */
+            zoomCreateLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom creation lease
+             * @example null
+             */
+            zoomCreateLeaseOwner: string | null;
+            /**
+             * @description Durable Zoom creation phase
+             * @example BEFORE_CALL
+             */
+            zoomCreatePhase: string;
+            /**
+             * @description Zoom host URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the Zoom meeting was created
+             * @example null
+             */
+            zoomMeetingCreatedAt: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting id
+             * @example null
+             */
+            zoomMeetingId: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Zoom start URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Zoom sync lease expiry
+             * @example null
+             */
+            zoomSyncLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom sync lease
+             * @example null
+             */
+            zoomSyncLeaseOwner: string | null;
+            /**
+             * @description Zoom sync revision counter
+             * @example 0
+             */
+            zoomSyncRevision: number;
+        };
+        MobileClientBookingJoinDto: {
+            /**
+             * @description Zoom attendee join URL; null when the meeting has not been created yet (the listing is re-read after the create attempt).
+             * @example https://zoom.us/j/123456789
+             */
+            joinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Scheduled session start (ISO 8601 UTC)
+             * @example 2026-05-20T07:00:00.000Z
+             */
+            scheduledAt: string;
+        };
+        MobileClientBookingMutationDto: {
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape (Prisma enum)
+             * @example INDIVIDUAL
+             */
+            bookingType: string;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant, or null
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Cancellation reason (Prisma enum), or null
+             * @example null
+             */
+            cancelReason: string | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant, or null
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * Format: date-time
+             * @description Completion instant, or null
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant, or null
+             * @example 2026-05-19T09:00:00.000Z
+             */
+            confirmedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T06:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel (Prisma enum)
+             * @example IN_PERSON
+             */
+            deliveryType: string;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration captured at booking time, or null
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-05-20T08:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: uuid
+             * @description Booking UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description No-show instant, or null
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Client pays at the center
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Booked price in halalas, serialized as a decimal string
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price captured at booking time, decimal string, or null
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-05-20T07:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-4000-a000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Booking status (Prisma enum)
+             * @example CONFIRMED
+             */
+            status: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-20T06:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Zoom attendee join URL, or null
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * @description Zoom meeting creation state, or null
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+        };
+        MobileClientInvoiceDto: {
+            /**
+             * @description Booking UUID, or null
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas
+             * @example 0
+             */
+            discountAmt: number;
+            /**
+             * Format: date-time
+             * @description Due instant, or null
+             * @example null
+             */
+            dueAt: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issue instant, or null
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Sequential invoice number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * @description Package purchase UUID, or null
+             * @example null
+             */
+            packagePurchaseId: string | null;
+            /**
+             * Format: date-time
+             * @description Paid instant, or null
+             * @example 2026-05-20T09:05:00.000Z
+             */
+            paidAt: string | null;
+            /** @description Client-safe payments on this invoice */
+            payments: components["schemas"]["MobileClientInvoicePaymentDto"][];
+            /**
+             * @description Frozen paid-receipt object key, or null when no receipt exists. Callers exchange it for a short-lived presigned URL.
+             * @example null
+             */
+            pdfUrl: string | null;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * @description Refunded VAT amount in halalas
+             * @example 0
+             */
+            refundedVatAmt: number;
+            /**
+             * @description Seller name shown on the invoice
+             * @example مركز سواء
+             */
+            sellerName: string;
+            /**
+             * @description Invoice status (Prisma enum)
+             * @example PAID
+             */
+            status: string;
+            /**
+             * @description Net amount before VAT and discount, in halalas
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Invoice total in halalas
+             * @example 20000
+             */
+            total: number;
+            /**
+             * @description VAT amount in halalas
+             * @example 0
+             */
+            vatAmt: number;
+            /**
+             * @description VAT rate as a fraction of 1 (0 when VAT is off)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        MobileClientInvoicePaymentDto: {
+            /**
+             * @description Amount in halalas
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Payment method (Prisma enum)
+             * @example ONLINE_CARD
+             */
+            method: string;
+            /**
+             * @description Sequential payment number
+             * @example 42
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example null
+             */
+            processedAt: string | null;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * @description Payment status (Prisma enum)
+             * @example COMPLETED
+             */
+            status: string;
+        };
+        MobileClientPackageCreditAvailabilityDto: {
+            /**
+             * @description Whether the credit can be booked right now
+             * @example true
+             */
+            bookable: boolean;
+            /**
+             * @description Machine reason when not bookable, or null
+             * @example null
+             */
+            reason: string | null;
+        };
+        MobileClientPackageCreditConstraintDto: {
+            /**
+             * @description Constraint dimension
+             * @example SERVICE
+             * @enum {string}
+             */
+            dimension: "SERVICE" | "PRACTITIONER" | "DURATION" | "DELIVERY_TYPE";
+            /**
+             * @description Constraint mode
+             * @example INCLUDE
+             * @enum {string}
+             */
+            mode: "ANY" | "INCLUDE" | "EXCLUDE";
+            /**
+             * @description Flattened target ids for the constraint; empty for ANY
+             * @example [
+             *       "00000000-0000-4000-a000-000000000010"
+             *     ]
+             */
+            targetIds: string[];
+        };
+        MobileClientPackageCreditDto: {
+            /** @description Live bookability of the bucket */
+            availability: components["schemas"]["MobileClientPackageCreditAvailabilityDto"];
+            /**
+             * @description Category booking mode, or null
+             * @example SERVICES
+             * @enum {string|null}
+             */
+            categoryBookingMode: "DIRECT" | "SERVICES" | null;
+            /**
+             * @description Service category UUID, or null
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            categoryId: string | null;
+            /**
+             * @description Service category name (Arabic)
+             * @example الإرشاد الأسري
+             */
+            categoryNameAr: string;
+            /**
+             * @description Service category name (English), or null
+             * @example Family counseling
+             */
+            categoryNameEn: string | null;
+            /** @description Snapshot eligibility rules */
+            constraints: components["schemas"]["MobileClientPackageCreditConstraintDto"][];
+            /**
+             * @description Frozen delivery channel, or null
+             * @example IN_PERSON
+             */
+            deliveryTypeSnapshot: string | null;
+            /**
+             * @description Department UUID, or null
+             * @example null
+             */
+            departmentId: string | null;
+            /**
+             * @description Department name (Arabic)
+             * @example الإرشاد
+             */
+            departmentNameAr: string;
+            /**
+             * @description Department name (English), or null
+             * @example Counseling
+             */
+            departmentNameEn: string | null;
+            /**
+             * @description Group UUID this bucket depends on, or null
+             * @example null
+             */
+            dependsOnGroupId: string | null;
+            /**
+             * @description Duration label (Arabic)
+             * @example ٦٠ دقيقة
+             */
+            durationLabelAr: string;
+            /**
+             * @description Duration label (English), or null
+             * @example 60 minutes
+             */
+            durationLabelEn: string | null;
+            /**
+             * @description Duration in minutes, or null
+             * @example 60
+             */
+            durationMins: number | null;
+            /**
+             * @description Frozen duration in minutes, or null
+             * @example 60
+             */
+            durationMinsSnapshot: number | null;
+            /**
+             * @description Pinned duration option UUID, or null
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Pinned employee UUID, or null
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            employeeId: string | null;
+            /**
+             * @description Employee name (Arabic)
+             * @example أحمد الغامدي
+             */
+            employeeNameAr: string;
+            /**
+             * @description Employee name (English), or null
+             * @example Ahmed Al-Ghamdi
+             */
+            employeeNameEn: string | null;
+            /**
+             * @description Frozen employee name, or null
+             * @example Ahmed Al-Ghamdi
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * @description Purchase group label, or null
+             * @example null
+             */
+            groupLabel: string | null;
+            /**
+             * Format: uuid
+             * @description Credit bucket UUID
+             * @example 00000000-0000-4000-a000-000000000011
+             */
+            id: string;
+            /**
+             * @description Frozen list price in halalas, or null
+             * @example 20000
+             */
+            listPriceSnapshot: number | null;
+            /**
+             * @description Net paid value for this credit in halalas, or null
+             * @example 18000
+             */
+            netValue: number | null;
+            /**
+             * @description Purchase group UUID, or null
+             * @example null
+             */
+            purchaseGroupId: string | null;
+            /**
+             * @description Remaining sessions: total − used − reserved
+             * @example 3
+             */
+            remaining: number;
+            /**
+             * @description Reserved (booked, not delivered) sessions
+             * @example 1
+             */
+            reservedQuantity: number;
+            /**
+             * @description Sequence mode of the group, or null
+             * @example null
+             * @enum {string|null}
+             */
+            sequenceMode: "ORDERED" | "UNORDERED" | null;
+            /**
+             * @description Pinned service UUID, or null for flexible credits
+             * @example 00000000-0000-4000-a000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Whether the service/employee are still active and linked
+             * @example true
+             */
+            serviceIsBookable: boolean;
+            /**
+             * @description Service name (Arabic)
+             * @example استشارة أسرية
+             */
+            serviceNameAr: string;
+            /**
+             * @description Service name (English), or null
+             * @example Family consultation
+             */
+            serviceNameEn: string | null;
+            /**
+             * @description Frozen service name, or null
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Position within the purchase group, or null
+             * @example null
+             */
+            sessionPosition: number | null;
+            /**
+             * @description Total sessions in this bucket
+             * @example 5
+             */
+            totalQuantity: number;
+            /**
+             * @description Unit price snapshot in halalas
+             * @example 20000
+             */
+            unitPriceSnapshot: number;
+            /**
+             * @description Consumed sessions
+             * @example 1
+             */
+            usedQuantity: number;
+        };
+        MobileClientPackageOfferSnapshotDto: {
+            /**
+             * @description Package family UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            familyId: string;
+            /**
+             * @description Family name (Arabic)
+             * @example باقة أسرة
+             */
+            familyNameAr: string;
+            /**
+             * @description Family name (English), or null
+             * @example Family package
+             */
+            familyNameEn: string | null;
+            /**
+             * @description Option name (Arabic)
+             * @example خمس جلسات
+             */
+            optionNameAr: string;
+            /**
+             * @description Option name (English), or null
+             * @example Five sessions
+             */
+            optionNameEn: string | null;
+            /**
+             * @description Session count at purchase time
+             * @example 5
+             */
+            sessionCount: number;
+        };
+        MobileClientPackagePurchaseDto: {
+            /**
+             * @description Net amount paid in halalas
+             * @example 80000
+             */
+            amountPaid: number;
+            /**
+             * @description Branch UUID, or null (declared optional on the handler row type)
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId?: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /** @description Credit buckets of this purchase */
+            credits: components["schemas"]["MobileClientPackageCreditDto"][];
+            /**
+             * @description Discount snapshot in halalas
+             * @example 0
+             */
+            discountSnapshot: number;
+            /**
+             * @description Package family UUID, or null
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            familyId: string | null;
+            /**
+             * @description Family name (Arabic), or null
+             * @example باقة أسرة
+             */
+            familyNameAr: string | null;
+            /**
+             * @description Family name (English), or null
+             * @example Family package
+             */
+            familyNameEn: string | null;
+            /**
+             * Format: uuid
+             * @description Package purchase UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Purchase invoice UUID, or null (declared optional on the handler row type)
+             * @example 00000000-0000-4000-a000-000000000008
+             */
+            invoiceId?: string | null;
+            /**
+             * @description Credit model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /** @description Frozen offer identity, or null for legacy purchases */
+            offerSnapshot: components["schemas"]["MobileClientPackageOfferSnapshotDto"] | null;
+            /**
+             * @description Option name (Arabic), or null
+             * @example خمس جلسات
+             */
+            optionNameAr: string | null;
+            /**
+             * @description Option name (English), or null
+             * @example Five sessions
+             */
+            optionNameEn: string | null;
+            /**
+             * @description Package family UUID from the offer snapshot, or null (declared optional on the handler row type)
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            packageFamilyId?: string | null;
+            /**
+             * Format: uuid
+             * @description Session package UUID
+             * @example 00000000-0000-4000-a000-000000000031
+             */
+            packageId: string;
+            /**
+             * @description Package name (Arabic)
+             * @example باقة خمس جلسات
+             */
+            packageNameAr: string;
+            /**
+             * @description Package name (English), or null
+             * @example Five-session package
+             */
+            packageNameEn: string | null;
+            /**
+             * Format: date-time
+             * @description Paid instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            paidAt: string;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundAmount: number;
+            /**
+             * Format: date-time
+             * @description Refunded instant, or null
+             * @example null
+             */
+            refundedAt: string | null;
+            /**
+             * @description Session count from the offer snapshot, or null
+             * @example 5
+             */
+            sessionCount: number | null;
+            /**
+             * @description Purchase status
+             * @example ACTIVE
+             */
+            status: components["schemas"]["PackagePurchaseStatus"];
+            /**
+             * @description Subtotal snapshot in halalas
+             * @example 80000
+             */
+            subtotalSnapshot: number;
+            /**
+             * @description VAT-inclusive amount charged in halalas
+             * @example 80000
+             */
+            totalCharged: number;
+            /**
+             * @description VAT on the purchase invoice in halalas; 0 when VAT is off
+             * @example 0
+             */
+            vatAmount: number;
+        };
+        MobileClientPaymentDto: {
+            /**
+             * @description Amount in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            amount: string;
+            /**
+             * Format: date-time
+             * @description Effective collection instant (received or created)
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            collectionDate: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /** @description Embedded invoice summary, or null */
+            invoice: components["schemas"]["MobileClientPaymentInvoiceSummaryDto"] | null;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            invoiceId: string;
+            /**
+             * @description Payment method (Prisma enum)
+             * @example ONLINE_CARD
+             */
+            method: string;
+            /**
+             * @description Sequential payment number
+             * @example 42
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example null
+             */
+            processedAt: string | null;
+            /**
+             * @description Payment status (Prisma enum)
+             * @example COMPLETED
+             */
+            status: string;
+        };
+        MobileClientPaymentInvoiceSummaryDto: {
+            /**
+             * @description Booking UUID linked to the invoice, or null
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId: string | null;
+            /**
+             * @description Invoice total in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            total: string;
+        };
+        MobileClientPaymentListResponseDto: {
+            /** @description Payments on the requested page */
+            items: components["schemas"]["MobileClientPaymentDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        MobileClientRatingResponseDto: {
+            /**
+             * Format: uuid
+             * @description Rated booking UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId: string;
+            /**
+             * Format: uuid
+             * @description Client UUID derived from the booking
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            clientId: string;
+            /**
+             * @description Optional client comment, or null
+             * @example Great session
+             */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Employee UUID derived from the booking
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Rating UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether the rating is publicly visible. Always false on creation: client-supplied visibility is ignored.
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description Rating score from 1 to 5
+             * @example 5
+             */
+            score: number;
+        };
+        MobileClientRescheduleResponseDto: {
+            /** @description The rescheduled booking, client-safe projection */
+            booking: components["schemas"]["MobileClientBookingMutationDto"];
         };
         MobileCreateBookingDto: {
             /**
@@ -12004,6 +21180,651 @@ export interface components {
              */
             serviceId: string;
         };
+        MobileCreatedBookingRecordDto: {
+            /**
+             * Format: date-time
+             * @description Instant until which automatic no-show is suppressed after a restore
+             * @example null
+             */
+            autoNoShowSuppressedAt: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Appointment shape
+             * @example INDIVIDUAL
+             */
+            bookingType: components["schemas"]["BookingType"];
+            /**
+             * @description Branch UUID
+             * @example 00000000-0000-0000-0000-00000000000c
+             */
+            branchId: string;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Free-text cancellation notes
+             * @example null
+             */
+            cancelNotes: string | null;
+            /**
+             * @description Cancellation reason
+             * @example null
+             * @enum {string|null}
+             */
+            cancelReason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example null
+             */
+            checkedInAt: string | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example null
+             */
+            confirmedAt: string | null;
+            /**
+             * @description Applied coupon code
+             * @example null
+             */
+            couponCode: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Client-supplied idempotency key for creation
+             * @example null
+             */
+            creationIdempotencyKey: string | null;
+            /**
+             * @description Canonical hash of the creation request paired with the idempotency key
+             * @example null
+             */
+            creationRequestHash: string | null;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             */
+            deliveryType: components["schemas"]["DeliveryType"];
+            /**
+             * @description Department name captured at booking time
+             * @example Counseling
+             */
+            departmentNameSnapshot: string | null;
+            /**
+             * @description Discounted price in halalas, decimal string
+             * @example null
+             */
+            discountedPrice: string | null;
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /**
+             * @description Service duration option UUID
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Employee name captured at booking time
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description End instant (UTC)
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string;
+            /**
+             * Format: date-time
+             * @description Hold expiry instant for unconfirmed bookings
+             * @example null
+             */
+            expiresAt: string | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description Invoice UUID created with the booking; null when none exists
+             * @example 00000000-0000-0000-0000-000000000008
+             */
+            invoiceId: string | null;
+            /**
+             * @description True for rows imported from the legacy system
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example null
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example null
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text notes
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Package credit UUID when the booking consumes package credit
+             * @example null
+             */
+            packageCreditId: string | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example false
+             */
+            payAtClinic: boolean;
+            /**
+             * @description Price in halalas, serialized as a decimal string (Prisma Decimal)
+             * @example 20000
+             */
+            price: string;
+            /**
+             * @description Price in halalas captured at booking time, decimal string
+             * @example 20000
+             */
+            priceSnapshot: string | null;
+            /**
+             * @description Program UUID for group bookings
+             * @example null
+             */
+            programId: string | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC)
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Service name captured at booking time
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Booking status
+             * @example CONFIRMED
+             */
+            status: components["schemas"]["BookingStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Number of Zoom creation attempts
+             * @example 0
+             */
+            zoomCreateAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Zoom creation lease expiry
+             * @example null
+             */
+            zoomCreateLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom creation lease
+             * @example null
+             */
+            zoomCreateLeaseOwner: string | null;
+            /**
+             * @description Durable Zoom creation phase
+             * @example BEFORE_CALL
+             */
+            zoomCreatePhase: string;
+            /**
+             * @description Zoom host URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL
+             * @example null
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * Format: date-time
+             * @description When the Zoom meeting was created
+             * @example null
+             */
+            zoomMeetingCreatedAt: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting id
+             * @example null
+             */
+            zoomMeetingId: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example null
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Zoom start URL (present on write responses because the row is returned unmapped)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Zoom sync lease expiry
+             * @example null
+             */
+            zoomSyncLeaseExpiresAt: string | null;
+            /**
+             * @description Worker that holds the Zoom sync lease
+             * @example null
+             */
+            zoomSyncLeaseOwner: string | null;
+            /**
+             * @description Zoom sync revision counter
+             * @example 0
+             */
+            zoomSyncRevision: number;
+        };
+        MobileEmployeeBookingListResponseDto: {
+            /** @description Bookings on the requested page */
+            items: components["schemas"]["BookingRowDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        MobileEmployeeBookingRowDto: {
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            adminNotes: string | null;
+            /**
+             * @description Human-friendly sequential booking number
+             * @example 1024
+             */
+            bookingNumber: number;
+            /**
+             * @description Branch name captured at booking time
+             * @example Riyadh
+             */
+            branchNameSnapshot: string | null;
+            /**
+             * @description Cancellation reason (for late entries the free-text notes win over the enum)
+             * @example CLIENT_REQUESTED
+             */
+            cancellationReason: string | null;
+            /**
+             * Format: date-time
+             * @description Cancellation instant
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            cancelledBy: string | null;
+            /**
+             * @description Category name captured at booking time
+             * @example Family counseling
+             */
+            categoryNameSnapshot: string | null;
+            /**
+             * Format: date-time
+             * @description Check-in instant
+             * @example 2026-06-01T08:55:00.000Z
+             */
+            checkedInAt: string | null;
+            /** @description Client summary; null when the client row is missing */
+            client: components["schemas"]["BookingRowClientDto"] | null;
+            /**
+             * @description Client UUID
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Completion instant
+             * @example null
+             */
+            completedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Confirmation instant
+             * @example 2026-05-30T09:00:00.000Z
+             */
+            confirmedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Business-timezone calendar date (YYYY-MM-DD)
+             * @example 2026-06-01
+             */
+            date: string | null;
+            /**
+             * @description Delivery channel, lower-case
+             * @example in_person
+             * @enum {string|null}
+             */
+            deliveryType: "in_person" | "online" | null;
+            /**
+             * @description Duration in minutes captured at booking time
+             * @example 60
+             */
+            durationMinutesSnapshot: number | null;
+            /** @description Employee summary; null when the employee row is missing */
+            employee: components["schemas"]["BookingRowEmployeeDto"] | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string;
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            employeeService: Record<string, never> | null;
+            /**
+             * @description Always an empty string (legacy field kept for compatibility)
+             * @example
+             */
+            employeeServiceId: string;
+            /**
+             * Format: date-time
+             * @description End instant (UTC ISO); null only for a malformed legacy row
+             * @example 2026-06-01T10:00:00.000Z
+             */
+            endsAt: string | null;
+            /**
+             * @description Business-timezone end time (HH:mm)
+             * @example 13:00
+             */
+            endTime: string | null;
+            /** @description Imported payment projection; only for historical imports */
+            historicalPayment: components["schemas"]["BookingRowHistoricalPaymentDto"] | null;
+            /**
+             * @description Booking UUID
+             * @example 00000000-0000-0000-0000-000000000002
+             */
+            id: string;
+            /**
+             * @description Always false today (reserved)
+             * @example false
+             */
+            intakeFormAlreadySubmitted: boolean;
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            intakeFormId: string | null;
+            /** @description Invoice summary; null when no invoice exists */
+            invoice: components["schemas"]["BookingRowInvoiceDto"] | null;
+            /**
+             * @description True for rows imported from the legacy system (read-only)
+             * @example false
+             */
+            isHistoricalImport: boolean;
+            /**
+             * @description True when the session was recorded after the fact (late entry)
+             * @example false
+             */
+            isLateEntry: boolean;
+            /**
+             * Format: date-time
+             * @description When the late entry was recorded
+             * @example 2026-06-02T09:00:00.000Z
+             */
+            lateEntryRecordedAt: string | null;
+            /**
+             * @description User id who recorded the late entry
+             * @example 00000000-0000-0000-0000-000000000007
+             */
+            lateEntryRecordedBy: string | null;
+            /**
+             * Format: date-time
+             * @description No-show instant
+             * @example null
+             */
+            noShowAt: string | null;
+            /**
+             * @description Free-text booking notes
+             * @example Prefers morning sessions
+             */
+            notes: string | null;
+            /** @description Package-credit funding details; null when not funded by a package */
+            packageFunding: components["schemas"]["BookingRowPackageFundingDto"] | null;
+            /**
+             * @description Client selected payment at the center; independent of financial payment status
+             * @example true
+             */
+            payAtClinic: boolean;
+            /** @description Latest payment on the booking invoice; null when none */
+            payment: components["schemas"]["BookingRowPaymentDto"] | null;
+            /**
+             * @description Price in halalas captured at booking time
+             * @example 20000
+             */
+            priceSnapshot: number | null;
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            rescheduledFrom: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description Start instant (UTC ISO); null only for a malformed legacy row
+             * @example 2026-06-01T09:00:00.000Z
+             */
+            scheduledAt: string | null;
+            /** @description Service summary; null for group-program bookings or a missing service */
+            service: components["schemas"]["BookingRowServiceDto"] | null;
+            /**
+             * @description Service UUID; null for group-program bookings
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Where the booking was created
+             * @example RECEPTION
+             */
+            source: components["schemas"]["BookingSource"];
+            /**
+             * @description Business-timezone start time (HH:mm)
+             * @example 12:00
+             */
+            startTime: string | null;
+            /**
+             * @description Booking status, lower-case
+             * @example confirmed
+             * @enum {string}
+             */
+            status: "pending" | "pending_group_fill" | "awaiting_payment" | "confirmed" | "cancelled" | "completed" | "no_show" | "expired" | "cancel_requested" | "deposit_paid";
+            /**
+             * @description Always null today (reserved)
+             * @example null
+             */
+            suggestedRefundType: string | null;
+            /**
+             * @description Booking type, lower-case; INDIVIDUAL is reported as in_person
+             * @example in_person
+             * @enum {string}
+             */
+            type: "in_person" | "walk_in" | "group";
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-30T08:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Always null on dashboard reads: host URLs are stripped (P0-6)
+             * @example null
+             */
+            zoomHostUrl: string | null;
+            /**
+             * @description Zoom join URL for the client
+             * @example https://zoom.us/j/123
+             */
+            zoomJoinUrl: string | null;
+            /**
+             * @description Last Zoom creation error
+             * @example null
+             */
+            zoomMeetingError: string | null;
+            /**
+             * @description Zoom meeting creation state
+             * @example CREATED
+             * @enum {string|null}
+             */
+            zoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
+            /**
+             * @description Always null on dashboard reads: start URLs are stripped (P0-6)
+             * @example null
+             */
+            zoomStartUrl: string | null;
+        };
+        MobileEmployeeMeetingStartDto: {
+            /**
+             * Format: uuid
+             * @description Booking UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            bookingId: string;
+            /**
+             * @description Session duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Zoom meeting status, or null when no meeting exists yet
+             * @example CREATED
+             */
+            meetingStatus: components["schemas"]["ZoomMeetingStatus"] | null;
+            /**
+             * Format: date-time
+             * @description Scheduled session start (ISO 8601 UTC)
+             * @example 2026-05-20T07:00:00.000Z
+             */
+            scheduledAt: string;
+            /**
+             * @description Host start URL; null until the meeting is created (only the assigned employee can receive it)
+             * @example null
+             */
+            startUrl: string | null;
+        };
+        MobileFcmTokenRecordDto: {
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Registration UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Last time this device registered
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            lastSeenAt: string;
+            /**
+             * @description Device platform
+             * @example ios
+             */
+            platform: string;
+            /**
+             * @description FCM registration token
+             * @example fcm-token-placeholder
+             */
+            token: string;
+        };
         MobilePasswordLoginDto: {
             /**
              * @description Client email address (provide either email or phone, not both)
@@ -12020,6 +21841,125 @@ export interface components {
              * @example +966501234567
              */
             phone?: string;
+        };
+        MobilePaymentRecordDto: {
+            /**
+             * @description Amount in halalas, serialized as a decimal string
+             * @example 10000
+             */
+            amount: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: date-time
+             * @description When the money was actually received, or null
+             * @example null
+             */
+            effectiveReceivedAt: string | null;
+            /**
+             * @description Provider failure reason, or null
+             * @example null
+             */
+            failureReason: string | null;
+            /**
+             * @description Provider gateway reference, or null
+             * @example null
+             */
+            gatewayRef: string | null;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Idempotency key, or null
+             * @example null
+             */
+            idempotencyKey: string | null;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            invoiceId: string;
+            /**
+             * @description Payment method
+             * @example BANK_TRANSFER
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description Native checkout configuration fingerprint, or null
+             * @example null
+             */
+            nativeConfigFingerprint: string | null;
+            /**
+             * @description Sequential payment number
+             * @example 42
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example null
+             */
+            processedAt: string | null;
+            /**
+             * @description Reason given for a late receipt entry, or null
+             * @example null
+             */
+            receiptEntryReason: string | null;
+            /**
+             * @description Manual receipt evidence reference, or null
+             * @example null
+             */
+            receiptEvidenceRef: string | null;
+            /**
+             * @description User who recorded a manual receipt, or null
+             * @example null
+             */
+            receiptRecordedBy: string | null;
+            /**
+             * @description Uploaded receipt object key, or null
+             * @example invoices/00000000-0000-4000-a000-000000000002/receipt.png
+             */
+            receiptUrl: string | null;
+            /**
+             * @description Refunded amount in halalas, serialized as a decimal string
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * Format: date-time
+             * @description Refund lease expiry, or null
+             * @example null
+             */
+            refundProviderLeaseExpiresAt: string | null;
+            /**
+             * @description Refund lease owner, or null
+             * @example null
+             */
+            refundProviderLeaseOwner: string | null;
+            /**
+             * @description Payment status
+             * @example PENDING_VERIFICATION
+             */
+            status: components["schemas"]["PaymentStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            updatedAt: string;
         };
         MobileRateBookingDto: {
             /**
@@ -12070,6 +22010,80 @@ export interface components {
              * @example true
              */
             pushEnabled?: boolean;
+        };
+        MoyasarConfigTestResponseDto: {
+            /**
+             * @description Whether the probe succeeded
+             * @example true
+             */
+            ok: boolean;
+            /**
+             * @description Probe status: OK, INVALID_KEY, NETWORK_ERROR or HTTP_<code>
+             * @example OK
+             */
+            status: string;
+        };
+        MoyasarConfigUpsertResponseDto: {
+            /**
+             * @description Whether the stored keys are live (production) keys
+             * @example false
+             */
+            isLive: boolean;
+            /**
+             * @description Fixed single-tenant organization id
+             * @example 00000000-0000-0000-0000-000000000001
+             */
+            organizationId: string;
+            /**
+             * @description Moyasar publishable key that was stored
+             * @example pk_test_12345678901234567890
+             */
+            publishableKey: string;
+            /**
+             * Format: date-time
+             * @description Config update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        MoyasarConfigViewDto: {
+            /**
+             * @description Whether an encrypted webhook signing secret is stored (the secret itself is never returned)
+             * @example true
+             */
+            hasWebhookSecret: boolean;
+            /**
+             * @description Whether the stored keys are live (production) keys
+             * @example false
+             */
+            isLive: boolean;
+            /**
+             * Format: date-time
+             * @description Last connectivity-test instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            lastVerifiedAt: string | null;
+            /**
+             * @description Last connectivity-test status, or null
+             * @example OK
+             */
+            lastVerifiedStatus: string | null;
+            /**
+             * @description Moyasar publishable key (pk_test_… / pk_live_…); not a secret
+             * @example pk_test_12345678901234567890
+             */
+            publishableKey: string;
+            /**
+             * @description Masked secret key: prefix + bullets + the last four publishable-key characters
+             * @example sk_test_•••••••7890
+             */
+            secretKeyMasked: string;
+            /**
+             * Format: date-time
+             * @description Last config update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
         };
         MoyasarWebhookDataDto: {
             /**
@@ -12562,6 +22576,109 @@ export interface components {
              */
             refreshToken: string;
         };
+        NotificationDeliveryLogListMetaDto: {
+            /**
+             * @description Items per page
+             * @example 20
+             */
+            limit: number;
+            /**
+             * @description Current page (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Total matching rows
+             * @example 42
+             */
+            total: number;
+            /**
+             * @description Total pages
+             * @example 3
+             */
+            totalPages: number;
+        };
+        NotificationDeliveryLogRecordDto: {
+            /**
+             * @description Number of delivery attempts
+             * @example 1
+             */
+            attempts: number;
+            /**
+             * @description Delivery channel
+             * @example EMAIL
+             * @enum {string}
+             */
+            channel: "EMAIL" | "SMS" | "PUSH" | "IN_APP";
+            /**
+             * Format: date-time
+             * @description Row creation timestamp
+             * @example 2026-03-01T10:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Last error message, or null
+             * @example null
+             */
+            errorMessage: string | null;
+            /**
+             * Format: uuid
+             * @description Delivery log identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Last attempt timestamp, or null
+             * @example 2026-03-01T10:00:00.000Z
+             */
+            lastAttemptAt: string | null;
+            /**
+             * @description Notification priority
+             * @example STANDARD
+             * @enum {string}
+             */
+            priority: "CRITICAL" | "STANDARD";
+            /**
+             * @description Provider that handled the delivery, or null while pending
+             * @example RESEND
+             */
+            providerName: string | null;
+            /**
+             * @description Recipient identifier (client or employee UUID depending on the notification type)
+             * @example 11111111-1111-4111-8111-111111111111
+             */
+            recipientId: string;
+            /**
+             * @description Actor the notification was sent on behalf of
+             * @example TENANT
+             * @enum {string}
+             */
+            senderActor: "PLATFORM" | "TENANT" | "PLATFORM_FALLBACK";
+            /**
+             * Format: date-time
+             * @description Successful send timestamp, or null
+             * @example 2026-03-01T10:00:00.000Z
+             */
+            sentAt: string | null;
+            /**
+             * @description Delivery status
+             * @example SENT
+             * @enum {string}
+             */
+            status: "PENDING" | "SENT" | "FAILED" | "SKIPPED";
+            /**
+             * @description Destination address used for this delivery, or null
+             * @example client@example.com
+             */
+            toAddress: string | null;
+            /**
+             * @description Notification type that produced this delivery
+             * @example BOOKING_CONFIRMED
+             * @enum {string}
+             */
+            type: "BOOKING_CREATED" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_REMINDER" | "PAYMENT_RECEIVED" | "PAYMENT_FAILED" | "PAYMENT_COMPLETED" | "PAYMENT_REMINDER" | "WELCOME" | "GENERAL";
+        };
         NotificationListMetaDto: {
             /** @description Whether a next page exists */
             hasNextPage: boolean;
@@ -12705,6 +22822,1445 @@ export interface components {
             /** @description Operation state version shown on the action card */
             expectedVersion: number;
         };
+        OpsActivityLogEntryDto: {
+            /**
+             * @description Action performed
+             * @example UPDATE
+             * @enum {string}
+             */
+            action: "CREATE" | "UPDATE" | "DELETE" | "LOGIN" | "LOGOUT" | "EXPORT" | "IMPORT" | "SYSTEM";
+            /**
+             * Format: date-time
+             * @description When the action occurred, as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Human-readable description of the change
+             * @example Updated booking status
+             */
+            description: string;
+            /**
+             * Format: uuid
+             * @description Log row identifier
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+            /**
+             * @description Client IP address, or null
+             * @example 127.0.0.1
+             */
+            ipAddress: string | null;
+            /**
+             * @description Affected entity name (returned under the key `module`)
+             * @example Booking
+             */
+            module: string;
+            /**
+             * Format: uuid
+             * @description Affected entity UUID, or null
+             * @example null
+             */
+            resourceId: string | null;
+            /** @description Current staff user record, or null when the user is gone or the action was systemic */
+            user: components["schemas"]["OpsActivityLogUserDto"] | null;
+            /**
+             * @description Client user agent, or null
+             * @example Mozilla/5.0
+             */
+            userAgent: string | null;
+            /**
+             * @description Email captured on the log row, or null
+             * @example null
+             */
+            userEmail: string | null;
+            /**
+             * Format: uuid
+             * @description Acting staff user UUID, or null for system actions
+             * @example null
+             */
+            userId: string | null;
+        };
+        OpsActivityLogListResponseDto: {
+            /** @description Activity log entries on the requested page, newest first */
+            items: components["schemas"]["OpsActivityLogEntryDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        OpsActivityLogUserDto: {
+            /**
+             * @description Account email
+             * @example staff@example.com
+             */
+            email: string;
+            /**
+             * @description First name, or null when unset
+             * @example سارة
+             */
+            firstName: string | null;
+            /**
+             * Format: uuid
+             * @description Staff user UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+            /**
+             * @description Last name, or null when unset
+             * @example العتيبي
+             */
+            lastName: string | null;
+        };
+        OpsActivityReportDayRowDto: {
+            /**
+             * @description Actions that day
+             * @example 9
+             */
+            count: number;
+            /**
+             * @description Calendar day (yyyy-MM-dd)
+             * @example 2026-01-15
+             */
+            date: string;
+        };
+        OpsActivityReportDto: {
+            /** @description Actions per day */
+            byDay: components["schemas"]["OpsActivityReportDayRowDto"][];
+            /** @description Actions per actor (top twenty) */
+            byUser: components["schemas"]["OpsActivityReportUserRowDto"][];
+            /** @description Reported period */
+            period: components["schemas"]["OpsActivityReportPeriodDto"];
+            /** @description Aggregate summary of the window */
+            summary: components["schemas"]["OpsActivityReportSummaryDto"];
+        };
+        OpsActivityReportPeriodDto: {
+            /**
+             * Format: date-time
+             * @description Window start as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            from: string;
+            /**
+             * Format: date-time
+             * @description Window end as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            to: string;
+        };
+        OpsActivityReportSummaryDto: {
+            /** @description Actions by count */
+            topActions: components["schemas"]["OpsActivityReportTopActionDto"][];
+            /** @description Entities by action count (top ten) */
+            topEntities: components["schemas"]["OpsActivityReportTopEntityDto"][];
+            /**
+             * @description Log rows in the period
+             * @example 40
+             */
+            totalActions: number;
+            /**
+             * @description Distinct acting users
+             * @example 6
+             */
+            uniqueUsers: number;
+        };
+        OpsActivityReportTopActionDto: {
+            /**
+             * @description Action name
+             * @example UPDATE
+             */
+            action: string;
+            /**
+             * @description Actions of this type
+             * @example 9
+             */
+            count: number;
+        };
+        OpsActivityReportTopEntityDto: {
+            /**
+             * @description Actions on this entity
+             * @example 12
+             */
+            count: number;
+            /**
+             * @description Entity name
+             * @example Booking
+             */
+            entity: string;
+        };
+        OpsActivityReportUserRowDto: {
+            /**
+             * @description Actions by this actor
+             * @example 5
+             */
+            count: number;
+            /**
+             * @description Staff user email captured with the log row, or null
+             * @example null
+             */
+            userEmail: string | null;
+            /**
+             * Format: uuid
+             * @description Staff user UUID (the builder only emits rows for actions that carry one)
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            userId: string;
+        };
+        OpsBookingsCancelReasonRowDto: {
+            /**
+             * @description Cancellations with this reason
+             * @example 2
+             */
+            count: number;
+            /**
+             * @description Cancellation reason, or UNSPECIFIED when none was recorded
+             * @example CLIENT_REQUESTED
+             * @enum {string}
+             */
+            reason: "CLIENT_REQUESTED" | "EMPLOYEE_UNAVAILABLE" | "NO_SHOW" | "SYSTEM_EXPIRED" | "OTHER" | "UNSPECIFIED";
+        };
+        OpsBookingsDayRowDto: {
+            /**
+             * @description Bookings that day
+             * @example 4
+             */
+            count: number;
+            /**
+             * @description Calendar day (yyyy-MM-dd)
+             * @example 2026-01-15
+             */
+            date: string;
+        };
+        OpsBookingsHourDowRowDto: {
+            /**
+             * @description Bookings in this slot
+             * @example 3
+             */
+            count: number;
+            /**
+             * @description Day of week (0 = Sunday)
+             * @example 1
+             */
+            dow: number;
+            /**
+             * @description Hour of day (0–23)
+             * @example 10
+             */
+            hour: number;
+        };
+        OpsBookingsReportDto: {
+            /**
+             * @description Mean booking duration in minutes
+             * @example 50
+             */
+            avgDurationMins: number;
+            /** @description Cancellations by reason */
+            byCancelReason: components["schemas"]["OpsBookingsCancelReasonRowDto"][];
+            /** @description Bookings by day */
+            byDay: components["schemas"]["OpsBookingsDayRowDto"][];
+            /** @description Bookings by weekday and hour */
+            byHourDow: components["schemas"]["OpsBookingsHourDowRowDto"][];
+            /** @description Bookings by status */
+            byStatus: components["schemas"]["OpsBookingsStatusRowDto"][];
+            /** @description Bookings by type */
+            byType: components["schemas"]["OpsBookingsTypeRowDto"][];
+            /**
+             * @description Cancellation rate as a fraction (0–1)
+             * @example 0.16
+             */
+            cancelRate: number;
+            /**
+             * @description No-show rate as a fraction (0–1)
+             * @example 0.08
+             */
+            noShowRate: number;
+            /** @description Same-length previous period, present only when compareWithPrevious requested it */
+            previous?: components["schemas"]["OpsBookingsReportDto"];
+            /**
+             * @description Bookings in the period
+             * @example 12
+             */
+            total: number;
+        };
+        OpsBookingsStatusRowDto: {
+            /**
+             * @description Bookings in this status
+             * @example 9
+             */
+            count: number;
+            /**
+             * @description Booking status
+             * @example COMPLETED
+             * @enum {string}
+             */
+            status: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID";
+        };
+        OpsBookingsTypeRowDto: {
+            /**
+             * @description Bookings of this type
+             * @example 12
+             */
+            count: number;
+            /**
+             * @description Booking type as stored
+             * @example INDIVIDUAL
+             */
+            type: string;
+        };
+        OpsClientsAgeGroupRowDto: {
+            /**
+             * @description Clients in this bucket
+             * @example 3
+             */
+            count: number;
+            /**
+             * @description Age bucket, or UNKNOWN when date of birth is unset
+             * @example 30-44
+             * @enum {string}
+             */
+            group: "<18" | "18-29" | "30-44" | "45-59" | "60+" | "UNKNOWN";
+        };
+        OpsClientsGenderRowDto: {
+            /**
+             * @description Clients in this bucket
+             * @example 4
+             */
+            count: number;
+            /**
+             * @description Client gender, or UNKNOWN when unset
+             * @example FEMALE
+             * @enum {string}
+             */
+            gender: "MALE" | "FEMALE" | "UNKNOWN";
+        };
+        OpsClientsReportDto: {
+            /** @description Clients by age bucket */
+            byAgeGroup: components["schemas"]["OpsClientsAgeGroupRowDto"][];
+            /** @description Clients by gender */
+            byGender: components["schemas"]["OpsClientsGenderRowDto"][];
+            /**
+             * @description Clients whose first booking fell in the period
+             * @example 5
+             */
+            newClients: number;
+            /** @description Same-length previous period, present only when compareWithPrevious requested it */
+            previous?: components["schemas"]["OpsClientsReportDto"];
+            /**
+             * @description Returning-client share as a fraction (0–1)
+             * @example 0.72
+             */
+            retentionRate: number;
+            /**
+             * @description Clients with an earlier booking
+             * @example 13
+             */
+            returningClients: number;
+            /** @description Clients by revenue, descending */
+            topByRevenue: components["schemas"]["OpsClientsTopByRevenueDto"][];
+            /**
+             * @description Clients with bookings in the period
+             * @example 18
+             */
+            total: number;
+        };
+        OpsClientsTopByRevenueDto: {
+            /**
+             * @description Bookings by this client
+             * @example 4
+             */
+            bookings: number;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-0000000000e3
+             */
+            clientId: string;
+            /**
+             * @description Client display name
+             * @example عميل تجريبي
+             */
+            name: string;
+            /**
+             * @description Revenue from this client in integer halalas
+             * @example 120000
+             */
+            revenue: number;
+        };
+        OpsOutboxFailedEventDto: {
+            /**
+             * @description Publish attempts so far
+             * @example 5
+             */
+            attemptCount: number;
+            /**
+             * Format: date-time
+             * @description Event creation instant as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Domain event type
+             * @example bookings.booking.created
+             */
+            eventType: string;
+            /**
+             * Format: date-time
+             * @description When it entered the terminal FAILED state, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            failedAt: string | null;
+            /**
+             * @description Sanitized and truncated failure reason, or null
+             * @example Provider timeout
+             */
+            failureReason: string | null;
+            /**
+             * Format: uuid
+             * @description Outbox event UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+        };
+        OpsOutboxFailedEventListResponseDto: {
+            /** @description Terminal FAILED events, most recently failed first */
+            items: components["schemas"]["OpsOutboxFailedEventDto"][];
+        };
+        OpsOutboxRetryResponseDto: {
+            /**
+             * @description Publish attempts so far
+             * @example 5
+             */
+            attemptCount: number;
+            /**
+             * Format: date-time
+             * @description Event creation instant as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Domain event type
+             * @example bookings.booking.created
+             */
+            eventType: string;
+            /**
+             * Format: date-time
+             * @description When it entered the terminal FAILED state, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            failedAt: string | null;
+            /**
+             * @description Sanitized and truncated failure reason, or null
+             * @example Provider timeout
+             */
+            failureReason: string | null;
+            /**
+             * Format: uuid
+             * @description Outbox event UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+            /**
+             * @description Delivery-lane status the event was reset to
+             * @example PENDING
+             * @enum {string}
+             */
+            status: "PENDING" | "PENDING_V2";
+        };
+        OpsOverviewReportDto: {
+            /**
+             * @description Bookings with status COMPLETED
+             * @example 9
+             */
+            completedBookings: number;
+            /**
+             * @description completedBookings ÷ totalBookings as a fraction (0–1)
+             * @example 0.75
+             */
+            completionRate: number;
+            /**
+             * @description Clients created in the period
+             * @example 5
+             */
+            newClients: number;
+            /** @description Same-length previous period, present only when compareWithPrevious requested it */
+            previous?: components["schemas"]["OpsOverviewReportDto"];
+            /** @description Practitioners by revenue, descending */
+            topPractitioners: components["schemas"]["OpsOverviewTopPractitionerDto"][];
+            /** @description Services by booking count, descending */
+            topServices: components["schemas"]["OpsOverviewTopServiceDto"][];
+            /**
+             * @description Bookings scheduled in the period
+             * @example 12
+             */
+            totalBookings: number;
+            /**
+             * @description Total collected revenue in integer halalas
+             * @example 250000
+             */
+            totalRevenue: number;
+            /** @description Daily revenue and booking counts */
+            trend: components["schemas"]["OpsOverviewTrendPointDto"][];
+        };
+        OpsOverviewTopPractitionerDto: {
+            /**
+             * @description Bookings handled by this practitioner
+             * @example 3
+             */
+            bookings: number;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-0000000000e2
+             */
+            employeeId: string;
+            /**
+             * @description Practitioner display name
+             * @example أخصائي تجريبي
+             */
+            name: string;
+            /**
+             * @description Revenue attributed to this practitioner in integer halalas
+             * @example 90000
+             */
+            revenue: number;
+        };
+        OpsOverviewTopServiceDto: {
+            /**
+             * @description Bookings on this service in the period
+             * @example 3
+             */
+            count: number;
+            /**
+             * @description Arabic service name
+             * @example جلسة إرشاد أسري
+             */
+            nameAr: string;
+            /**
+             * @description English service name, or null when unset
+             * @example null
+             */
+            nameEn: string | null;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            serviceId: string;
+        };
+        OpsOverviewTrendPointDto: {
+            /**
+             * @description Bookings scheduled that day
+             * @example 4
+             */
+            bookings: number;
+            /**
+             * @description Calendar day (yyyy-MM-dd) in the report timezone
+             * @example 2026-01-15
+             */
+            date: string;
+            /**
+             * @description Revenue collected that day in integer halalas
+             * @example 120000
+             */
+            revenue: number;
+        };
+        OpsPackageConsumptionReportDto: {
+            /** @description Consumption grouped by practitioner */
+            byEmployee: components["schemas"]["OpsPackageConsumptionRowDto"][];
+            /**
+             * @description Report discriminator
+             * @example CONSUMPTION
+             * @enum {string}
+             */
+            kind: "CONSUMPTION";
+            /**
+             * @description Package sessions debited in the period
+             * @example 18
+             */
+            totalConsumed: number;
+        };
+        OpsPackageConsumptionRowDto: {
+            /**
+             * @description Attribution source; omitted when the row comes straight from a confirmed booking
+             * @enum {string}
+             */
+            attribution?: "BOOKING" | "LEGACY_CREDIT" | "UNKNOWN" | "MIXED";
+            /**
+             * @description Sessions consumed
+             * @example 4
+             */
+            count: number;
+            /**
+             * Format: uuid
+             * @description Practitioner UUID
+             * @example 00000000-0000-4000-a000-0000000000e7
+             */
+            employeeId: string;
+            /**
+             * @description Practitioner display name
+             * @example أخصائي تجريبي
+             */
+            name: string;
+        };
+        OpsPackageOutstandingCreditReportDto: {
+            /**
+             * @description Credit buckets with remaining capacity
+             * @example 7
+             */
+            creditCount: number;
+            /**
+             * @description Report discriminator
+             * @example OUTSTANDING_CREDIT
+             * @enum {string}
+             */
+            kind: "OUTSTANDING_CREDIT";
+            /**
+             * @description Value of unconsumed sessions at what clients paid, in integer halalas
+             * @example 480000
+             */
+            outstandingLiability: number;
+            /**
+             * @description Unconsumed sessions across all active credits
+             * @example 32
+             */
+            outstandingSessions: number;
+            /**
+             * @description Unconsumed sessions that already carry a booked appointment
+             * @example 5
+             */
+            reservedSessions: number;
+        };
+        OpsPackageSalesBucketDto: {
+            /**
+             * @description Net CASH revenue in integer halalas
+             * @example 50000
+             */
+            cash: number;
+            /**
+             * @description Net ONLINE_CARD / TABBY / BANK_TRANSFER revenue in integer halalas
+             * @example 30000
+             */
+            electronic: number;
+            /**
+             * @description Net MADA revenue in integer halalas
+             * @example 70000
+             */
+            network: number;
+        };
+        OpsPackageSalesMethodRowDto: {
+            /**
+             * @description Net amount in integer halalas
+             * @example 70000
+             */
+            amount: number;
+            /**
+             * @description Payments with this method
+             * @example 3
+             */
+            count: number;
+            /**
+             * @description Payment method as stored
+             * @example MADA
+             */
+            method: string;
+        };
+        OpsPackageSalesReportDto: {
+            /** @description Net revenue by operational channel */
+            byBucket: components["schemas"]["OpsPackageSalesBucketDto"];
+            /** @description Net revenue by raw payment method */
+            byMethod: components["schemas"]["OpsPackageSalesMethodRowDto"][];
+            /**
+             * @description Gross settled package payments in integer halalas
+             * @example 160000
+             */
+            grossRevenue: number;
+            /**
+             * @description Report discriminator
+             * @example SALES
+             * @enum {string}
+             */
+            kind: "SALES";
+            /**
+             * @description Gross revenue less refunds in integer halalas
+             * @example 150000
+             */
+            netRevenue: number;
+            /**
+             * @description Package purchases paid for in the period
+             * @example 6
+             */
+            purchaseCount: number;
+            /**
+             * @description Cumulative refunds on those payments in integer halalas
+             * @example 10000
+             */
+            refundedAmount: number;
+            /**
+             * @description Legacy alias for netRevenue, in integer halalas
+             * @example 150000
+             */
+            totalRevenue: number;
+        };
+        OpsPractitionerDetailReportDto: {
+            /**
+             * @description Mean rating in the period, 0 when unrated
+             * @example 4.5
+             */
+            averageRating: number;
+            /**
+             * @description Bookings handled in the period
+             * @example 8
+             */
+            bookings: number;
+            /** @description Daily bookings and revenue for this practitioner */
+            byDay: {
+                /**
+                 * @description Bookings that day
+                 * @example 2
+                 */
+                bookings: number;
+                /**
+                 * @description Calendar day (yyyy-MM-dd)
+                 * @example 2026-01-15
+                 */
+                date: string;
+                /**
+                 * @description Revenue that day in integer halalas
+                 * @example 60000
+                 */
+                revenue: number;
+            }[];
+            /**
+             * @description Bookings completed
+             * @example 6
+             */
+            completedBookings: number;
+            /**
+             * @description Completed ÷ booked as a fraction (0–1)
+             * @example 0.75
+             */
+            completionRate: number;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-0000000000e4
+             */
+            employeeId: string;
+            /**
+             * @description Practitioner display name
+             * @example أخصائي تجريبي
+             */
+            name: string;
+            /** @description Same-length previous period, present only when compareWithPrevious requested it */
+            previous?: components["schemas"]["OpsPractitionerDetailReportDto"];
+            /**
+             * @description Revenue attributed in integer halalas
+             * @example 180000
+             */
+            revenue: number;
+            /**
+             * @description Specialty / role label, or null when unset
+             * @example null
+             */
+            role: string | null;
+            /**
+             * @description Booked minutes ÷ available minutes, capped at 1
+             * @example 0.42
+             */
+            utilization: number;
+        };
+        OpsPractitionerRowDto: {
+            /**
+             * @description Mean rating in the period, 0 when unrated
+             * @example 4.5
+             */
+            averageRating: number;
+            /**
+             * @description Bookings handled in the period
+             * @example 8
+             */
+            bookings: number;
+            /**
+             * @description Bookings completed
+             * @example 6
+             */
+            completedBookings: number;
+            /**
+             * @description Completed ÷ booked as a fraction (0–1)
+             * @example 0.75
+             */
+            completionRate: number;
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-0000000000e4
+             */
+            employeeId: string;
+            /**
+             * @description Practitioner display name
+             * @example أخصائي تجريبي
+             */
+            name: string;
+            /**
+             * @description Revenue attributed in integer halalas
+             * @example 180000
+             */
+            revenue: number;
+            /**
+             * @description Specialty / role label, or null when unset
+             * @example null
+             */
+            role: string | null;
+            /**
+             * @description Booked minutes ÷ available minutes, capped at 1
+             * @example 0.42
+             */
+            utilization: number;
+        };
+        OpsPractitionersReportDto: {
+            /**
+             * @description Mean rating across rated practitioners, 0 when none
+             * @example 4.2
+             */
+            avgRating: number;
+            /**
+             * @description Mean revenue per practitioner in integer halalas
+             * @example 150000
+             */
+            avgRevenue: number;
+            /**
+             * @description Mean utilization as a fraction (0–1)
+             * @example 0.38
+             */
+            avgUtilization: number;
+            /** @description Same-length previous period, present only when compareWithPrevious requested it */
+            previous?: components["schemas"]["OpsPractitionersReportDto"];
+            /** @description One row per practitioner */
+            rows: components["schemas"]["OpsPractitionerRowDto"][];
+            /**
+             * @description Practitioners with bookings in the period
+             * @example 4
+             */
+            totalActive: number;
+            /**
+             * @description Completed bookings across all practitioners
+             * @example 24
+             */
+            totalCompleted: number;
+        };
+        OpsRatingsDistributionRowDto: {
+            /**
+             * @description Ratings with this score
+             * @example 7
+             */
+            count: number;
+            /**
+             * @description Star score
+             * @example 5
+             * @enum {integer}
+             */
+            score: 1 | 2 | 3 | 4 | 5;
+        };
+        OpsRatingsReportDto: {
+            /**
+             * @description Mean score in the period, 0 when unrated
+             * @example 4.4
+             */
+            averageScore: number;
+            /** @description Ratings by star score */
+            distribution: components["schemas"]["OpsRatingsDistributionRowDto"][];
+            /**
+             * @description Ratings with score ≤ 2
+             * @example 3
+             */
+            negativeCount: number;
+            /**
+             * @description Ratings with score ≥ 4
+             * @example 16
+             */
+            positiveCount: number;
+            /** @description Same-length previous period, present only when compareWithPrevious requested it */
+            previous?: components["schemas"]["OpsRatingsReportDto"];
+            /** @description Most recent low-score ratings */
+            recentNegative: components["schemas"]["OpsRecentNegativeRatingDto"][];
+            /**
+             * @description Ratings submitted in the period
+             * @example 20
+             */
+            totalRatings: number;
+            /** @description Daily mean score */
+            trend: components["schemas"]["OpsRatingsTrendPointDto"][];
+        };
+        OpsRatingsTrendPointDto: {
+            /**
+             * @description Mean score that day
+             * @example 4.5
+             */
+            average: number;
+            /**
+             * @description Ratings that day
+             * @example 2
+             */
+            count: number;
+            /**
+             * @description Calendar day (yyyy-MM-dd)
+             * @example 2026-01-15
+             */
+            date: string;
+        };
+        OpsRecentNegativeRatingDto: {
+            /**
+             * Format: uuid
+             * @description Rated booking UUID
+             * @example 00000000-0000-4000-a000-0000000000e6
+             */
+            bookingId: string;
+            /**
+             * @description Client display name
+             * @example عميل تجريبي
+             */
+            clientName: string;
+            /**
+             * @description Client feedback, or null when none
+             * @example null
+             */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description Rating submission instant as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Practitioner display name
+             * @example أخصائي تجريبي
+             */
+            employeeName: string;
+            /**
+             * Format: uuid
+             * @description Rating UUID
+             * @example 00000000-0000-4000-a000-0000000000e5
+             */
+            id: string;
+            /**
+             * @description Star score (1–5)
+             * @example 2
+             */
+            score: number;
+            /**
+             * @description Arabic service name
+             * @example جلسة إرشاد أسري
+             */
+            serviceName: string;
+        };
+        OpsRefundedPackageEventRowDto: {
+            /**
+             * @description Amount charged for the purchase in integer halalas, or null when unknown
+             * @example 160000
+             */
+            amountPaid: number | null;
+            /**
+             * Format: uuid
+             * @description Client UUID, or null when the purchase row is gone
+             * @example null
+             */
+            clientId: string | null;
+            /**
+             * Format: uuid
+             * @description Refund event UUID
+             * @example 00000000-0000-4000-a000-0000000000e8
+             */
+            eventId: string;
+            /**
+             * @description Free-text note, or null
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * Format: date-time
+             * @description Refund instant as an ISO 8601 UTC timestamp, or null for an undated historical record
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            occurredAt: string | null;
+            /**
+             * Format: uuid
+             * @description Package UUID, or null when the purchase row is gone
+             * @example null
+             */
+            packageId: string | null;
+            /**
+             * Format: uuid
+             * @description Package purchase UUID
+             * @example 00000000-0000-4000-a000-0000000000e9
+             */
+            purchaseId: string;
+            /**
+             * @description Refunded amount in integer halalas
+             * @example 160000
+             */
+            refundAmount: number;
+            /**
+             * @description Refund type
+             * @example FULL
+             * @enum {string}
+             */
+            refundType: "FULL" | "PARTIAL" | "UNKNOWN";
+            /**
+             * @description Where the refund record came from
+             * @example LIVE
+             * @enum {string}
+             */
+            source: "LIVE" | "LEGACY_REQUEST" | "LEGACY_AGGREGATE";
+        };
+        OpsRefundedPackageLegacyRowDto: {
+            /**
+             * @description Amount charged for the purchase in integer halalas
+             * @example 160000
+             */
+            amountPaid: number;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-0000000000e3
+             */
+            clientId: string;
+            /**
+             * @description Free-text note, or null
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * Format: uuid
+             * @description Package UUID
+             * @example 00000000-0000-4000-a000-0000000000ea
+             */
+            packageId: string;
+            /**
+             * Format: uuid
+             * @description Package purchase UUID
+             * @example 00000000-0000-4000-a000-0000000000e9
+             */
+            purchaseId: string;
+            /**
+             * @description Refunded amount in integer halalas
+             * @example 80000
+             */
+            refundAmount: number;
+            /**
+             * Format: date-time
+             * @description Refund instant as an ISO 8601 UTC timestamp, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            refundedAt: string | null;
+        };
+        OpsRefundedPackagesEventsReportDto: {
+            /**
+             * @description Refund events, excluding aggregate placeholders
+             * @example 3
+             */
+            eventCount: number;
+            /**
+             * @description Which refund history was readable
+             * @example EVENTS
+             * @enum {string}
+             */
+            historyMode: "EVENTS";
+            /** @description Reconciliation state as stored (this mode is only produced when every refund reconciled) */
+            historyReconciliation: components["schemas"]["OpsRefundHistoryReconciliationDto"];
+            /** @description Dated refund events */
+            items: components["schemas"]["OpsRefundedPackageEventRowDto"][];
+            /**
+             * @description Report discriminator
+             * @example REFUNDED
+             * @enum {string}
+             */
+            kind: "REFUNDED";
+            /**
+             * @description Distinct purchases behind those events
+             * @example 3
+             */
+            purchaseCount: number;
+            /**
+             * @description Total refunded in the period in integer halalas
+             * @example 90000
+             */
+            totalRefunded: number;
+            /** @description Refunds with no readable date, reported separately */
+            undatedHistorical: components["schemas"]["OpsRefundedUndatedHistoryDto"];
+        };
+        OpsRefundedPackagesLegacyReportDto: {
+            /**
+             * @description Which refund history was readable
+             * @example LEGACY
+             * @enum {string}
+             */
+            historyMode: "LEGACY";
+            /** @description Reconciliation state as stored (this mode is produced when at least one purchase did not reconcile) */
+            historyReconciliation: components["schemas"]["OpsRefundHistoryReconciliationDto"];
+            /** @description Refunded purchases */
+            items: components["schemas"]["OpsRefundedPackageLegacyRowDto"][];
+            /**
+             * @description Report discriminator
+             * @example REFUNDED
+             * @enum {string}
+             */
+            kind: "REFUNDED";
+            /**
+             * @description Refunded purchases in the period
+             * @example 2
+             */
+            refundedCount: number;
+            /**
+             * @description Total refunded in the period in integer halalas
+             * @example 60000
+             */
+            totalRefunded: number;
+        };
+        OpsRefundedUndatedHistoryDto: {
+            /** @description The undated historical refund records */
+            items: components["schemas"]["OpsRefundedPackageEventRowDto"][];
+            /**
+             * @description Distinct purchases behind them
+             * @example 1
+             */
+            purchaseCount: number;
+            /**
+             * @description Undated records
+             * @example 1
+             */
+            recordCount: number;
+            /**
+             * @description Total refunded in integer halalas
+             * @example 30000
+             */
+            totalRefunded: number;
+        };
+        OpsRefundHistoryReconciliationDto: {
+            /**
+             * @description Whether every refund candidate reconciled into an event
+             * @example true
+             */
+            complete: boolean;
+            /**
+             * @description Purchases still awaiting reconciliation
+             * @example 0
+             */
+            unresolvedPurchaseCount: number;
+        };
+        OpsRevenueCouponRowDto: {
+            /**
+             * @description Coupon code
+             * @example SAWAA10
+             */
+            code: string;
+            /**
+             * @description Total discount granted in integer halalas
+             * @example 15000
+             */
+            discountAmount: number;
+            /**
+             * @description Whether the coupon is still active and unexpired at report time
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Redemptions in the period
+             * @example 3
+             */
+            uses: number;
+        };
+        OpsRevenueDayRowDto: {
+            /**
+             * @description Collected amount that day in integer halalas
+             * @example 60000
+             */
+            amount: number;
+            /**
+             * @description Payment count that day
+             * @example 2
+             */
+            count: number;
+            /**
+             * @description Collection day (yyyy-MM-dd)
+             * @example 2026-01-15
+             */
+            date: string;
+        };
+        OpsRevenueMethodRowDto: {
+            /**
+             * @description Collected amount in integer halalas
+             * @example 150000
+             */
+            amount: number;
+            /**
+             * @description Payment count for this method
+             * @example 4
+             */
+            count: number;
+            /**
+             * @description Payment method as stored
+             * @example CASH
+             */
+            method: string;
+        };
+        OpsRevenueRecentPaymentDto: {
+            /**
+             * @description Payment amount in integer halalas
+             * @example 30000
+             */
+            amount: number;
+            /**
+             * @description Client display name, empty string when unknown
+             * @example عميل تجريبي
+             */
+            clientName: string;
+            /**
+             * Format: date-time
+             * @description Collection date as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            date: string;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+            /**
+             * @description Payment method as stored
+             * @example CASH
+             */
+            method: string;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null when not processed
+             * @example null
+             */
+            processedAt?: string | null;
+            /**
+             * @description Reason recorded with the receipt entry, or null
+             * @example null
+             */
+            receiptEntryReason?: string | null;
+            /**
+             * @description Receipt evidence reference, or null
+             * @example null
+             */
+            receiptEvidenceRef?: string | null;
+            /**
+             * @description Staff user UUID that recorded the receipt, or null
+             * @example null
+             */
+            receiptRecordedBy?: string | null;
+            /**
+             * Format: date-time
+             * @description Row creation instant as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            recordedAt?: string;
+            /**
+             * @description Arabic service name, empty string when unknown
+             * @example جلسة إرشاد أسري
+             */
+            serviceName: string;
+            /**
+             * @description Payment status
+             * @example COMPLETED
+             * @enum {string}
+             */
+            status: "PENDING" | "PENDING_VERIFICATION" | "COMPLETED" | "FAILED" | "PARTIALLY_REFUNDED" | "REFUNDED";
+        };
+        OpsRevenueReportDto: {
+            /**
+             * @description Total revenue ÷ total bookings in integer halalas
+             * @example 20833
+             */
+            averagePerBooking: number;
+            /** @description Revenue by collection day */
+            byDay: components["schemas"]["OpsRevenueDayRowDto"][];
+            /** @description Revenue by payment method */
+            byMethod: components["schemas"]["OpsRevenueMethodRowDto"][];
+            /** @description Revenue by payment status */
+            byStatus: components["schemas"]["OpsRevenueStatusRowDto"][];
+            /** @description Coupons used, by redemption count */
+            couponsUsed: components["schemas"]["OpsRevenueCouponRowDto"][];
+            /**
+             * @description Revenue net of refunds in integer halalas
+             * @example 235000
+             */
+            netRevenue: number;
+            /** @description Same-length previous period, present only when compareWithPrevious requested it */
+            previous?: components["schemas"]["OpsRevenueReportDto"];
+            /** @description The ten most recent payments in the period */
+            recentPayments: components["schemas"]["OpsRevenueRecentPaymentDto"][];
+            /**
+             * @description Refunded amount in integer halalas
+             * @example 15000
+             */
+            refundsTotal: number;
+            /**
+             * @description Bookings summarised in the period
+             * @example 12
+             */
+            totalBookings: number;
+            /**
+             * @description Total collected revenue in integer halalas
+             * @example 250000
+             */
+            totalRevenue: number;
+        };
+        OpsRevenueStatusRowDto: {
+            /**
+             * @description Amount in this status in integer halalas
+             * @example 150000
+             */
+            amount: number;
+            /**
+             * @description Payment count in this status
+             * @example 4
+             */
+            count: number;
+            /**
+             * @description Payment status
+             * @example COMPLETED
+             * @enum {string}
+             */
+            status: "PENDING" | "PENDING_VERIFICATION" | "COMPLETED" | "FAILED" | "PARTIALLY_REFUNDED" | "REFUNDED";
+        };
+        OpsServicesReportDto: {
+            /** @description Same-length previous period, present only when compareWithPrevious requested it */
+            previous?: components["schemas"]["OpsServicesReportDto"];
+            /** @description One row per service with bookings in the period */
+            rows: components["schemas"]["OpsServicesRowDto"][];
+        };
+        OpsServicesRowDto: {
+            /**
+             * @description Mean rating for this service, 0 when unrated
+             * @example 4.6
+             */
+            averageRating: number;
+            /**
+             * @description Bookings on this service
+             * @example 5
+             */
+            bookings: number;
+            /**
+             * @description Cancellation rate as a fraction (0–1)
+             * @example 0.2
+             */
+            cancelRate: number;
+            /**
+             * @description Completed bookings on this service
+             * @example 4
+             */
+            completedBookings: number;
+            /**
+             * @description Arabic service name
+             * @example جلسة إرشاد أسري
+             */
+            nameAr: string;
+            /**
+             * @description English service name, or null when unset
+             * @example null
+             */
+            nameEn: string | null;
+            /**
+             * @description Revenue from this service in integer halalas
+             * @example 120000
+             */
+            revenue: number;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            serviceId: string;
+        };
+        OrganizationHoursRecordDto: {
+            /**
+             * @description Branch UUID the schedule belongs to
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            branchId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Day of week, from Sunday (0) to Saturday (6)
+             * @example 0
+             */
+            dayOfWeek: number;
+            /**
+             * @description Closing time in HH:mm format
+             * @example 17:00
+             */
+            endTime: string;
+            /**
+             * @description Business-hour record UUID
+             * @example 00000000-0000-4000-a000-000000000010
+             */
+            id: string;
+            /**
+             * @description Whether the branch is open on this day
+             * @example true
+             */
+            isOpen: boolean;
+            /**
+             * @description Opening time in HH:mm format
+             * @example 09:00
+             */
+            startTime: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        OrganizationRatingRecordResponseDto: {
+            /**
+             * @description Rated booking UUID
+             * @example 44444444-4444-4444-8444-444444444444
+             */
+            bookingId: string;
+            /**
+             * @description Client UUID
+             * @example 22222222-2222-4222-8222-222222222222
+             */
+            clientId: string;
+            /**
+             * @description Client feedback text
+             * @example Helpful session
+             */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description Rating submission time
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Employee UUID
+             * @example 33333333-3333-4333-8333-333333333333
+             */
+            employeeId: string;
+            /**
+             * @description Rating UUID
+             * @example 55555555-5555-4555-8555-555555555555
+             */
+            id: string;
+            /**
+             * @description Whether the rating is approved for public display
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description Rating score from one to five stars
+             * @example 5
+             */
+            score: number;
+        };
         OrganizationRatingResponseDto: {
             /**
              * Format: uuid
@@ -12845,6 +24401,279 @@ export interface components {
              */
             meta: components["schemas"]["OrganizationRatingsMetaDto"];
         };
+        OrganizationRatingVisibilityResponseDto: {
+            /**
+             * @description Rating UUID
+             * @example 55555555-5555-4555-8555-555555555555
+             */
+            id: string;
+            /**
+             * @description Whether the rating is visible publicly
+             * @example true
+             */
+            isPublic: boolean;
+        };
+        OrganizationSettingsResponseDto: {
+            /**
+             * @description About text in Arabic
+             * @example null
+             */
+            aboutAr: string | null;
+            /**
+             * @description About text in English
+             * @example null
+             */
+            aboutEn: string | null;
+            /**
+             * @description Full address
+             * @example Riyadh, Saudi Arabia
+             */
+            address: string | null;
+            /** @description Bank accounts stored by PATCH /settings as JSON; the column defaults to an empty array and holds the validated write payload */
+            bankTransferAccounts: components["schemas"]["BankTransferAccountResponseDto"][];
+            /**
+             * @description Booking flow order
+             * @example service_first
+             */
+            bookingFlowOrder: string;
+            /**
+             * @description Commercial registration number
+             * @example 1234567890
+             */
+            businessRegistration: string | null;
+            /**
+             * @description Cancellation policy in Arabic
+             * @example null
+             */
+            cancellationPolicyAr: string | null;
+            /**
+             * @description Cancellation policy in English
+             * @example null
+             */
+            cancellationPolicyEn: string | null;
+            /**
+             * @description Company name in Arabic
+             * @example مركز سواء
+             */
+            companyNameAr: string | null;
+            /**
+             * @description Company name in English
+             * @example Sawaa Center
+             */
+            companyNameEn: string | null;
+            /**
+             * @description Contact email address
+             * @example info@clinic.sa
+             */
+            contactEmail: string | null;
+            /**
+             * @description Contact phone number
+             * @example +966500000000
+             */
+            contactPhone: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Custom-domain grace deadline set when CUSTOM_DOMAIN is revoked
+             * @example null
+             */
+            customDomainGraceUntil: string | null;
+            /**
+             * @description Date format string
+             * @example DD/MM/YYYY
+             */
+            dateFormat: string;
+            /**
+             * @description Default app language
+             * @example ar
+             */
+            defaultLanguage: string;
+            /**
+             * @description Instagram handle for email footer
+             * @example null
+             */
+            emailFooterInstagram: string | null;
+            /**
+             * @description LinkedIn URL for email footer
+             * @example null
+             */
+            emailFooterLinkedin: string | null;
+            /**
+             * @description Phone number shown in email footer
+             * @example null
+             */
+            emailFooterPhone: string | null;
+            /**
+             * @description Snapchat handle for email footer
+             * @example null
+             */
+            emailFooterSnapchat: string | null;
+            /**
+             * @description TikTok handle for email footer
+             * @example null
+             */
+            emailFooterTiktok: string | null;
+            /**
+             * @description Twitter/X handle for email footer
+             * @example null
+             */
+            emailFooterTwitter: string | null;
+            /**
+             * @description Website URL shown in email footer
+             * @example null
+             */
+            emailFooterWebsite: string | null;
+            /**
+             * @description YouTube channel URL for email footer
+             * @example null
+             */
+            emailFooterYoutube: string | null;
+            /**
+             * @description Show clinic logo in email header
+             * @example true
+             */
+            emailHeaderShowLogo: boolean;
+            /**
+             * @description Show clinic name in email header
+             * @example true
+             */
+            emailHeaderShowName: boolean;
+            /**
+             * @description Settings row UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Organization city
+             * @example Riyadh
+             */
+            organizationCity: string;
+            /**
+             * @description Whether pay-at-clinic is enabled
+             * @example true
+             */
+            paymentAtClinicEnabled: boolean;
+            /**
+             * @description Whether client bank transfer is enabled
+             * @example false
+             */
+            paymentBankTransferEnabled: boolean;
+            /**
+             * @description Whether Moyasar online payment is enabled
+             * @example true
+             */
+            paymentMoyasarEnabled: boolean;
+            /**
+             * @description Whether "Bank transfer" appears in the record-payment dialog
+             * @example true
+             */
+            payMethodBankEnabled: boolean;
+            /**
+             * @description Whether "Cash" appears in the record-payment dialog
+             * @example true
+             */
+            payMethodCashEnabled: boolean;
+            /**
+             * @description Whether "Network/mada" appears in the record-payment dialog
+             * @example false
+             */
+            payMethodMadaEnabled: boolean;
+            /**
+             * @description Whether "Tabby" appears in the record-payment dialog
+             * @example false
+             */
+            payMethodTabbyEnabled: boolean;
+            /**
+             * @description Postal code
+             * @example 12345
+             */
+            postalCode: string | null;
+            /**
+             * @description Privacy policy in Arabic
+             * @example null
+             */
+            privacyPolicyAr: string | null;
+            /**
+             * @description Privacy policy in English
+             * @example null
+             */
+            privacyPolicyEn: string | null;
+            /**
+             * @description Product tagline / subtitle
+             * @example مركز الاستشارات الأسرية
+             */
+            productTagline: string | null;
+            /**
+             * @description Minutes before an appointment to send a reminder
+             * @example 60
+             */
+            reminderBeforeMinutes: number;
+            /**
+             * @description Seller address used on invoices
+             * @example 123 King Fahad Rd, Riyadh
+             */
+            sellerAddress: string | null;
+            /**
+             * @description Default session duration in minutes
+             * @example 60
+             */
+            sessionDuration: number;
+            /**
+             * @description Free-form social media handles keyed by platform (stored as JSON)
+             * @example {
+             *       "instagram": "clinic_sa"
+             *     }
+             */
+            socialMedia: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * @description Terms and conditions in Arabic
+             * @example null
+             */
+            termsAr: string | null;
+            /**
+             * @description Terms and conditions in English
+             * @example null
+             */
+            termsEn: string | null;
+            /**
+             * @description Time format string
+             * @example 12h
+             */
+            timeFormat: string;
+            /**
+             * @description IANA timezone identifier
+             * @example Asia/Riyadh
+             */
+            timezone: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description VAT rate as a fraction of 1 (decimal string)
+             * @example 0
+             */
+            vatRate: string;
+            /**
+             * @description VAT registration number
+             * @example 300000000000003
+             */
+            vatRegistrationNumber: string | null;
+            /**
+             * @description Week start day
+             * @example sunday
+             */
+            weekStartDay: string;
+        };
         PackageConstraintInputDto: {
             /**
              * @description Constraint dimension
@@ -12860,6 +24689,277 @@ export interface components {
             mode: "ANY" | "INCLUDE" | "EXCLUDE";
             /** @description Target IDs for INCLUDE/EXCLUDE. Empty/omitted for ANY. */
             targetIds?: string[];
+        };
+        PackageConstraintTargetRecordDto: {
+            /**
+             * Format: uuid
+             * @description Owning constraint UUID
+             * @example 00000000-0000-4000-a000-000000000060
+             */
+            constraintId: string;
+            /**
+             * Format: uuid
+             * @description Constraint target row UUID
+             * @example 00000000-0000-4000-a000-000000000070
+             */
+            id: string;
+            /**
+             * @description Target value: service/employee/duration UUID, or a delivery type
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            targetId: string;
+        };
+        PackageCreditRecordDto: {
+            /**
+             * Format: date-time
+             * @description Credit creation instant
+             * @example 2026-05-30T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Frozen delivery channel
+             * @example IN_PERSON
+             * @enum {string|null}
+             */
+            deliveryTypeSnapshot: "IN_PERSON" | "ONLINE" | null;
+            /**
+             * @description Frozen duration in minutes
+             * @example 60
+             */
+            durationMinsSnapshot: number | null;
+            /**
+             * @description Pinned duration option UUID
+             * @example 00000000-0000-0000-0000-000000000010
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Practitioner the credit now points to
+             * @example 00000000-0000-0000-0000-000000000003
+             */
+            employeeId: string | null;
+            /**
+             * @description Frozen employee name
+             * @example Ahmed Al-Qahtani
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * @description Package credit UUID
+             * @example 00000000-0000-0000-0000-000000000009
+             */
+            id: string;
+            /**
+             * @description Frozen list price in halalas, decimal string
+             * @example 20000
+             */
+            listPriceSnapshot: string | null;
+            /**
+             * @description Net amount paid for the credit in halalas, decimal string
+             * @example 90000
+             */
+            netValue: string | null;
+            /**
+             * @description Purchase group UUID
+             * @example null
+             */
+            purchaseGroupId: string | null;
+            /**
+             * @description Package purchase UUID
+             * @example 00000000-0000-0000-0000-00000000000a
+             */
+            purchaseId: string;
+            /**
+             * @description Sessions booked but not yet delivered
+             * @example 1
+             */
+            reservedQuantity: number;
+            /**
+             * @description Pinned service UUID
+             * @example 00000000-0000-0000-0000-000000000005
+             */
+            serviceId: string | null;
+            /**
+             * @description Frozen service name
+             * @example Family consultation
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Position of the session inside its group
+             * @example null
+             */
+            sessionPosition: number | null;
+            /**
+             * @description Total sessions in the credit
+             * @example 5
+             */
+            totalQuantity: number;
+            /**
+             * @description Frozen unit price in halalas, decimal string
+             * @example 18000
+             */
+            unitPriceSnapshot: string;
+            /**
+             * @description Sessions already delivered
+             * @example 1
+             */
+            usedQuantity: number;
+        };
+        PackageDetailResponseDto: {
+            /**
+             * Format: date-time
+             * @description Soft-archive instant, or null while the package is live
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Package-level discount type (deprecated; per-item discounts are authoritative)
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            discountType: "PERCENTAGE" | "FIXED";
+            /**
+             * @description Package-level discount value (deprecated), decimal string
+             * @example 0
+             */
+            discountValue: string;
+            /**
+             * @description Owning package family UUID, or null for a standalone package
+             * @example null
+             */
+            familyId: string | null;
+            /** @description Package-wide discount derived from the stored columns */
+            globalDiscount: components["schemas"]["PackageNoGlobalDiscountDto"] | components["schemas"]["PackagePercentageGlobalDiscountDto"] | components["schemas"]["PackageFixedGlobalDiscountDto"];
+            /** @description Editor projection of the groups (empty for LEGACY packages) */
+            groups: components["schemas"]["PackageGroupReadDto"][];
+            /**
+             * @description Icon background colour (hex), or null
+             * @example #FFD8A8
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name, or null
+             * @example package
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Package UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Stored image reference, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the package is selectable
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the package is visible in the public catalog
+             * @example false
+             */
+            isPublic: boolean;
+            /** @description Persisted items with their constraints */
+            items: components["schemas"]["PackageItemRecordDto"][];
+            /**
+             * @description Catalog model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /**
+             * @description Arabic package name
+             * @example أربع جلسات استشارة
+             */
+            nameAr: string;
+            /**
+             * @description English package name
+             * @example Four consultation sessions
+             */
+            nameEn: string | null;
+            /**
+             * @description Package-level practitioner UUID; null for a general package
+             * @example null
+             */
+            ownerEmployeeId: string | null;
+            /** @description Canonical computed price breakdown */
+            price: components["schemas"]["PackagePriceBreakdownDto"];
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PackageDisplayGroupDto: {
+            /**
+             * @description Practitioner display name
+             * @example د. خالد
+             */
+            employeeName: string;
+            /**
+             * @description Stable editor key
+             * @example group-1
+             */
+            key: string;
+            /**
+             * @description Group label, or null
+             * @example null
+             */
+            label: string | null;
+            /**
+             * @description Service display name (Arabic)
+             * @example استشارة أسرية
+             */
+            serviceNameAr: string;
+            /**
+             * @description Service display name (English)
+             * @example Family consultation
+             */
+            serviceNameEn: string | null;
+            /** @description Display sessions in position order */
+            sessions: components["schemas"]["PackageDisplaySessionDto"][];
+        };
+        PackageDisplaySessionDto: {
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Zero-based session position inside the group
+             * @example 0
+             */
+            position: number;
         };
         PackageFamilyOptionDto: {
             /** @description Option-wide discount */
@@ -12892,8 +24992,1405 @@ export interface components {
              */
             nameEn?: string;
         };
+        PackageFamilyOptionResponseDto: {
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /** @description Read-only display labels; omitted when they cannot be resolved */
+            displayGroups?: components["schemas"]["PackageDisplayGroupDto"][];
+            /**
+             * @description Owning family UUID, or null
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            familyId: string | null;
+            /** @description Option-wide discount derived from the stored columns */
+            globalDiscount: components["schemas"]["PackageNoGlobalDiscountDto"] | components["schemas"]["PackagePercentageGlobalDiscountDto"] | components["schemas"]["PackageFixedGlobalDiscountDto"];
+            /** @description Editor projection of the option groups */
+            groups: components["schemas"]["PackageGroupReadDto"][];
+            /**
+             * Format: uuid
+             * @description Option (session package) UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Signed image URL, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the option can be purchased
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the option is shown publicly
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description Stored model version
+             * @example GROUPED_V2
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /**
+             * @description Arabic option name
+             * @example 5 جلسات
+             */
+            nameAr: string;
+            /**
+             * @description English option name
+             * @example 5 sessions
+             */
+            nameEn: string | null;
+            /** @description Canonical computed price for this option */
+            price: components["schemas"]["PackagePriceBreakdownDto"];
+            /**
+             * @description Total sessions (paid + free, or grouped session count)
+             * @example 5
+             */
+            sessionCount: number;
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+        };
+        PackageFamilyResponseDto: {
+            /**
+             * Format: date-time
+             * @description Archive instant, or null while the family is live
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * Format: uuid
+             * @description Family UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            id: string;
+            /**
+             * @description Signed image URL, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the family is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the family is public
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description True when the row is a standalone package projected into the family shape
+             * @example false
+             */
+            isStandalone: boolean;
+            /**
+             * @description Arabic family name
+             * @example باقة الاستشارة
+             */
+            nameAr: string;
+            /**
+             * @description English family name
+             * @example Consultation pack
+             */
+            nameEn: string | null;
+            /** @description Sellable options of the family */
+            options: components["schemas"]["PackageFamilyOptionResponseDto"][];
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PackageFamilyWithVatResponseDto: {
+            /**
+             * Format: date-time
+             * @description Archive instant, or null while the family is live
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * Format: uuid
+             * @description Family UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            id: string;
+            /**
+             * @description Signed image URL, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the family is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the family is public
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description True when the row is a standalone package projected into the family shape
+             * @example false
+             */
+            isStandalone: boolean;
+            /**
+             * @description Arabic family name
+             * @example باقة الاستشارة
+             */
+            nameAr: string;
+            /**
+             * @description English family name
+             * @example Consultation pack
+             */
+            nameEn: string | null;
+            /** @description Sellable options of the family */
+            options: components["schemas"]["PackageFamilyOptionResponseDto"][];
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description VAT rate the sale invoice adds on top of option prices (fraction; 0 unless enabled)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        PackageFixedGlobalDiscountDto: {
+            /**
+             * @description Fixed discount
+             * @example FIXED
+             * @enum {string}
+             */
+            type: "FIXED";
+            /**
+             * @description Fixed amount in integer halalas
+             * @example 5000
+             */
+            value: number;
+        };
+        PackageGroupedWriteResponseDto: {
+            /**
+             * Format: date-time
+             * @description Soft-archive instant, or null while the package is live
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Package-level discount type (deprecated; per-item discounts are authoritative)
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            discountType: "PERCENTAGE" | "FIXED";
+            /**
+             * @description Package-level discount value (deprecated), decimal string
+             * @example 0
+             */
+            discountValue: string;
+            /**
+             * @description Owning package family UUID, or null for a standalone package
+             * @example null
+             */
+            familyId: string | null;
+            /** @description Persisted groups with their items */
+            groups: components["schemas"]["PackageRawGroupRecordDto"][];
+            /**
+             * @description Icon background colour (hex), or null
+             * @example #FFD8A8
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name, or null
+             * @example package
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Package UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Stored image reference, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the package is selectable
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the package is visible in the public catalog
+             * @example false
+             */
+            isPublic: boolean;
+            /** @description Persisted template items */
+            items: components["schemas"]["PackageItemRecordDto"][];
+            /**
+             * @description Catalog model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /**
+             * @description Arabic package name
+             * @example أربع جلسات استشارة
+             */
+            nameAr: string;
+            /**
+             * @description English package name
+             * @example Four consultation sessions
+             */
+            nameEn: string | null;
+            /**
+             * @description Package-level practitioner UUID; null for a general package
+             * @example null
+             */
+            ownerEmployeeId: string | null;
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PackageGroupReadDto: {
+            /**
+             * @description Key of the group that must complete first, or null
+             * @example null
+             */
+            dependsOnGroupKey: string | null;
+            /**
+             * Format: uuid
+             * @description Practitioner UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            employeeId: string;
+            /**
+             * @description Stable editor key
+             * @example group-1
+             */
+            key: string;
+            /**
+             * @description Optional group label; omitted when the stored label is null
+             * @example المرحلة الأولى
+             */
+            label?: string;
+            /**
+             * @description Session sequence behaviour
+             * @example ORDERED
+             * @enum {string}
+             */
+            sequenceMode: "ORDERED" | "UNORDERED";
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            serviceId: string;
+            /** @description Sessions in position order */
+            sessions: components["schemas"]["PackageGroupSessionReadDto"][];
+        };
+        PackageGroupSessionReadDto: {
+            /**
+             * @description Delivery channel
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * Format: uuid
+             * @description Service duration-option UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            durationOptionId: string;
+            /**
+             * @description Stable editor key (the persisted item UUID)
+             * @example 00000000-0000-4000-a000-000000000050
+             */
+            key: string;
+            /**
+             * @description Zero-based session position inside the group
+             * @example 0
+             */
+            position: number;
+            /**
+             * @description Session price override in integer halalas
+             * @example 30000
+             */
+            unitPrice: number;
+        };
+        PackageItemConstraintRecordDto: {
+            /**
+             * @description Constrained dimension
+             * @example PRACTITIONER
+             * @enum {string}
+             */
+            dimension: "SERVICE" | "PRACTITIONER" | "DURATION" | "DELIVERY_TYPE";
+            /**
+             * Format: uuid
+             * @description Constraint row UUID
+             * @example 00000000-0000-4000-a000-000000000060
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Owning package item UUID
+             * @example 00000000-0000-4000-a000-000000000050
+             */
+            itemId: string;
+            /**
+             * @description Matching mode
+             * @example INCLUDE
+             * @enum {string}
+             */
+            mode: "ANY" | "INCLUDE" | "EXCLUDE";
+            /** @description Target values for INCLUDE/EXCLUDE (empty for ANY) */
+            targets: components["schemas"]["PackageConstraintTargetRecordDto"][];
+        };
+        PackageItemRecordDto: {
+            /** @description Eligibility constraints persisted for this item */
+            constraints: components["schemas"]["PackageItemConstraintRecordDto"][];
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Per-item discount type; null = no discount
+             * @example null
+             * @enum {string|null}
+             */
+            discountType: "PERCENTAGE" | "FIXED" | null;
+            /**
+             * @description Per-item discount value (0-100 for PERCENTAGE, integer halalas for FIXED), decimal string
+             * @example 0
+             */
+            discountValue: string;
+            /**
+             * @description Legacy single duration-option UUID (null for rule-based items)
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Legacy single-practitioner UUID (null for rule-based items)
+             * @example null
+             */
+            employeeId: string | null;
+            /**
+             * @description Free bonus session count
+             * @example 1
+             */
+            freeQuantity: number;
+            /**
+             * @description Owning group UUID for GROUPED_V2 items
+             * @example null
+             */
+            groupId: string | null;
+            /**
+             * Format: uuid
+             * @description Package item UUID
+             * @example 00000000-0000-4000-a000-000000000050
+             */
+            id: string;
+            /**
+             * @description Optional display label
+             * @example null
+             */
+            label: string | null;
+            /**
+             * Format: uuid
+             * @description Owning package UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            packageId: string;
+            /**
+             * @description Paid session count
+             * @example 4
+             */
+            paidQuantity: number;
+            /**
+             * @description Legacy single-service UUID (null for rule-based items)
+             * @example null
+             */
+            serviceId: string | null;
+            /**
+             * @description Zero-based session position inside a GROUPED_V2 group
+             * @example null
+             */
+            sessionPosition: number | null;
+            /**
+             * @description Display order within the package
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * @description Fixed prepaid unit price in integer halalas, decimal string; null = derive
+             * @example 25000
+             */
+            unitPrice: string | null;
+        };
+        PackageItemUnitPriceDto: {
+            /**
+             * @description Duration-option UUID, or null for a rule-based item
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Resolved unit price in integer halalas
+             * @example 30000
+             */
+            unitPrice: number;
+        };
+        PackageLegacyWriteResponseDto: {
+            /**
+             * Format: date-time
+             * @description Soft-archive instant, or null while the package is live
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Package-level discount type (deprecated; per-item discounts are authoritative)
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            discountType: "PERCENTAGE" | "FIXED";
+            /**
+             * @description Package-level discount value (deprecated), decimal string
+             * @example 0
+             */
+            discountValue: string;
+            /**
+             * @description Owning package family UUID, or null for a standalone package
+             * @example null
+             */
+            familyId: string | null;
+            /**
+             * @description Icon background colour (hex), or null
+             * @example #FFD8A8
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name, or null
+             * @example package
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Package UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Stored image reference, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the package is selectable
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the package is visible in the public catalog
+             * @example false
+             */
+            isPublic: boolean;
+            /** @description Persisted legacy items */
+            items: components["schemas"]["PackageItemRecordDto"][];
+            /**
+             * @description Catalog model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /**
+             * @description Arabic package name
+             * @example أربع جلسات استشارة
+             */
+            nameAr: string;
+            /**
+             * @description English package name
+             * @example Four consultation sessions
+             */
+            nameEn: string | null;
+            /**
+             * @description Package-level practitioner UUID; null for a general package
+             * @example null
+             */
+            ownerEmployeeId: string | null;
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PackageListRowDto: {
+            /**
+             * Format: date-time
+             * @description Soft-archive instant, or null while the package is live
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Computed discount total in integer halalas
+             * @example 12000
+             */
+            discountAmount: number;
+            /**
+             * @description Package-level discount type (deprecated; per-item discounts are authoritative)
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            discountType: "PERCENTAGE" | "FIXED";
+            /**
+             * @description Package-level discount value (deprecated), decimal string
+             * @example 0
+             */
+            discountValue: string;
+            /**
+             * @description Owning package family UUID, or null for a standalone package
+             * @example null
+             */
+            familyId: string | null;
+            /**
+             * @description Computed final price in integer halalas
+             * @example 108000
+             */
+            finalPrice: number;
+            /**
+             * @description Computed value of free sessions in integer halalas
+             * @example 30000
+             */
+            freeValue: number;
+            /**
+             * @description Computed full value including free sessions, in integer halalas
+             * @example 150000
+             */
+            fullValue: number;
+            /** @description Package-wide discount derived from the stored columns */
+            globalDiscount: components["schemas"]["PackageNoGlobalDiscountDto"] | components["schemas"]["PackagePercentageGlobalDiscountDto"] | components["schemas"]["PackageFixedGlobalDiscountDto"];
+            /** @description Editor projection of the groups (empty for LEGACY packages) */
+            groups: components["schemas"]["PackageGroupReadDto"][];
+            /**
+             * @description Icon background colour (hex), or null
+             * @example #FFD8A8
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name, or null
+             * @example package
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Package UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Stored image reference, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the package is selectable
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the package is visible in the public catalog
+             * @example false
+             */
+            isPublic: boolean;
+            /** @description Persisted items with their constraints */
+            items: components["schemas"]["PackageItemRecordDto"][];
+            /**
+             * @description Catalog model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /**
+             * @description Arabic package name
+             * @example أربع جلسات استشارة
+             */
+            nameAr: string;
+            /**
+             * @description English package name
+             * @example Four consultation sessions
+             */
+            nameEn: string | null;
+            /**
+             * @description Package-level practitioner UUID; null for a general package
+             * @example null
+             */
+            ownerEmployeeId: string | null;
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * @description Computed subtotal in integer halalas
+             * @example 120000
+             */
+            subtotal: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description VAT rate the sale invoice adds on top of finalPrice (fraction; 0 unless enabled)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        PackageNoGlobalDiscountDto: {
+            /**
+             * @description No discount
+             * @example NONE
+             * @enum {string}
+             */
+            type: "NONE";
+            /**
+             * @description Always zero for NONE
+             * @example 0
+             * @enum {number}
+             */
+            value: 0;
+        };
+        PackagePercentageGlobalDiscountDto: {
+            /**
+             * @description Percentage discount
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            type: "PERCENTAGE";
+            /**
+             * @description Percentage from 0 to 100
+             * @example 10
+             */
+            value: number;
+        };
+        PackagePriceBreakdownDto: {
+            /**
+             * @description Σ per-item discount in integer halalas
+             * @example 12000
+             */
+            discountAmount: number;
+            /**
+             * @description max(0, subtotal − discountAmount) in integer halalas
+             * @example 108000
+             */
+            finalPrice: number;
+            /**
+             * @description Σ value of free sessions in integer halalas
+             * @example 30000
+             */
+            freeValue: number;
+            /**
+             * @description Σ full value including free sessions, in integer halalas
+             * @example 150000
+             */
+            fullValue: number;
+            /** @description Per-item unit prices in item order */
+            itemUnitPrices: components["schemas"]["PackageItemUnitPriceDto"][];
+            /** @description Per-item price lines in item order */
+            lines: components["schemas"]["PackagePriceLineDto"][];
+            /**
+             * @description Σ payable in integer halalas
+             * @example 120000
+             */
+            subtotal: number;
+        };
+        PackagePriceLineDto: {
+            /**
+             * @description Item discount in integer halalas
+             * @example 12000
+             */
+            discountAmount: number;
+            /**
+             * @description Duration-option UUID, or null for a rule-based item
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description free × unitPrice in integer halalas
+             * @example 30000
+             */
+            freeValue: number;
+            /**
+             * @description (paid + free) × unitPrice in integer halalas
+             * @example 150000
+             */
+            fullValue: number;
+            /**
+             * @description payable − discountAmount in integer halalas
+             * @example 108000
+             */
+            net: number;
+            /**
+             * @description paid × unitPrice before the item discount
+             * @example 120000
+             */
+            payable: number;
+            /**
+             * @description Per-session price in integer halalas
+             * @example 30000
+             */
+            unitPrice: number;
+        };
+        PackagePurchaseCreditAvailabilityDto: {
+            /**
+             * @description Whether the credit can be booked now
+             * @example true
+             */
+            bookable: boolean;
+            /**
+             * @description Machine-readable reason when not bookable, or null
+             * @example null
+             */
+            reason: string | null;
+        };
+        PackagePurchaseCreditConstraintDto: {
+            /**
+             * @description Eligibility dimension
+             * @example SERVICE
+             * @enum {string}
+             */
+            dimension: "SERVICE" | "PRACTITIONER" | "DURATION" | "DELIVERY_TYPE";
+            /**
+             * @description Rule mode
+             * @example INCLUDE
+             * @enum {string}
+             */
+            mode: "ANY" | "INCLUDE" | "EXCLUDE";
+            /**
+             * @description Target ids; empty for ANY
+             * @example [
+             *       "00000000-0000-4000-a000-0000000000d2"
+             *     ]
+             */
+            targetIds: string[];
+        };
+        PackagePurchaseCreditDto: {
+            /** @description Backend-computed availability */
+            availability: components["schemas"]["PackagePurchaseCreditAvailabilityDto"];
+            /**
+             * @description Category booking mode, or null
+             * @example SERVICES
+             * @enum {string|null}
+             */
+            categoryBookingMode: "DIRECT" | "SERVICES" | null;
+            /**
+             * @description Resolved category UUID, or null for flexible credits
+             * @example 00000000-0000-4000-a000-0000000000d5
+             */
+            categoryId: string | null;
+            /**
+             * @description Resolved Arabic category name (empty when unresolved)
+             * @example عيادة
+             */
+            categoryNameAr: string;
+            /**
+             * @description Resolved English category name, or null
+             * @example Clinic
+             */
+            categoryNameEn: string | null;
+            /** @description Eligibility rules frozen at purchase time */
+            constraints: components["schemas"]["PackagePurchaseCreditConstraintDto"][];
+            /**
+             * @description Frozen delivery channel (IN_PERSON or ONLINE), or null
+             * @example null
+             */
+            deliveryTypeSnapshot: string | null;
+            /**
+             * @description Resolved department UUID, or null
+             * @example 00000000-0000-4000-a000-0000000000d6
+             */
+            departmentId: string | null;
+            /**
+             * @description Resolved Arabic department name (empty when unresolved)
+             * @example قسم
+             */
+            departmentNameAr: string;
+            /**
+             * @description Resolved English department name, or null
+             * @example Department
+             */
+            departmentNameEn: string | null;
+            /**
+             * @description Group this session depends on, or null
+             * @example null
+             */
+            dependsOnGroupId: string | null;
+            /**
+             * @description Resolved Arabic duration label
+             * @example ٤٥ دقيقة
+             */
+            durationLabelAr: string;
+            /**
+             * @description Resolved English duration label, or null
+             * @example 45 min
+             */
+            durationLabelEn: string | null;
+            /**
+             * @description Resolved duration in minutes, or null
+             * @example 45
+             */
+            durationMins: number | null;
+            /**
+             * @description Frozen duration in minutes, or null
+             * @example null
+             */
+            durationMinsSnapshot: number | null;
+            /**
+             * @description Pinned duration-option UUID, or null on flexible credits
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Pinned employee UUID, or null on flexible credits
+             * @example null
+             */
+            employeeId: string | null;
+            /**
+             * @description Resolved Arabic practitioner name
+             * @example أحمد
+             */
+            employeeNameAr: string;
+            /**
+             * @description Resolved English practitioner name, or null
+             * @example Ahmed
+             */
+            employeeNameEn: string | null;
+            /**
+             * @description Frozen practitioner name, or null
+             * @example null
+             */
+            employeeNameSnapshot: string | null;
+            /**
+             * @description Group label, or null
+             * @example null
+             */
+            groupLabel: string | null;
+            /**
+             * Format: uuid
+             * @description Credit UUID
+             * @example 00000000-0000-4000-a000-0000000000d3
+             */
+            id: string;
+            /**
+             * @description Frozen list price in integer halalas, or null
+             * @example 20000
+             */
+            listPriceSnapshot: number | null;
+            /**
+             * @description Net amount paid for the credit in integer halalas, or null
+             * @example 9000
+             */
+            netValue: number | null;
+            /**
+             * @description Purchase group UUID (grouped purchases), or null
+             * @example null
+             */
+            purchaseGroupId: string | null;
+            /**
+             * @description totalQuantity − usedQuantity − reservedQuantity
+             * @example 3
+             */
+            remaining: number;
+            /**
+             * @description Sessions reserved by a future booking
+             * @example 0
+             */
+            reservedQuantity: number;
+            /**
+             * @description Group sequence mode, or null
+             * @example null
+             * @enum {string|null}
+             */
+            sequenceMode: "ORDERED" | "UNORDERED" | null;
+            /**
+             * @description Pinned service UUID, or null on flexible credits
+             * @example 00000000-0000-4000-a000-0000000000d4
+             */
+            serviceId: string | null;
+            /**
+             * @description True when the service is active and the practitioner still offers it
+             * @example true
+             */
+            serviceIsBookable: boolean;
+            /**
+             * @description Resolved Arabic service name (clinic name for hidden DIRECT services)
+             * @example استشارة أسرية
+             */
+            serviceNameAr: string;
+            /**
+             * @description Resolved English service name, or null
+             * @example Family consultation
+             */
+            serviceNameEn: string | null;
+            /**
+             * @description Frozen service name, or null
+             * @example null
+             */
+            serviceNameSnapshot: string | null;
+            /**
+             * @description Session position inside its group, or null
+             * @example null
+             */
+            sessionPosition: number | null;
+            /**
+             * @description Sessions bought
+             * @example 4
+             */
+            totalQuantity: number;
+            /**
+             * @description Frozen unit price in integer halalas
+             * @example 10000
+             */
+            unitPriceSnapshot: number;
+            /**
+             * @description Sessions delivered
+             * @example 1
+             */
+            usedQuantity: number;
+        };
+        PackagePurchaseListRowDto: {
+            /**
+             * @description Net amount paid in integer halalas
+             * @example 120000
+             */
+            amountPaid: number;
+            /**
+             * Format: uuid
+             * @description Branch UUID; the handler interface declares it optional although the mapper always sets it
+             * @example 00000000-0000-4000-a000-0000000000d8
+             */
+            branchId?: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /** @description Purchased credit buckets */
+            credits: components["schemas"]["PackagePurchaseCreditDto"][];
+            /**
+             * @description Frozen discount in integer halalas
+             * @example 0
+             */
+            discountSnapshot: number;
+            /**
+             * @description Frozen family UUID, or null
+             * @example null
+             */
+            familyId: string | null;
+            /**
+             * @description Frozen family Arabic name, or null
+             * @example null
+             */
+            familyNameAr: string | null;
+            /**
+             * @description Frozen family English name, or null
+             * @example null
+             */
+            familyNameEn: string | null;
+            /**
+             * Format: uuid
+             * @description Package purchase UUID
+             * @example 00000000-0000-4000-a000-0000000000d1
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID, or null; the handler interface declares it optional although the mapper always sets it
+             * @example 00000000-0000-4000-a000-0000000000d7
+             */
+            invoiceId?: string | null;
+            /**
+             * @description Purchase model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /**
+             * @description Purchase notes, or null
+             * @example null
+             */
+            notes: string | null;
+            /**
+             * @description Frozen offer snapshot ({ familyId, familyNameAr, familyNameEn, optionNameAr, optionNameEn, sessionCount }), or null
+             * @example {
+             *       "familyId": "00000000-0000-4000-a000-0000000000da",
+             *       "familyNameAr": "باقة الأسرة",
+             *       "familyNameEn": "Family package",
+             *       "optionNameAr": "٦ جلسات",
+             *       "optionNameEn": "6 sessions",
+             *       "sessionCount": 6
+             *     }
+             */
+            offerSnapshot: {
+                /** Format: uuid */
+                familyId?: string;
+                familyNameAr?: string;
+                familyNameEn?: string | null;
+                optionNameAr?: string;
+                optionNameEn?: string | null;
+                sessionCount?: number;
+            } | null;
+            /**
+             * @description Frozen option Arabic name, or null
+             * @example null
+             */
+            optionNameAr: string | null;
+            /**
+             * @description Frozen option English name, or null
+             * @example null
+             */
+            optionNameEn: string | null;
+            /**
+             * Format: uuid
+             * @description Package family UUID, or null; the handler interface declares it optional although the mapper always sets it
+             * @example null
+             */
+            packageFamilyId?: string | null;
+            /**
+             * Format: uuid
+             * @description Session-package UUID
+             * @example 00000000-0000-4000-a000-0000000000d9
+             */
+            packageId: string;
+            /**
+             * @description Display Arabic package name (family name when offered from a family)
+             * @example باقة الأسرة
+             */
+            packageNameAr: string;
+            /**
+             * @description Display English package name, or null
+             * @example Family package
+             */
+            packageNameEn: string | null;
+            /**
+             * Format: date-time
+             * @description Purchase instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            paidAt: string;
+            /**
+             * @description Cumulative refunded amount in integer halalas
+             * @example 0
+             */
+            refundAmount: number;
+            /**
+             * Format: date-time
+             * @description Full-refund instant, or null
+             * @example null
+             */
+            refundedAt: string | null;
+            /**
+             * @description Frozen session count, or null
+             * @example null
+             */
+            sessionCount: number | null;
+            /** @example ACTIVE */
+            status: components["schemas"]["PackagePurchaseStatus"];
+            /**
+             * @description Frozen subtotal in integer halalas
+             * @example 120000
+             */
+            subtotalSnapshot: number;
+            /**
+             * @description Invoice total the client was charged, VAT-inclusive, in integer halalas
+             * @example 120000
+             */
+            totalCharged: number;
+            /**
+             * @description VAT on the purchase invoice in integer halalas (0 when VAT is off)
+             * @example 0
+             */
+            vatAmount: number;
+        };
+        PackagePurchaseRefundResponseDto: {
+            /**
+             * @description Whether this call completed a full refund
+             * @example true
+             */
+            isFullRefund: boolean;
+            /**
+             * Format: uuid
+             * @description Package purchase UUID
+             * @example 00000000-0000-4000-a000-0000000000d1
+             */
+            purchaseId: string;
+            /**
+             * @description Amount refunded by this call in integer halalas
+             * @example 50000
+             */
+            refundAmount: number;
+            /**
+             * Format: date-time
+             * @description Full-refund instant, or null for a partial refund
+             * @example 2026-10-11T09:00:00.000Z
+             */
+            refundedAt: string | null;
+            /** @example REFUNDED */
+            status: components["schemas"]["PackagePurchaseStatus"];
+            /**
+             * @description Cumulative refunded amount after this call in integer halalas
+             * @example 50000
+             */
+            totalRefunded: number;
+        };
+        PackagePurchaseSaleCreditDto: {
+            /**
+             * @description Pinned duration-option UUID, or null on flexible credits
+             * @example null
+             */
+            durationOptionId: string | null;
+            /**
+             * @description Pinned employee UUID, or null on flexible credits
+             * @example null
+             */
+            employeeId: string | null;
+            /**
+             * @description Sessions reserved by pending bookings; 0 immediately after a sale
+             * @example 0
+             */
+            reservedQuantity: number;
+            /**
+             * @description Pinned service UUID, or null on flexible credits
+             * @example 00000000-0000-4000-a000-0000000000d4
+             */
+            serviceId: string | null;
+            /**
+             * @description Total sessions granted (paid + free)
+             * @example 8
+             */
+            totalQuantity: number;
+            /**
+             * @description Frozen unit price for this credit in halalas
+             * @example 25000
+             */
+            unitPriceSnapshot: number;
+            /**
+             * @description Sessions already consumed; 0 immediately after a sale
+             * @example 0
+             */
+            usedQuantity: number;
+        };
+        PackagePurchaseSaleResponseDto: {
+            /** @description Credit buckets created (or replayed) for this sale */
+            credits: components["schemas"]["PackagePurchaseSaleCreditDto"][];
+            /**
+             * Format: uuid
+             * @description Invoice issued for this sale
+             * @example 00000000-0000-4000-a000-0000000000d7
+             */
+            invoiceId: string;
+            /**
+             * Format: uuid
+             * @description Recorded payment UUID, or null for a free sale
+             * @example 00000000-0000-4000-a000-0000000000d8
+             */
+            paymentId: string | null;
+            /** @description The persisted package-purchase row as stored (raw Prisma record, no computed price fields) */
+            purchase: {
+                [key: string]: unknown;
+            };
+        };
         /** @enum {string} */
         PackagePurchaseStatus: "PENDING" | "ACTIVE" | "COMPLETED" | "REFUNDED";
+        PackageRawGroupRecordDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Group that must complete first, or null
+             * @example null
+             */
+            dependsOnGroupId: string | null;
+            /**
+             * Format: uuid
+             * @description Practitioner UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Group row UUID
+             * @example 00000000-0000-4000-a000-000000000061
+             */
+            id: string;
+            /** @description Persisted template items of this group */
+            items: components["schemas"]["PackageItemRecordDto"][];
+            /**
+             * @description Stable editor key
+             * @example group-1
+             */
+            key: string;
+            /**
+             * @description Optional group label
+             * @example null
+             */
+            label: string | null;
+            /**
+             * Format: uuid
+             * @description Owning package UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            packageId: string;
+            /**
+             * @description Session sequence behaviour
+             * @example ORDERED
+             * @enum {string}
+             */
+            sequenceMode: "ORDERED" | "UNORDERED";
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            serviceId: string;
+            /**
+             * @description Group ordering
+             * @example 0
+             */
+            sortOrder: number;
+        };
+        PaginatedBookingRowsDto: {
+            /** @description Bookings on the requested page */
+            items: components["schemas"]["BookingRowDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["ListMetaDto"];
+        };
         PaginatedBranchesDto: {
             /** @description Branches on the requested page */
             items: components["schemas"]["BranchResponseDto"][];
@@ -12907,7 +26404,9 @@ export interface components {
             meta: components["schemas"]["CategoryListMetaDto"];
         };
         PaginatedClientsDto: {
-            items: components["schemas"]["ClientResponseDto"][];
+            /** @description Clients on the requested page */
+            items: (components["schemas"]["ClientResponseDto"] | components["schemas"]["EmployeeScopedClientResponseDto"])[];
+            /** @description Pagination metadata for the full result set */
             meta: components["schemas"]["ListMetaDto"];
         };
         PaginatedContactMessagesResponseDto: {
@@ -12922,9 +26421,23 @@ export interface components {
             /** @description Pagination metadata */
             meta: components["schemas"]["DepartmentListMetaDto"];
         };
-        PaginatedEmployeesDto: {
-            items: components["schemas"]["EmployeeResponseDto"][];
+        PaginatedEmailTemplatesResponseDto: {
+            /** @description Templates on the requested page, oldest first */
+            items: components["schemas"]["EmailTemplateResponseDto"][];
+            /** @description Pagination metadata */
             meta: components["schemas"]["ListMetaDto"];
+        };
+        PaginatedEmployeesDto: {
+            /** @description Employees on the requested page */
+            items: components["schemas"]["EmployeeResponseDto"][];
+            /** @description Pagination metadata for the full result set */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        PaginatedNotificationDeliveryLogsDto: {
+            /** @description Delivery logs, newest first */
+            items: components["schemas"]["NotificationDeliveryLogRecordDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["NotificationDeliveryLogListMetaDto"];
         };
         PaginatedNotificationsResponseDto: {
             /** @description Notifications on the requested page */
@@ -12932,11 +26445,658 @@ export interface components {
             /** @description Pagination metadata */
             meta: components["schemas"]["NotificationListMetaDto"];
         };
+        PaginatedPackagesDto: {
+            /** @description Packages on the requested page */
+            items: components["schemas"]["PackageListRowDto"][];
+            /** @description Pagination metadata for the full result set */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        PaginatedServicesResponseDto: {
+            /** @description Services on the requested page */
+            items: components["schemas"]["ServiceListItemResponseDto"][];
+            /** @description Pagination metadata for the full result set */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        PaymentCollectionPaymentDto: {
+            /**
+             * @description Collected amount in integer halalas
+             * @example 15000
+             */
+            amount: number;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000a1
+             */
+            id: string;
+            /**
+             * @description Payment method used
+             * @example CASH
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /** @example COMPLETED */
+            status: components["schemas"]["PaymentStatus"];
+        };
+        PaymentCollectionResponseDto: {
+            /**
+             * Format: uuid
+             * @description Booking UUID
+             * @example 00000000-0000-4000-a000-0000000000a6
+             */
+            bookingId: string;
+            /** @description The ensured invoice (halalas, integer fields) */
+            invoice: components["schemas"]["EnsuredInvoiceDto"];
+            /** @description Recorded payment, or null when a 100% discount covered the invoice */
+            payment: components["schemas"]["PaymentCollectionPaymentDto"] | null;
+        };
+        PaymentDeferredEventDto: {
+            /**
+             * @description Event envelope ({ eventId, correlationId, source, version, occurredAt, payload })
+             * @example {
+             *       "correlationId": "00000000-0000-4000-a000-0000000000a5",
+             *       "eventId": "00000000-0000-4000-a000-0000000000a4",
+             *       "occurredAt": "2026-10-10T09:00:00.000Z",
+             *       "payload": {
+             *         "paymentId": "00000000-0000-4000-a000-0000000000a1"
+             *       },
+             *       "source": "finance",
+             *       "version": 1
+             *     }
+             */
+            envelope: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Domain event name
+             * @example finance.payment.completed
+             */
+            eventName: string;
+        };
+        PaymentDetailInvoiceSummaryDto: {
+            /**
+             * @description Booking UUID, or null for package-purchase invoices
+             * @example null
+             */
+            bookingId: string | null;
+            /** @description Resolved client, or null when the client row is gone */
+            client: components["schemas"]["PaymentInvoiceClientDto"] | null;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * @description Invoice number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * @description Invoice total in halalas (decimal string)
+             * @example 20000
+             */
+            total: string;
+        };
+        PaymentDetailResponseDto: {
+            /**
+             * @description Payment amount in halalas (decimal string)
+             * @example 20000
+             */
+            amount: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description ISO 4217 currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: date-time
+             * @description Instant the money was actually received, or null
+             * @example null
+             */
+            effectiveReceivedAt: string | null;
+            /**
+             * @description Failure or refund reason, or null
+             * @example null
+             */
+            failureReason: string | null;
+            /**
+             * @description Provider transaction reference (Moyasar payment id), or null
+             * @example null
+             */
+            gatewayRef: string | null;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000a1
+             */
+            id: string;
+            /**
+             * @description Idempotency key stored on the row, or null
+             * @example null
+             */
+            idempotencyKey: string | null;
+            /** @description Invoice projection with the resolved client, or null */
+            invoice: components["schemas"]["PaymentDetailInvoiceSummaryDto"] | null;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-0000000000a2
+             */
+            invoiceId: string;
+            /**
+             * @description Payment method used
+             * @example CASH
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description SHA-256 of the native checkout configuration, or null
+             * @example null
+             */
+            nativeConfigFingerprint: string | null;
+            /**
+             * @description Sequential payment number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            processedAt: string | null;
+            /**
+             * @description Reason recorded with the receipt entry, or null
+             * @example null
+             */
+            receiptEntryReason: string | null;
+            /**
+             * @description Receipt evidence reference, or null
+             * @example null
+             */
+            receiptEvidenceRef: string | null;
+            /**
+             * @description Staff user UUID that recorded the receipt, or null
+             * @example null
+             */
+            receiptRecordedBy: string | null;
+            /**
+             * @description MinIO receipt path, or null
+             * @example null
+             */
+            receiptUrl: string | null;
+            /**
+             * @description Refunded amount in halalas (decimal string)
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * Format: date-time
+             * @description Provider-refund lease expiry, or null
+             * @example null
+             */
+            refundProviderLeaseExpiresAt: string | null;
+            /**
+             * @description Provider-refund lease owner, or null
+             * @example null
+             */
+            refundProviderLeaseOwner: string | null;
+            /** @description Refund requests for this payment, newest first */
+            refundRequests: components["schemas"]["PaymentRefundRequestRowDto"][];
+            /** @example COMPLETED */
+            status: components["schemas"]["PaymentStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PaymentHistoricalStatsDto: {
+            /**
+             * @description Collected amount in integer halalas
+             * @example 103353250
+             */
+            collectedAmount: number;
+            /**
+             * @description Collected appointment count
+             * @example 3427
+             */
+            collectedCount: number;
+            /**
+             * @description Amount awaiting review in integer halalas
+             * @example 1575000
+             */
+            reviewAmount: number;
+            /**
+             * @description Appointments awaiting review
+             * @example 109
+             */
+            reviewCount: number;
+        };
+        PaymentInvoiceClientDto: {
+            /**
+             * @description First name, or null
+             * @example Sara
+             */
+            firstName: string | null;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * @description Last name, or null
+             * @example Al-Harbi
+             */
+            lastName: string | null;
+            /**
+             * @description Client display name
+             * @example Sara Al-Harbi
+             */
+            name: string;
+            /**
+             * @description Phone number, or null
+             * @example +966501234567
+             */
+            phone: string | null;
+        };
+        PaymentListInvoiceSummaryDto: {
+            /**
+             * @description Booking UUID, or null for package-purchase invoices
+             * @example null
+             */
+            bookingId: string | null;
+            /** @description Resolved client, or null when the client row is gone */
+            client: components["schemas"]["PaymentInvoiceClientDto"] | null;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * @description Invoice total in halalas (decimal string)
+             * @example 20000
+             */
+            total: string;
+        };
+        PaymentListResponseDto: {
+            /** @description Payments on the requested page, newest collection first */
+            items: components["schemas"]["PaymentListRowDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        PaymentListRowDto: {
+            /**
+             * @description Payment amount in halalas (decimal string)
+             * @example 20000
+             */
+            amount: string;
+            /**
+             * Format: date-time
+             * @description Collection date (effective received instant, else created instant) as an ISO timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            collectionDate: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description ISO 4217 currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: date-time
+             * @description Instant the money was actually received, or null
+             * @example null
+             */
+            effectiveReceivedAt: string | null;
+            /**
+             * @description Failure or refund reason, or null
+             * @example null
+             */
+            failureReason: string | null;
+            /**
+             * @description Provider transaction reference (Moyasar payment id), or null
+             * @example null
+             */
+            gatewayRef: string | null;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000a1
+             */
+            id: string;
+            /**
+             * @description Idempotency key stored on the row, or null
+             * @example null
+             */
+            idempotencyKey: string | null;
+            /** @description Invoice projection, or null */
+            invoice: components["schemas"]["PaymentListInvoiceSummaryDto"] | null;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-0000000000a2
+             */
+            invoiceId: string;
+            /**
+             * @description Payment method used
+             * @example CASH
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description SHA-256 of the native checkout configuration, or null
+             * @example null
+             */
+            nativeConfigFingerprint: string | null;
+            /**
+             * @description Sequential payment number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            processedAt: string | null;
+            /**
+             * @description Reason recorded with the receipt entry, or null
+             * @example null
+             */
+            receiptEntryReason: string | null;
+            /**
+             * @description Receipt evidence reference, or null
+             * @example null
+             */
+            receiptEvidenceRef: string | null;
+            /**
+             * @description Staff user UUID that recorded the receipt, or null
+             * @example null
+             */
+            receiptRecordedBy: string | null;
+            /**
+             * @description MinIO receipt path, or null
+             * @example null
+             */
+            receiptUrl: string | null;
+            /**
+             * @description Refunded amount in halalas (decimal string)
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * Format: date-time
+             * @description Provider-refund lease expiry, or null
+             * @example null
+             */
+            refundProviderLeaseExpiresAt: string | null;
+            /**
+             * @description Provider-refund lease owner, or null
+             * @example null
+             */
+            refundProviderLeaseOwner: string | null;
+            /** @example COMPLETED */
+            status: components["schemas"]["PaymentStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
         /**
          * @description Payment method used
          * @enum {string}
          */
         PaymentMethod: "ONLINE_CARD" | "BANK_TRANSFER" | "CASH" | "COUPON" | "MADA" | "TABBY";
+        PaymentProcessResponseDto: {
+            /**
+             * @description Payment amount in halalas: a number, or a Prisma Decimal (decimal string on the wire)
+             * @example 20000
+             */
+            amount: number | string;
+            /** @description Domain events staged in the write transaction */
+            deferredEvents?: components["schemas"]["PaymentDeferredEventDto"][];
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000a1
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-0000000000a2
+             */
+            invoiceId: string;
+            /**
+             * @description Payment method used
+             * @example CASH
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description Payment status (Prisma PaymentStatus or its string value)
+             * @example COMPLETED
+             */
+            status: string;
+        };
+        PaymentRecordDto: {
+            /**
+             * @description Payment amount in halalas (decimal string)
+             * @example 20000
+             */
+            amount: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description ISO 4217 currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: date-time
+             * @description Instant the money was actually received, or null
+             * @example null
+             */
+            effectiveReceivedAt: string | null;
+            /**
+             * @description Failure or refund reason, or null
+             * @example null
+             */
+            failureReason: string | null;
+            /**
+             * @description Provider transaction reference (Moyasar payment id), or null
+             * @example null
+             */
+            gatewayRef: string | null;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000a1
+             */
+            id: string;
+            /**
+             * @description Idempotency key stored on the row, or null
+             * @example null
+             */
+            idempotencyKey: string | null;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-0000000000a2
+             */
+            invoiceId: string;
+            /**
+             * @description Payment method used
+             * @example CASH
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description SHA-256 of the native checkout configuration, or null
+             * @example null
+             */
+            nativeConfigFingerprint: string | null;
+            /**
+             * @description Sequential payment number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            processedAt: string | null;
+            /**
+             * @description Reason recorded with the receipt entry, or null
+             * @example null
+             */
+            receiptEntryReason: string | null;
+            /**
+             * @description Receipt evidence reference, or null
+             * @example null
+             */
+            receiptEvidenceRef: string | null;
+            /**
+             * @description Staff user UUID that recorded the receipt, or null
+             * @example null
+             */
+            receiptRecordedBy: string | null;
+            /**
+             * @description MinIO receipt path, or null
+             * @example null
+             */
+            receiptUrl: string | null;
+            /**
+             * @description Refunded amount in halalas (decimal string)
+             * @example 0
+             */
+            refundedAmount: string;
+            /**
+             * Format: date-time
+             * @description Provider-refund lease expiry, or null
+             * @example null
+             */
+            refundProviderLeaseExpiresAt: string | null;
+            /**
+             * @description Provider-refund lease owner, or null
+             * @example null
+             */
+            refundProviderLeaseOwner: string | null;
+            /** @example COMPLETED */
+            status: components["schemas"]["PaymentStatus"];
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PaymentRefundRequestRowDto: {
+            /**
+             * @description Refund amount in halalas (decimal string)
+             * @example 5000
+             */
+            amount: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Refund request UUID
+             * @example 00000000-0000-4000-a000-0000000000a3
+             */
+            id: string;
+            /**
+             * @description Refund reason, or null
+             * @example Service not delivered
+             */
+            reason: string | null;
+            /**
+             * @description Refund request status
+             * @example PENDING_REVIEW
+             */
+            status: components["schemas"]["RefundStatus"];
+        };
+        PaymentStatsResponseDto: {
+            /**
+             * @description COMPLETED row count
+             * @example 20
+             */
+            completed: number;
+            /**
+             * @description COMPLETED amount in integer halalas
+             * @example 100000
+             */
+            completedAmount: number;
+            /**
+             * @description FAILED row count
+             * @example 3
+             */
+            failed: number;
+            /** @description Read-only legacy Booknetic summary */
+            historical: components["schemas"]["PaymentHistoricalStatsDto"];
+            /**
+             * @description PENDING row count
+             * @example 2
+             */
+            pending: number;
+            /**
+             * @description PENDING amount in integer halalas
+             * @example 10000
+             */
+            pendingAmount: number;
+            /**
+             * @description PENDING_VERIFICATION row count
+             * @example 1
+             */
+            pendingVerification: number;
+            /**
+             * @description PENDING_VERIFICATION amount in integer halalas
+             * @example 5000
+             */
+            pendingVerificationAmount: number;
+            /**
+             * @description REFUNDED row count
+             * @example 3
+             */
+            refunded: number;
+            /**
+             * @description REFUNDED amount in integer halalas
+             * @example 10000
+             */
+            refundedAmount: number;
+            /**
+             * @description Total payment rows
+             * @example 29
+             */
+            total: number;
+            /**
+             * @description Total amount in integer halalas
+             * @example 125000
+             */
+            totalAmount: number;
+        };
         /** @enum {string} */
         PaymentStatus: "PENDING" | "PENDING_VERIFICATION" | "COMPLETED" | "FAILED" | "PARTIALLY_REFUNDED" | "REFUNDED";
         PerformPasswordResetDto: {
@@ -13065,6 +27225,75 @@ export interface components {
              */
             next: "PhoneEntryUnavailableDto";
         };
+        PlatformIntegrationListItemResponseDto: {
+            /**
+             * Format: date-time
+             * @description Creation time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Whether encrypted provider configuration is stored (the config itself is never returned)
+             * @example true
+             */
+            hasConfig: boolean;
+            /**
+             * Format: uuid
+             * @description Integration row identifier
+             * @example 00000000-0000-4000-a000-0000000000d1
+             */
+            id: string;
+            /**
+             * @description Whether the integration is currently active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Integration provider identifier
+             * @example MOYASAR
+             */
+            provider: string;
+            /**
+             * Format: date-time
+             * @description Last update time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PlatformIntegrationResponseDto: {
+            /** @description Stored provider configuration as a free-form JSON value. This route persists the encrypted blob (`{ ciphertext }`) and echoes the row, so plaintext provider secrets are never returned. */
+            config: string | number | boolean | unknown[] | ({
+                [key: string]: unknown;
+            } | null);
+            /**
+             * Format: date-time
+             * @description Creation time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Integration row identifier
+             * @example 00000000-0000-4000-a000-0000000000d1
+             */
+            id: string;
+            /**
+             * @description Whether the integration is currently active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Integration provider identifier
+             * @example MOYASAR
+             */
+            provider: string;
+            /**
+             * Format: date-time
+             * @description Last update time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
         PreviewEmailTemplateDto: {
             /**
              * @description Template variable values for the preview render
@@ -13074,6 +27303,65 @@ export interface components {
              *     }
              */
             context?: Record<string, never>;
+        };
+        ProblemReportListResponseDto: {
+            /** @description Problem reports on the requested page, newest first */
+            items: components["schemas"]["ProblemReportResponseDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["ListMetaDto"];
+        };
+        ProblemReportResponseDto: {
+            /**
+             * Format: date-time
+             * @description Creation time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Detailed description of the problem
+             * @example Clicking confirm throws a 500 error.
+             */
+            description: string;
+            /**
+             * Format: uuid
+             * @description Problem report identifier
+             * @example 00000000-0000-4000-a000-0000000000d1
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description UUID of the user who submitted the report
+             * @example 00000000-0000-4000-a000-0000000000d2
+             */
+            reporterId: string;
+            /**
+             * @description Resolution note, or null while the report is unresolved
+             * @example null
+             */
+            resolution: string | null;
+            /**
+             * @description Current triage status
+             * @example OPEN
+             * @enum {string}
+             */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+            /**
+             * @description Short descriptive title
+             * @example Booking page crashes on submit
+             */
+            title: string;
+            /**
+             * @description Problem category
+             * @example BUG
+             * @enum {string}
+             */
+            type: "BUG" | "FEATURE_REQUEST" | "OTHER";
+            /**
+             * Format: date-time
+             * @description Last update time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
         };
         ProcessPaymentDto: {
             /**
@@ -13474,6 +27762,32 @@ export interface components {
              */
             status: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID";
         };
+        ProgramEnrollmentCreatedResponseDto: {
+            /**
+             * Format: uuid
+             * @description Booking created for the enrollment
+             * @example 44444444-4444-4444-8444-444444444444
+             */
+            bookingId: string;
+            /**
+             * Format: uuid
+             * @description Invoice issued for the enrollment, or null when no payment is due
+             * @example 00000000-0000-4000-a000-000000000042
+             */
+            invoiceId: string | null;
+            /**
+             * @description Lifecycle status of the created booking
+             * @example PENDING_GROUP_FILL
+             * @enum {string}
+             */
+            status: "PENDING" | "PENDING_GROUP_FILL" | "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW" | "EXPIRED" | "CANCEL_REQUESTED" | "DEPOSIT_PAID";
+            /**
+             * @description Result discriminator: the client was enrolled
+             * @example ENROLLED
+             * @enum {string}
+             */
+            type: "ENROLLED";
+        };
         ProgramEnrollmentResponseDto: {
             /**
              * @description Booking associated with the enrollment
@@ -13512,6 +27826,132 @@ export interface components {
              */
             id: string;
         };
+        ProgramListItemResponseDto: {
+            /**
+             * Format: uuid
+             * @description Branch where the program is offered
+             * @example 88888888-8888-4888-8888-888888888888
+             */
+            branchId: string;
+            /**
+             * Format: date-time
+             * @description Cancellation time as an ISO 8601 UTC timestamp, or null when not cancelled
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description Program creation time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Program price currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Number of program days
+             * @example 3
+             */
+            daysCount: number;
+            /**
+             * Format: uuid
+             * @description Department that owns the program
+             * @example 77777777-7777-4777-8777-777777777777
+             */
+            departmentId: string;
+            /**
+             * @description Deposit in integer halalas as a decimal string, or null when no deposit is set
+             * @example 30000
+             */
+            depositAmount: string | null;
+            /**
+             * @description Whether the program accepts a deposit
+             * @example true
+             */
+            depositEnabled: boolean;
+            /**
+             * @description Current number of program enrollments
+             * @example 1
+             */
+            enrolledCount: number;
+            /**
+             * @description Total enrollment rows attached to the program (the list joins them to build this counter)
+             * @example 1
+             */
+            enrollmentCount: number;
+            /**
+             * @description Number of program hours per day
+             * @example 2
+             */
+            hoursPerDay: number;
+            /**
+             * Format: uuid
+             * @description Unique program identifier
+             * @example 66666666-6666-4666-8666-666666666666
+             */
+            id: string;
+            /**
+             * @description Whether enrolled count has reached the maximum participant capacity
+             * @example false
+             */
+            isFull: boolean;
+            /**
+             * @description Whether the program is published in the public catalog
+             * @example true
+             */
+            isPublic: boolean;
+            /**
+             * @description Maximum number of enrolled participants
+             * @example 12
+             */
+            maxParticipants: number;
+            /**
+             * @description Minimum participants required for the program
+             * @example 3
+             */
+            minParticipants: number;
+            /**
+             * @description Arabic program name
+             * @example برنامج التواصل الأسري
+             */
+            nameAr: string;
+            /**
+             * @description English program name, or null when unspecified
+             * @example Family Communication Program
+             */
+            nameEn: string | null;
+            /**
+             * @description Price in integer halalas, serialized as a decimal string
+             * @example 150000
+             */
+            price: string;
+            /**
+             * @description Numeric program reference accepted by the detail lookup
+             * @example 24
+             */
+            ref: number;
+            /**
+             * Format: date-time
+             * @description Program start time as an ISO 8601 UTC timestamp, or null when unscheduled
+             * @example null
+             */
+            startDate: string | null;
+            /**
+             * @description Current program lifecycle status
+             * @example OPEN
+             * @enum {string}
+             */
+            status: "DRAFT" | "OPEN" | "MIN_REACHED" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+            /**
+             * @description Identifiers of employees supervising the program
+             * @example [
+             *       "33333333-3333-4333-8333-333333333333"
+             *     ]
+             */
+            supervisorIds: string[];
+        };
         ProgramParticipantRefundDto: {
             /** @description Additional refund in integer halalas */
             amount: number;
@@ -13521,6 +27961,40 @@ export interface components {
              * @example 11111111-1111-4111-8111-111111111111
              */
             bookingId: string;
+        };
+        ProgramPublishResponseDto: {
+            /**
+             * Format: uuid
+             * @description Unique program identifier
+             * @example 66666666-6666-4666-8666-666666666666
+             */
+            id: string;
+            /**
+             * @description Program lifecycle status after publishing
+             * @example OPEN
+             * @enum {string}
+             */
+            status: "DRAFT" | "OPEN" | "MIN_REACHED" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+        };
+        ProgramScheduleResponseDto: {
+            /**
+             * Format: uuid
+             * @description Unique program identifier
+             * @example 66666666-6666-4666-8666-666666666666
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Scheduled program start time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            startDate: string;
+            /**
+             * @description Program lifecycle status after scheduling
+             * @example SCHEDULED
+             * @enum {string}
+             */
+            status: "DRAFT" | "OPEN" | "MIN_REACHED" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
         };
         ProgramSupervisorResponseDto: {
             /**
@@ -13537,6 +28011,331 @@ export interface components {
             /**
              * @description English supervisor display name, or null when unavailable
              * @example Program Counselor
+             */
+            nameEn: string | null;
+        };
+        ProgramWriteResponseDto: {
+            /**
+             * Format: uuid
+             * @description Unique program identifier
+             * @example 66666666-6666-4666-8666-666666666666
+             */
+            id: string;
+            /**
+             * @description Numeric program reference accepted by the detail lookup
+             * @example 24
+             */
+            ref: number;
+            /**
+             * @description Program lifecycle status after the write
+             * @example DRAFT
+             * @enum {string}
+             */
+            status: "DRAFT" | "OPEN" | "MIN_REACHED" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+            /**
+             * @description Identifiers of employees supervising the program after the write
+             * @example [
+             *       "33333333-3333-4333-8333-333333333333"
+             *     ]
+             */
+            supervisorIds: string[];
+        };
+        PublicAuthClientSessionResponseDto: {
+            /**
+             * Format: uuid
+             * @description Authenticated (or newly created) client UUID. Session credentials are set as the httpOnly cookies `client_access_token` and `client_refresh_token`; no token value is ever returned in the body.
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            clientId: string;
+        };
+        PublicAvailabilityDayDto: {
+            /**
+             * @description Calendar day in the business timezone (YYYY-MM-DD)
+             * @example 2026-05-20
+             */
+            date: string;
+            /**
+             * @description Whether the day has at least one open slot for the requested context
+             * @example true
+             */
+            hasSlots: boolean;
+        };
+        PublicAvailabilitySlotDto: {
+            /**
+             * Format: date-time
+             * @description Slot end as an ISO 8601 UTC timestamp
+             * @example 2026-05-20T07:45:00.000Z
+             */
+            endTime: string;
+            /**
+             * Format: date-time
+             * @description Slot start as an ISO 8601 UTC timestamp
+             * @example 2026-05-20T07:00:00.000Z
+             */
+            startTime: string;
+        };
+        PublicBookingInvoiceResponseDto: {
+            /**
+             * @description Booking UUID, or null
+             * @example 00000000-0000-4000-a000-000000000005
+             */
+            bookingId: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description Owning client UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant (ISO 8601 UTC)
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas
+             * @example 0
+             */
+            discountAmt: number;
+            /**
+             * Format: date-time
+             * @description Due instant, or null
+             * @example null
+             */
+            dueAt: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID on the invoice
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issue instant, or null
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Package purchase UUID, or null
+             * @example null
+             */
+            packagePurchaseId: string | null;
+            /**
+             * Format: date-time
+             * @description Paid instant, or null
+             * @example 2026-05-20T09:05:00.000Z
+             */
+            paidAt: string | null;
+            /**
+             * @description Frozen paid-receipt object key, or null. Not a URL: request a short-lived link from `GET /public/invoices/{id}/pdf`.
+             * @example invoices/00000000-0000-4000-a000-000000000002/1700000000000.pdf
+             */
+            pdfUrl: string | null;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * @description Refunded VAT amount in halalas
+             * @example 0
+             */
+            refundedVatAmt: number;
+            /**
+             * @description Seller name shown on the invoice
+             * @example مركز سواء
+             */
+            sellerName: string;
+            /**
+             * @description Invoice status (Prisma enum value)
+             * @example PAID
+             */
+            status: string;
+            /**
+             * @description Net amount before discount and VAT, in halalas
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Invoice total in halalas
+             * @example 20000
+             */
+            total: number;
+            /**
+             * @description VAT amount in halalas
+             * @example 0
+             */
+            vatAmt: number;
+            /**
+             * @description VAT rate as a fraction of 1 (0 when VAT is off)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        PublicBookingRescheduleResponseDto: {
+            /** @description The rescheduled booking, client-safe projection (no staff notes, provider diagnostics or Zoom host capabilities). */
+            booking: components["schemas"]["ClientBookingMutationDto"];
+        };
+        PublicBranchDetailDto: {
+            /**
+             * @description Arabic street address, or null
+             * @example شارع الملك فهد
+             */
+            addressAr: string | null;
+            /**
+             * @description English street address, or null
+             * @example King Fahd Road
+             */
+            addressEn: string | null;
+            /** @description Weekly business hours ordered by dayOfWeek */
+            businessHours: components["schemas"]["PublicBusinessHourDto"][];
+            /**
+             * @description City, or null
+             * @example Riyadh
+             */
+            city: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether this is the centre main branch (main branch sorts first)
+             * @example true
+             */
+            isMain: boolean;
+            /**
+             * @description Latitude, or null
+             * @example 24.7136
+             */
+            latitude: number | null;
+            /**
+             * @description Longitude, or null
+             * @example 46.6753
+             */
+            longitude: number | null;
+            /**
+             * @description Arabic branch name
+             * @example الفرع الرئيسي
+             */
+            nameAr: string;
+            /**
+             * @description English branch name, or null
+             * @example Main Branch
+             */
+            nameEn: string | null;
+            /**
+             * @description Public phone number, or null
+             * @example +966112345678
+             */
+            phone: string | null;
+            /**
+             * @description IANA timezone the branch schedules in
+             * @example Asia/Riyadh
+             */
+            timezone: string;
+        };
+        PublicBranchEmployeeDto: {
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Arabic display name, or null
+             * @example أحمد الغامدي
+             */
+            nameAr: string | null;
+            /**
+             * @description English display name, or null
+             * @example Ahmed Al-Ghamdi
+             */
+            nameEn: string | null;
+            /**
+             * @description Arabic public bio, or null
+             * @example null
+             */
+            publicBioAr: string | null;
+            /**
+             * @description English public bio, or null
+             * @example null
+             */
+            publicBioEn: string | null;
+            /**
+             * @description Public profile image URL (normalized/signature-renewing), or null
+             * @example null
+             */
+            publicImageUrl: string | null;
+            /**
+             * @description Public URL slug, or null
+             * @example dr-ahmed
+             */
+            slug: string | null;
+            /**
+             * @description Specialty, or null
+             * @example Family Therapy
+             */
+            specialty: string | null;
+            /**
+             * @description Arabic specialty, or null
+             * @example علاج أسري
+             */
+            specialtyAr: string | null;
+            /**
+             * @description Job title, or null
+             * @example Family Therapist
+             */
+            title: string | null;
+        };
+        PublicBranchListItemDto: {
+            /**
+             * @description Arabic street address, or null
+             * @example شارع الملك فهد
+             */
+            addressAr: string | null;
+            /**
+             * @description City, or null
+             * @example Riyadh
+             */
+            city: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether this is the centre main branch (main branch sorts first)
+             * @example true
+             */
+            isMain: boolean;
+            /**
+             * @description Arabic branch name
+             * @example الفرع الرئيسي
+             */
+            nameAr: string;
+            /**
+             * @description English branch name, or null
+             * @example Main Branch
              */
             nameEn: string | null;
         };
@@ -13623,15 +28422,440 @@ export interface components {
              */
             timeFormat: "12h" | "24h";
         };
+        PublicBusinessHourDto: {
+            /**
+             * @description Day of week (0=Sunday … 6=Saturday)
+             * @example 0
+             */
+            dayOfWeek: number;
+            /**
+             * @description Closing time (HH:mm)
+             * @example 17:00
+             */
+            endTime: string;
+            /**
+             * @description Whether the branch is open that day
+             * @example true
+             */
+            isOpen: boolean;
+            /**
+             * @description Opening time (HH:mm)
+             * @example 09:00
+             */
+            startTime: string;
+        };
         PublicCatalogDto: {
+            /**
+             * @description Active categories ordered by sortOrder
+             * @example []
+             */
             categories: components["schemas"]["CatalogCategoryDto"][];
+            /**
+             * @description Active, visible departments ordered by sortOrder
+             * @example []
+             */
             departments: components["schemas"]["CatalogDepartmentDto"][];
+            /**
+             * @description Active services; internal direct-clinic services only with includeDirectClinics=true
+             * @example []
+             */
             services: components["schemas"]["CatalogServiceDto"][];
             /**
              * @description VAT rate as a fraction of 1 from organization settings; 0 when the center is not VAT-registered or settings are missing
              * @example 0
              */
             vatRate: number;
+        };
+        PublicClientChatAssistantRecoveryMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example ASSISTANT_RECOVERY
+             * @enum {string}
+             */
+            action: "ASSISTANT_RECOVERY";
+            /**
+             * @description Whether the client may retry the assistant reply
+             * @example true
+             */
+            canRetry: boolean;
+        };
+        PublicClientChatConversationDto: {
+            /**
+             * Format: uuid
+             * @description Owning client UUID (always the authenticated client here), or null
+             * @example 00000000-4000-4000-a000-000000000003
+             */
+            clientId: string | null;
+            /**
+             * Format: date-time
+             * @description Conversation creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Assigned employee UUID, or null
+             * @example null
+             */
+            employeeId: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether the administrative assistant handles the conversation
+             * @example true
+             */
+            isAiChat: boolean;
+            /**
+             * @description Conversation language code
+             * @example ar
+             */
+            language: string;
+            /**
+             * @description Conversation lifecycle status
+             * @example AI_ACTIVE
+             * @enum {string}
+             */
+            status: "OPEN" | "AI_ACTIVE" | "WAITING_FOR_STAFF" | "STAFF_ACTIVE" | "CLOSED";
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PublicClientChatHandoffMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example OFFER_HANDOFF
+             * @enum {string}
+             */
+            action: "OFFER_HANDOFF";
+            /**
+             * @description Why the assistant offered a hand-off
+             * @example USER_REQUESTED
+             * @enum {string}
+             */
+            reason: "OUT_OF_SCOPE" | "USER_REQUESTED" | "LIMIT_REACHED";
+        };
+        PublicClientChatMessageCursorMetaDto: {
+            /**
+             * @description Whether another page exists
+             * @example false
+             */
+            hasMore: boolean;
+            /**
+             * @description Page size applied to the response
+             * @example 20
+             */
+            limit: number;
+            /**
+             * Format: uuid
+             * @description Cursor for the next page, or null when exhausted
+             * @example 00000000-4000-4000-a000-000000000002
+             */
+            nextCursor: string | null;
+        };
+        PublicClientChatMessageDto: {
+            /**
+             * @description Message body
+             * @example أرغب في تأكيد الموعد.
+             */
+            body: string;
+            /**
+             * Format: uuid
+             * @description Client-generated idempotency identifier, or null
+             * @example 00000000-4000-4000-a000-000000000005
+             */
+            clientMessageId: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation the message belongs to
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            conversationId: string;
+            /**
+             * Format: date-time
+             * @description Message creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Message identifier
+             * @example 00000000-4000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * @description Message kind
+             * @example TEXT
+             * @enum {string}
+             */
+            kind: "TEXT" | "ACTION_CARD" | "OPERATION_RESULT" | "SYSTEM_EVENT";
+            /** @description Public metadata variant; omitted when the mapper has nothing safe to expose */
+            metadata?: components["schemas"]["PublicClientChatHandoffMetadataDto"] | components["schemas"]["PublicClientChatAssistantRecoveryMetadataDto"] | components["schemas"]["PublicClientChatOperationCardMetadataDto"] | components["schemas"]["PublicClientChatOperationResultMetadataDto"];
+            /**
+             * @description Sender category
+             * @example CLIENT
+             * @enum {string}
+             */
+            senderType: "CLIENT" | "EMPLOYEE" | "VISITOR" | "AI" | "STAFF" | "SYSTEM";
+        };
+        PublicClientChatMessagePageDto: {
+            /** @description Messages on the requested page (newest first) */
+            data: components["schemas"]["PublicClientChatMessageDto"][];
+            /** @description Keyset pagination metadata */
+            meta: components["schemas"]["PublicClientChatMessageCursorMetaDto"];
+        };
+        PublicClientChatOperationCardMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example CHAT_OPERATION
+             * @enum {string}
+             */
+            action: "CHAT_OPERATION";
+            /** @description Sanitized operation the card renders */
+            operation: components["schemas"]["PublicClientChatOperationDto"];
+        };
+        PublicClientChatOperationDto: {
+            /**
+             * @description Booking created or affected by the operation, or null
+             * @example null
+             */
+            bookingId: string | null;
+            /**
+             * @description Confirmations collected so far
+             * @example 0
+             */
+            confirmationCount: number;
+            /**
+             * @description Machine-readable failure code, or null
+             * @example null
+             */
+            errorCode: string | null;
+            /**
+             * Format: date-time
+             * @description Operation expiry instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description Operation identifier
+             * @example 9f1c2f34-4a5b-4c6d-8e7f-001122334455
+             */
+            id: string;
+            /**
+             * @description Confirmations required before execution
+             * @example 1
+             */
+            requiredConfirmations: number;
+            /**
+             * @description Operation lifecycle status
+             * @example AWAITING_CONFIRMATION
+             * @enum {string}
+             */
+            status: "AWAITING_AUTH" | "AWAITING_EXISTING_BOOKING_ACK" | "AWAITING_CONFIRMATION" | "EXECUTING" | "SUCCEEDED" | "FAILED" | "DECLINED" | "EXPIRED";
+            /**
+             * @description Whitelisted display summary (arbitrary JSON values, size-limited by the mapper)
+             * @example {
+             *       "action": "CREATE_BOOKING",
+             *       "serviceName": "جلسة استشارة فردية"
+             *     }
+             */
+            summary: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Operation type
+             * @example CREATE_BOOKING
+             * @enum {string}
+             */
+            type: "LIST_OWN_APPOINTMENTS" | "CREATE_BOOKING" | "RESCHEDULE_BOOKING" | "CANCEL_BOOKING";
+            /**
+             * @description Optimistic concurrency version
+             * @example 0
+             */
+            version: number;
+        };
+        PublicClientChatOperationResultMetadataDto: {
+            /**
+             * @description Booking created or affected by the operation, or null
+             * @example 00000000-4000-4000-a000-000000000009
+             */
+            bookingId?: string | null;
+            /**
+             * @description Executed operation identifier
+             * @example 9f1c2f34-4a5b-4c6d-8e7f-001122334455
+             */
+            operationId: string;
+            /**
+             * @description Operation outcome forwarded by the mapper
+             * @example BOOKING_CREATED
+             * @enum {string}
+             */
+            outcome?: "BOOKING_CREATED" | "BOOKING_RESCHEDULED" | "BOOKING_CANCELLED" | "CANCELLATION_REQUESTED" | "OPERATION_FAILED" | "APPOINTMENTS_LISTED";
+            /**
+             * @description Terminal operation status
+             * @example SUCCEEDED
+             * @enum {string}
+             */
+            status: "SUCCEEDED" | "FAILED" | "DECLINED";
+            /**
+             * @description Present and true only when booking synchronisation is still pending
+             * @example true
+             */
+            syncPending?: boolean;
+            /**
+             * @description Operation type
+             * @example CREATE_BOOKING
+             * @enum {string}
+             */
+            type: "LIST_OWN_APPOINTMENTS" | "CREATE_BOOKING" | "RESCHEDULE_BOOKING" | "CANCEL_BOOKING";
+        };
+        PublicContactMessageDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Created contact message identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Initial triage status (always NEW on creation)
+             * @example NEW
+             * @enum {string}
+             */
+            status: "NEW" | "READ" | "REPLIED" | "ARCHIVED";
+        };
+        PublicEmployeeProfileDto: {
+            /**
+             * @description Days of week (0=Sun..6=Sat) the employee has at least one active availability rule on
+             * @example [
+             *       0,
+             *       1,
+             *       2,
+             *       3,
+             *       4
+             *     ]
+             */
+            availableDaysOfWeek: number[];
+            /**
+             * @description Branch ids this employee works from
+             * @example [
+             *       "br_1"
+             *     ]
+             */
+            branchIds: string[];
+            /**
+             * @description Employment type
+             * @example FULL_TIME
+             */
+            employmentType: string;
+            /**
+             * @description Years of experience
+             * @example 8
+             */
+            experience: number;
+            /** @description Gender */
+            gender?: Record<string, never> | null;
+            /**
+             * @description Employee UUID
+             * @example 00000000-0000-0000-0000-000000000000
+             */
+            id: string;
+            /**
+             * @description Whether employee has availability today
+             * @example true
+             */
+            isAvailableToday: boolean;
+            /**
+             * @description True only if employee has ≥1 service, ≥1 branch, and ≥1 active availability rule
+             * @example true
+             */
+            isBookable: boolean;
+            /**
+             * @description Spoken languages
+             * @example [
+             *       "العربية",
+             *       "English"
+             *     ]
+             */
+            languages: string[];
+            /**
+             * @description Lowest visible enabled booking option price in integer SAR halalas, or null when unavailable
+             * @example 25000
+             */
+            minServicePrice?: number | null;
+            /**
+             * @description Arabic display name
+             * @example أحمد الغامدي
+             */
+            nameAr?: Record<string, never> | null;
+            /**
+             * @description English display name
+             * @example Ahmed Al-Ghamdi
+             */
+            nameEn?: Record<string, never> | null;
+            /** @description Arabic public bio */
+            publicBioAr?: Record<string, never> | null;
+            /** @description English public bio */
+            publicBioEn?: Record<string, never> | null;
+            /** @description Public profile image URL */
+            publicImageUrl?: Record<string, never> | null;
+            /**
+             * @description Legacy alias of ratingAverage; 0 when there are no public ratings
+             * @example 4.8
+             */
+            rating: number;
+            /**
+             * @description Average public rating
+             * @example 4.8
+             */
+            ratingAverage?: Record<string, never> | null;
+            /**
+             * @description Public rating count
+             * @example 18
+             */
+            ratingCount: number;
+            /**
+             * @description Legacy alias of ratingCount
+             * @example 18
+             */
+            reviewCount: number;
+            /**
+             * @description Service ids this employee can deliver
+             * @example [
+             *       "svc_1"
+             *     ]
+             */
+            serviceIds: string[];
+            /**
+             * @description Public URL slug
+             * @example dr-ahmed
+             */
+            slug?: Record<string, never> | null;
+            /**
+             * @description Specialty
+             * @example Family Therapy
+             */
+            specialty?: Record<string, never> | null;
+            /** @description Arabic specialty */
+            specialtyAr?: Record<string, never> | null;
+            /**
+             * @description Job title
+             * @example Family Therapist
+             */
+            title?: Record<string, never> | null;
+            /** @description Synthetic user shape kept for legacy consumers */
+            user: components["schemas"]["PublicEmployeeSyntheticUserDto"];
         };
         PublicEmployeeResponseDto: {
             /**
@@ -13743,6 +28967,507 @@ export interface components {
              */
             title?: Record<string, never> | null;
         };
+        PublicEmployeeSyntheticUserDto: {
+            /**
+             * @description Mirror of publicImageUrl, or null
+             * @example null
+             */
+            avatarUrl: string | null;
+            /**
+             * @description Always an empty string on the public surface
+             * @example
+             */
+            email: string;
+            /**
+             * @description First token of the display name
+             * @example أحمد
+             */
+            firstName: string;
+            /**
+             * @description Synthetic user UUID (equal to the employee UUID)
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Remaining tokens of the display name (empty string for a single-token name)
+             * @example الغامدي
+             */
+            lastName: string;
+            /**
+             * @description Always null on the public surface
+             * @example null
+             */
+            phone: string | null;
+        };
+        PublicGuestChatAssistantRecoveryMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example ASSISTANT_RECOVERY
+             * @enum {string}
+             */
+            action: "ASSISTANT_RECOVERY";
+            /**
+             * @description Whether the guest may retry the assistant reply
+             * @example true
+             */
+            canRetry: boolean;
+        };
+        PublicGuestChatConversationDto: {
+            /**
+             * Format: uuid
+             * @description Always null for an unclaimed guest conversation
+             * @example null
+             */
+            clientId: string | null;
+            /**
+             * Format: date-time
+             * @description Conversation creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Practitioner the conversation is tied to, or null
+             * @example null
+             */
+            employeeId: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether the administrative assistant handles the conversation
+             * @example true
+             */
+            isAiChat: boolean;
+            /**
+             * @description Conversation language code
+             * @example ar
+             */
+            language: string;
+            /**
+             * @description Conversation lifecycle status
+             * @example AI_ACTIVE
+             * @enum {string}
+             */
+            status: "OPEN" | "AI_ACTIVE" | "WAITING_FOR_STAFF" | "STAFF_ACTIVE" | "CLOSED";
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PublicGuestChatHandoffMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example OFFER_HANDOFF
+             * @enum {string}
+             */
+            action: "OFFER_HANDOFF";
+            /**
+             * @description Why the assistant offered a hand-off
+             * @example USER_REQUESTED
+             * @enum {string}
+             */
+            reason: "OUT_OF_SCOPE" | "USER_REQUESTED" | "LIMIT_REACHED";
+        };
+        PublicGuestChatMessageCursorMetaDto: {
+            /**
+             * @description Whether another page exists
+             * @example false
+             */
+            hasMore: boolean;
+            /**
+             * @description Page size applied to the response
+             * @example 20
+             */
+            limit: number;
+            /**
+             * Format: uuid
+             * @description Cursor for the next page, or null when exhausted
+             * @example 00000000-4000-4000-a000-000000000002
+             */
+            nextCursor: string | null;
+        };
+        PublicGuestChatMessageDto: {
+            /**
+             * @description Message body
+             * @example مرحباً، أحتاج إلى مساعدة.
+             */
+            body: string;
+            /**
+             * Format: uuid
+             * @description Client-generated idempotency identifier, or null
+             * @example 00000000-4000-4000-a000-000000000005
+             */
+            clientMessageId: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation the message belongs to
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            conversationId: string;
+            /**
+             * Format: date-time
+             * @description Message creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Message identifier
+             * @example 00000000-4000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * @description Message kind
+             * @example TEXT
+             * @enum {string}
+             */
+            kind: "TEXT" | "ACTION_CARD" | "OPERATION_RESULT" | "SYSTEM_EVENT";
+            /** @description Public metadata variant; omitted when the mapper has nothing safe to expose */
+            metadata?: components["schemas"]["PublicGuestChatHandoffMetadataDto"] | components["schemas"]["PublicGuestChatAssistantRecoveryMetadataDto"] | components["schemas"]["PublicGuestChatOperationCardMetadataDto"] | components["schemas"]["PublicGuestChatOperationResultMetadataDto"];
+            /**
+             * @description Sender category
+             * @example VISITOR
+             * @enum {string}
+             */
+            senderType: "CLIENT" | "EMPLOYEE" | "VISITOR" | "AI" | "STAFF" | "SYSTEM";
+        };
+        PublicGuestChatMessagePageDto: {
+            /** @description Messages on the requested page (newest first) */
+            data: components["schemas"]["PublicGuestChatMessageDto"][];
+            /** @description Keyset pagination metadata */
+            meta: components["schemas"]["PublicGuestChatMessageCursorMetaDto"];
+        };
+        PublicGuestChatOperationCardMetadataDto: {
+            /**
+             * @description Metadata discriminator
+             * @example CHAT_OPERATION
+             * @enum {string}
+             */
+            action: "CHAT_OPERATION";
+            /** @description Sanitized operation the card renders */
+            operation: components["schemas"]["PublicGuestChatOperationDto"];
+        };
+        PublicGuestChatOperationDto: {
+            /**
+             * @description Booking created or affected by the operation, or null
+             * @example null
+             */
+            bookingId: string | null;
+            /**
+             * @description Confirmations collected so far
+             * @example 0
+             */
+            confirmationCount: number;
+            /**
+             * @description Machine-readable failure code, or null
+             * @example null
+             */
+            errorCode: string | null;
+            /**
+             * Format: date-time
+             * @description Operation expiry instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description Operation identifier
+             * @example 9f1c2f34-4a5b-4c6d-8e7f-001122334455
+             */
+            id: string;
+            /**
+             * @description Confirmations required before execution
+             * @example 1
+             */
+            requiredConfirmations: number;
+            /**
+             * @description Operation lifecycle status
+             * @example AWAITING_CONFIRMATION
+             * @enum {string}
+             */
+            status: "AWAITING_AUTH" | "AWAITING_EXISTING_BOOKING_ACK" | "AWAITING_CONFIRMATION" | "EXECUTING" | "SUCCEEDED" | "FAILED" | "DECLINED" | "EXPIRED";
+            /**
+             * @description Whitelisted display summary (arbitrary JSON values, size-limited by the mapper)
+             * @example {
+             *       "action": "CREATE_BOOKING",
+             *       "serviceName": "جلسة استشارة فردية"
+             *     }
+             */
+            summary: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Operation type
+             * @example CREATE_BOOKING
+             * @enum {string}
+             */
+            type: "LIST_OWN_APPOINTMENTS" | "CREATE_BOOKING" | "RESCHEDULE_BOOKING" | "CANCEL_BOOKING";
+            /**
+             * @description Optimistic concurrency version
+             * @example 0
+             */
+            version: number;
+        };
+        PublicGuestChatOperationResultMetadataDto: {
+            /**
+             * @description Booking created or affected by the operation, or null
+             * @example 00000000-4000-4000-a000-000000000009
+             */
+            bookingId?: string | null;
+            /**
+             * @description Executed operation identifier
+             * @example 9f1c2f34-4a5b-4c6d-8e7f-001122334455
+             */
+            operationId: string;
+            /**
+             * @description Operation outcome forwarded by the mapper
+             * @example BOOKING_CREATED
+             * @enum {string}
+             */
+            outcome?: "BOOKING_CREATED" | "BOOKING_RESCHEDULED" | "BOOKING_CANCELLED" | "CANCELLATION_REQUESTED" | "OPERATION_FAILED" | "APPOINTMENTS_LISTED";
+            /**
+             * @description Terminal operation status
+             * @example SUCCEEDED
+             * @enum {string}
+             */
+            status: "SUCCEEDED" | "FAILED" | "DECLINED";
+            /**
+             * @description Present and true only when booking synchronisation is still pending
+             * @example true
+             */
+            syncPending?: boolean;
+            /**
+             * @description Operation type
+             * @example CREATE_BOOKING
+             * @enum {string}
+             */
+            type: "LIST_OWN_APPOINTMENTS" | "CREATE_BOOKING" | "RESCHEDULE_BOOKING" | "CANCEL_BOOKING";
+        };
+        PublicIntakeResponseDto: {
+            /**
+             * @description Stored answers JSON keyed by intake field id
+             * @example {
+             *       "11111111-1111-1111-1111-111111111111": "نعم"
+             *     }
+             */
+            answers: {
+                [key: string]: unknown;
+            };
+            /**
+             * Format: uuid
+             * @description Booking the answers belong to
+             * @example 00000000-4000-4000-a000-000000000002
+             */
+            bookingId: string;
+            /**
+             * Format: uuid
+             * @description Client derived from the booking, or null
+             * @example 00000000-4000-4000-a000-000000000004
+             */
+            clientId: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant of the stored row
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt?: string;
+            /**
+             * Format: uuid
+             * @description Answered intake form
+             * @example 00000000-4000-4000-a000-000000000003
+             */
+            formId: string;
+            /**
+             * Format: uuid
+             * @description Intake response identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+        };
+        PublicInvoicePaymentDto: {
+            /**
+             * @description Payment amount in halalas
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description Creation instant (ISO 8601 UTC)
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Payment method (Prisma enum value)
+             * @example ONLINE_CARD
+             */
+            method: string;
+            /**
+             * @description Sequential payment number
+             * @example 42
+             */
+            number: number;
+            /**
+             * Format: date-time
+             * @description Provider processing instant, or null
+             * @example null
+             */
+            processedAt: string | null;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * @description Payment status (Prisma enum value)
+             * @example COMPLETED
+             */
+            status: string;
+        };
+        PublicInvoicePdfUrlDto: {
+            /**
+             * @description Short-lived (5 minute) presigned download URL for the paid receipt PDF
+             * @example https://minio.local/finance-invoices/receipts/00000000-0000-4000-a000-000000000002.pdf?X-Amz-Expires=300
+             */
+            url: string;
+        };
+        PublicInvoiceResponseDto: {
+            /**
+             * @description Booking UUID, or null for package-purchase invoices
+             * @example 00000000-0000-4000-a000-000000000005
+             */
+            bookingId: string | null;
+            /**
+             * Format: uuid
+             * @description Branch UUID
+             * @example 00000000-0000-4000-a000-00000000000c
+             */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description Owning client UUID
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant (ISO 8601 UTC)
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Discount amount in halalas
+             * @example 0
+             */
+            discountAmt: number;
+            /**
+             * Format: date-time
+             * @description Due instant, or null
+             * @example null
+             */
+            dueAt: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID on the invoice
+             * @example 00000000-0000-4000-a000-000000000004
+             */
+            employeeId: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Issue instant, or null
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            issuedAt: string | null;
+            /**
+             * @description Sequential invoice number
+             * @example 1024
+             */
+            number: number;
+            /**
+             * @description Package purchase UUID, or null for booking invoices
+             * @example null
+             */
+            packagePurchaseId: string | null;
+            /**
+             * Format: date-time
+             * @description Paid instant, or null
+             * @example 2026-05-20T09:05:00.000Z
+             */
+            paidAt: string | null;
+            /** @description Client-safe payments on this invoice, newest first */
+            payments: components["schemas"]["PublicInvoicePaymentDto"][];
+            /**
+             * @description Frozen paid-receipt object key, or null. Not a URL: request a short-lived link from `GET /public/invoices/{id}/pdf`.
+             * @example invoices/00000000-0000-4000-a000-000000000002/1700000000000.pdf
+             */
+            pdfUrl: string | null;
+            /**
+             * @description Refunded amount in halalas
+             * @example 0
+             */
+            refundedAmount: number;
+            /**
+             * @description Refunded VAT amount in halalas
+             * @example 0
+             */
+            refundedVatAmt: number;
+            /**
+             * @description Seller name shown on the invoice
+             * @example مركز سواء
+             */
+            sellerName: string;
+            /**
+             * @description Invoice status (Prisma enum value)
+             * @example PAID
+             */
+            status: string;
+            /**
+             * @description Net amount before discount and VAT, in halalas
+             * @example 20000
+             */
+            subtotal: number;
+            /**
+             * @description Invoice total in halalas
+             * @example 20000
+             */
+            total: number;
+            /**
+             * @description VAT amount in halalas
+             * @example 0
+             */
+            vatAmt: number;
+            /**
+             * @description VAT rate as a fraction of 1 (0 when VAT is off)
+             * @example 0
+             */
+            vatRate: number;
+        };
         PublicMobileHomeCardDto: {
             /** @description Card description in Arabic. */
             descriptionAr: string | null;
@@ -13765,6 +29490,611 @@ export interface components {
             titleAr: string;
             /** @description Card title in English. */
             titleEn: string | null;
+        };
+        PublicOtpVerifyResponseDto: {
+            /**
+             * @description Short-lived OTP session token, exchanged for password reset or client sign-in
+             * @example otp-session-token-placeholder
+             */
+            sessionToken: string;
+        };
+        PublicPackageFamilyWithVatResponseDto: {
+            /**
+             * Format: date-time
+             * @description Archive instant, or null while the family is live
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * Format: uuid
+             * @description Family UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            id: string;
+            /**
+             * @description Signed image URL, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the family is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the family is public
+             * @example false
+             */
+            isPublic: boolean;
+            /**
+             * @description True when the row is a standalone package projected into the family shape
+             * @example false
+             */
+            isStandalone: boolean;
+            /**
+             * @description Arabic family name
+             * @example باقة الاستشارة
+             */
+            nameAr: string;
+            /**
+             * @description English family name
+             * @example Consultation pack
+             */
+            nameEn: string | null;
+            /** @description Sellable options of the family */
+            options: components["schemas"]["PackageFamilyOptionResponseDto"][];
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description VAT rate the sale invoice adds on top of option prices (fraction; 0 unless enabled)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        PublicPackageResponseDto: {
+            /**
+             * Format: date-time
+             * @description Soft-archive instant, or null while the package is live
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Package-level discount type (deprecated; per-item discounts are authoritative)
+             * @example PERCENTAGE
+             * @enum {string}
+             */
+            discountType: "PERCENTAGE" | "FIXED";
+            /**
+             * @description Package-level discount value (deprecated), decimal string
+             * @example 0
+             */
+            discountValue: string;
+            /**
+             * @description Owning package family UUID, or null for a standalone package
+             * @example null
+             */
+            familyId: string | null;
+            /** @description Package-wide discount derived from the stored columns */
+            globalDiscount: components["schemas"]["PackageNoGlobalDiscountDto"] | components["schemas"]["PackagePercentageGlobalDiscountDto"] | components["schemas"]["PackageFixedGlobalDiscountDto"];
+            /** @description Editor projection of the groups (empty for LEGACY packages) */
+            groups: components["schemas"]["PackageGroupReadDto"][];
+            /**
+             * @description Icon background colour (hex), or null
+             * @example #FFD8A8
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name, or null
+             * @example package
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Package UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Stored image reference, or null
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the package is selectable
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the package is visible in the public catalog
+             * @example false
+             */
+            isPublic: boolean;
+            /** @description Persisted items with their constraints */
+            items: components["schemas"]["PackageItemRecordDto"][];
+            /**
+             * @description Catalog model version
+             * @example LEGACY
+             * @enum {string}
+             */
+            modelVersion: "LEGACY" | "GROUPED_V2";
+            /**
+             * @description Arabic package name
+             * @example أربع جلسات استشارة
+             */
+            nameAr: string;
+            /**
+             * @description English package name
+             * @example Four consultation sessions
+             */
+            nameEn: string | null;
+            /**
+             * @description Package-level practitioner UUID; null for a general package
+             * @example null
+             */
+            ownerEmployeeId: string | null;
+            /** @description Canonical computed price breakdown */
+            price: components["schemas"]["PackagePriceBreakdownDto"];
+            /**
+             * @description Catalog ordering
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description VAT rate the purchase invoice adds on top of the net price (fraction; 0 unless enabled)
+             * @example 0
+             */
+            vatRate: number;
+        };
+        PublicPaymentWebhookAckDto: {
+            /**
+             * @description Machine-readable drop reason, present only with `skipped`. Values implemented by the handler: missing_body (controller), missing_metadata, invoice_not_found, missing_payment_config, webhook_secret_decrypt_failed, invalid_signature, missing_signature, duplicate, payment_not_found, invoice_mismatch, identity_mismatch, terminal_invoice, currency_mismatch, already_refunded, invalid_transition, amount_mismatch, and the dynamic `non_terminal_status:<provider status>`.
+             * @example invalid_signature
+             */
+            reason?: string;
+            /**
+             * @description Present and true only when the delivery was dropped-and-acked without settling. Absent on a settled delivery (the body is then `{}`).
+             * @example true
+             */
+            skipped?: boolean;
+        };
+        PublicPractitionerBookingOptionDto: {
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery channel of this option
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Session duration in minutes
+             * @example 45
+             */
+            durationMins: number;
+            /**
+             * @description Duration-option UUID; empty string when the option is priced from the service booking config fallback
+             * @example 00000000-0000-4000-a000-000000000003
+             */
+            durationOptionId: string;
+            /**
+             * @description Option label, or null
+             * @example 45 دقيقة
+             */
+            label: string | null;
+            /**
+             * @description Price in integer halalas
+             * @example 30000
+             */
+            price: number;
+        };
+        PublicPractitionerBookingOptionsDto: {
+            /**
+             * @description Delivery channels this practitioner does not offer
+             * @example []
+             */
+            disabledDeliveryTypes: ("IN_PERSON" | "ONLINE")[];
+            /** @description Bookable options; empty when the practitioner is inactive */
+            options: components["schemas"]["PublicPractitionerBookingOptionDto"][];
+            /**
+             * @description Show option durations during appointment selection
+             * @example true
+             */
+            showDuration: boolean;
+            /**
+             * @description Show option prices during appointment selection
+             * @example true
+             */
+            showPrice: boolean;
+            /**
+             * @description Whether this practitioner uses their own duration rows instead of the service defaults
+             * @example false
+             */
+            useCustomPricing: boolean;
+        };
+        PublicProgramDetailResponseDto: {
+            /**
+             * Format: uuid
+             * @description Branch where the program is offered
+             * @example 88888888-8888-4888-8888-888888888888
+             */
+            branchId: string;
+            /**
+             * @description Program price currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Number of program days
+             * @example 3
+             */
+            daysCount: number;
+            /**
+             * Format: uuid
+             * @description Department that owns the program
+             * @example 77777777-7777-4777-8777-777777777777
+             */
+            departmentId: string;
+            /**
+             * @description Deposit in integer halalas as a decimal string, or null when none is set
+             * @example 30000
+             */
+            depositAmount: string | null;
+            /**
+             * @description Whether the program accepts a deposit
+             * @example true
+             */
+            depositEnabled: boolean;
+            /**
+             * @description Arabic description, or null
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description, or null
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Current number of program enrollments
+             * @example 1
+             */
+            enrolledCount: number;
+            /**
+             * @description Program hours per day
+             * @example 2
+             */
+            hoursPerDay: number;
+            /**
+             * Format: uuid
+             * @description Program UUID
+             * @example 66666666-6666-4666-8666-666666666666
+             */
+            id: string;
+            /**
+             * @description Whether enrolled count has reached the maximum participant capacity
+             * @example false
+             */
+            isFull: boolean;
+            /**
+             * @description Whether the stored status still accepts self-enrollment (OPEN or MIN_REACHED)
+             * @example true
+             */
+            isOpenForEnrollment: boolean;
+            /**
+             * @description Whether the program is published in the public catalog
+             * @example true
+             */
+            isPublic: boolean;
+            /**
+             * @description Maximum number of enrolled participants
+             * @example 12
+             */
+            maxParticipants: number;
+            /**
+             * @description Minimum participants required for the program
+             * @example 3
+             */
+            minParticipants: number;
+            /**
+             * @description Arabic program name
+             * @example برنامج التواصل الأسري
+             */
+            nameAr: string;
+            /**
+             * @description English program name, or null
+             * @example Family Communication Program
+             */
+            nameEn: string | null;
+            /**
+             * @description Price in integer halalas, serialized as a decimal string
+             * @example 150000
+             */
+            price: string;
+            /**
+             * @description Arabic public description override, or null
+             * @example null
+             */
+            publicDescriptionAr: string | null;
+            /**
+             * @description English public description override, or null
+             * @example null
+             */
+            publicDescriptionEn: string | null;
+            /**
+             * @description Numeric program reference accepted by the detail lookup
+             * @example 24
+             */
+            ref: number;
+            /**
+             * Format: date-time
+             * @description Program start time as an ISO 8601 UTC timestamp, or null when unscheduled
+             * @example null
+             */
+            startDate: string | null;
+            /**
+             * @description Current program lifecycle status
+             * @example OPEN
+             * @enum {string}
+             */
+            status: "DRAFT" | "OPEN" | "MIN_REACHED" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+            /**
+             * @description Identifiers of employees supervising the program
+             * @example [
+             *       "33333333-3333-4333-8333-333333333333"
+             *     ]
+             */
+            supervisorIds: string[];
+        };
+        PublicProgramListItemDto: {
+            /**
+             * Format: uuid
+             * @description Branch where the program is offered
+             * @example 88888888-8888-4888-8888-888888888888
+             */
+            branchId: string;
+            /**
+             * @description Program price currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Number of program days
+             * @example 3
+             */
+            daysCount: number;
+            /**
+             * Format: uuid
+             * @description Department that owns the program
+             * @example 77777777-7777-4777-8777-777777777777
+             */
+            departmentId: string;
+            /**
+             * @description Deposit in integer halalas as a decimal string, or null when none is set
+             * @example 30000
+             */
+            depositAmount: string | null;
+            /**
+             * @description Whether the program accepts a deposit
+             * @example true
+             */
+            depositEnabled: boolean;
+            /**
+             * @description Arabic description, or null
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English description, or null
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Current number of program enrollments
+             * @example 1
+             */
+            enrolledCount: number;
+            /**
+             * @description Program hours per day
+             * @example 2
+             */
+            hoursPerDay: number;
+            /**
+             * Format: uuid
+             * @description Program UUID
+             * @example 66666666-6666-4666-8666-666666666666
+             */
+            id: string;
+            /**
+             * @description Whether enrolled count has reached the maximum participant capacity
+             * @example false
+             */
+            isFull: boolean;
+            /**
+             * @description Whether the program is published in the public catalog
+             * @example true
+             */
+            isPublic: boolean;
+            /**
+             * @description Maximum number of enrolled participants
+             * @example 12
+             */
+            maxParticipants: number;
+            /**
+             * @description Minimum participants required for the program
+             * @example 3
+             */
+            minParticipants: number;
+            /**
+             * @description Arabic program name
+             * @example برنامج التواصل الأسري
+             */
+            nameAr: string;
+            /**
+             * @description English program name, or null
+             * @example Family Communication Program
+             */
+            nameEn: string | null;
+            /**
+             * @description Price in integer halalas, serialized as a decimal string
+             * @example 150000
+             */
+            price: string;
+            /**
+             * @description Arabic public description override, or null
+             * @example null
+             */
+            publicDescriptionAr: string | null;
+            /**
+             * @description English public description override, or null
+             * @example null
+             */
+            publicDescriptionEn: string | null;
+            /**
+             * @description Numeric program reference accepted by the detail lookup
+             * @example 24
+             */
+            ref: number;
+            /**
+             * Format: date-time
+             * @description Program start time as an ISO 8601 UTC timestamp, or null when unscheduled
+             * @example null
+             */
+            startDate: string | null;
+            /**
+             * @description Current program lifecycle status
+             * @example OPEN
+             * @enum {string}
+             */
+            status: "DRAFT" | "OPEN" | "MIN_REACHED" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+            /**
+             * @description Identifiers of employees supervising the program
+             * @example [
+             *       "33333333-3333-4333-8333-333333333333"
+             *     ]
+             */
+            supervisorIds: string[];
+        };
+        PublicProgramsListResponseDto: {
+            /**
+             * @description Public programs with at least one open spot
+             * @example []
+             */
+            programs: components["schemas"]["PublicProgramListItemDto"][];
+        };
+        PublicRefundRequestResponseDto: {
+            /**
+             * @description Refundable amount in halalas
+             * @example 20000
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description Creation instant (ISO 8601 UTC)
+             * @example 2026-05-20T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Refund request UUID
+             * @example 00000000-0000-4000-a000-000000000050
+             */
+            id: string;
+            /**
+             * @description Refund request status (Prisma enum value); always PENDING_REVIEW on creation
+             * @example PENDING_REVIEW
+             */
+            status: string;
+        };
+        PublicTestimonialResponseDto: {
+            /**
+             * Format: date-time
+             * @description Rating creation instant as an ISO 8601 UTC timestamp
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            date: string;
+            /**
+             * Format: uuid
+             * @description Rating UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description First character of the client name, used as an avatar initial
+             * @example س
+             */
+            letter: string;
+            /**
+             * @description Anonymized client name (first two characters plus ****)
+             * @example سا****
+             */
+            name: string;
+            /**
+             * @description Rating score
+             * @example 5
+             */
+            rating: number;
+            /**
+             * @description Public comment text
+             * @example تجربة مريحة ومهنية
+             */
+            text: string;
+        };
+        PublicVerifyEmailResponseDto: {
+            /**
+             * @description Always true on a successful verification
+             * @example true
+             */
+            success: boolean;
         };
         RatingClientResponseDto: {
             /**
@@ -13923,6 +30253,24 @@ export interface components {
              */
             refreshToken?: string;
         };
+        RefundApprovalResponseDto: {
+            /**
+             * @description Provider refund reference; present only when the request reached one
+             * @example refund_abc123
+             */
+            gatewayRef?: string | null;
+            /**
+             * Format: uuid
+             * @description Refund request UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+            /**
+             * @description Refund request status after the approval attempt
+             * @example COMPLETED
+             */
+            status: string;
+        };
         RefundPackagePurchaseDto: {
             /**
              * @description Client-generated idempotency key for this refund attempt; retries must reuse it
@@ -13952,6 +30300,196 @@ export interface components {
              */
             reason: string;
         };
+        /** @enum {string} */
+        RefundProviderState: "NOT_CALLED" | "BEFORE_CALL" | "CALL_UNKNOWN" | "CONFIRMED" | "FAILED" | "MANUAL_REVIEW";
+        RefundRequestListItemDto: {
+            /**
+             * @description Refund amount in integer halalas
+             * @example 5000
+             */
+            amount: number;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant as an ISO 8601 timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Denial reason, or null
+             * @example null
+             */
+            denialReason: string | null;
+            /**
+             * Format: uuid
+             * @description Refund request UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-0000000000e2
+             */
+            invoiceId: string;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000e3
+             */
+            paymentId: string;
+            /**
+             * Format: date-time
+             * @description Processing instant as an ISO 8601 timestamp, or null
+             * @example null
+             */
+            processedAt: string | null;
+            /**
+             * @description Refund reason, or null
+             * @example Service not delivered
+             */
+            reason: string | null;
+            /**
+             * @description Refund request status
+             * @example PENDING_REVIEW
+             */
+            status: string;
+        };
+        RefundRequestRecordDto: {
+            /**
+             * @description Refund amount in halalas (decimal string)
+             * @example 5000
+             */
+            amount: string;
+            /**
+             * @description Cumulative refunded baseline at call time (decimal string), or null
+             * @example null
+             */
+            baselineRefundedAmount: string | null;
+            /**
+             * Format: uuid
+             * @description Client UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Denial reason, or null
+             * @example Refund window has expired
+             */
+            denialReason: string | null;
+            /**
+             * @description Provider refund reference, or null
+             * @example null
+             */
+            gatewayRef: string | null;
+            /**
+             * Format: uuid
+             * @description Refund request UUID
+             * @example 00000000-0000-4000-a000-0000000000e1
+             */
+            id: string;
+            /**
+             * @description Stable refund identity across replays, or null
+             * @example null
+             */
+            idempotencyKey: string | null;
+            /**
+             * Format: uuid
+             * @description Invoice UUID
+             * @example 00000000-0000-4000-a000-0000000000e2
+             */
+            invoiceId: string;
+            /**
+             * Format: date-time
+             * @description Last provider attempt instant, or null
+             * @example null
+             */
+            lastProviderAttemptAt: string | null;
+            /**
+             * @description Last provider error, or null
+             * @example null
+             */
+            lastProviderError: string | null;
+            /**
+             * @description Observed cumulative refunded amount (decimal string), or null
+             * @example null
+             */
+            observedCumulativeRefundedAmount: string | null;
+            /**
+             * Format: uuid
+             * @description Payment UUID
+             * @example 00000000-0000-4000-a000-0000000000e3
+             */
+            paymentId: string;
+            /**
+             * Format: date-time
+             * @description Processing instant, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            processedAt: string | null;
+            /**
+             * @description Staff user UUID that processed the request, or null
+             * @example null
+             */
+            processedBy: string | null;
+            /**
+             * @description Provider attempt count
+             * @example 0
+             */
+            providerAttemptCount: number;
+            /**
+             * Format: date-time
+             * @description Provider lease expiry, or null
+             * @example null
+             */
+            providerLeaseExpiresAt: string | null;
+            /**
+             * @description Provider lease owner, or null
+             * @example null
+             */
+            providerLeaseOwner: string | null;
+            /** @example BEFORE_CALL */
+            providerState: components["schemas"]["RefundProviderState"];
+            /**
+             * @description Refund reason, or null
+             * @example Service not delivered
+             */
+            reason: string | null;
+            /**
+             * @description Cancellation event that created the request, or null
+             * @example null
+             */
+            sourceEventId: string | null;
+            /** @example DENIED */
+            status: components["schemas"]["RefundStatus"];
+            /**
+             * @description Target cumulative refunded amount (decimal string), or null
+             * @example null
+             */
+            targetCumulativeRefundedAmount: string | null;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        /**
+         * @description Refund request status
+         * @enum {string}
+         */
+        RefundStatus: "PENDING_REVIEW" | "APPROVED" | "DENIED" | "PROCESSING" | "COMPLETED" | "FAILED" | "MANUAL_REVIEW";
         /**
          * @description Refund type when free cancellation window is used
          * @enum {string}
@@ -14301,6 +30839,1116 @@ export interface components {
              */
             startTime: string;
         };
+        ServiceAvailabilityWindowRecordDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Day of week (0 = Sunday, 6 = Saturday)
+             * @example 1
+             */
+            dayOfWeek: number;
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Window end time (HH:MM)
+             * @example 17:00
+             */
+            endTime: string;
+            /**
+             * Format: uuid
+             * @description Availability window UUID
+             * @example 00000000-0000-4000-a000-000000000080
+             */
+            id: string;
+            /**
+             * @description Whether the window is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            serviceId: string;
+            /**
+             * @description Window start time (HH:MM)
+             * @example 09:00
+             */
+            startTime: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ServiceBookingConfigResponseDto: {
+            /** @description Custom availability windows scoped to this delivery type */
+            availabilityWindows: components["schemas"]["ServiceAvailabilityWindowRecordDto"][];
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Default duration in minutes for this delivery type
+             * @example 60
+             */
+            durationMins: number;
+            /** @description Duration options scoped to this delivery type */
+            durationOptions: components["schemas"]["ServiceDurationOptionRecordDto"][];
+            /**
+             * Format: uuid
+             * @description Booking config UUID
+             * @example 00000000-0000-4000-a000-000000000070
+             */
+            id: string;
+            /**
+             * @description Whether this delivery type is bookable
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Price in halalas, decimal string
+             * @example 30000
+             */
+            price: string;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            serviceId: string;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description Whether the service uses its own availability windows for this delivery type
+             * @example false
+             */
+            useCustomAvailability: boolean;
+        };
+        ServiceCategoryDepartmentRecordDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Arabic department description
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description English department description
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Department icon identifier
+             * @example family
+             */
+            icon: string | null;
+            /**
+             * Format: uuid
+             * @description Department UUID
+             * @example 00000000-0000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * @description Whether the department is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the department is shown in public navigation
+             * @example true
+             */
+            isVisible: boolean;
+            /**
+             * @description Arabic department name
+             * @example قسم الاستشارات الأسرية
+             */
+            nameAr: string;
+            /**
+             * @description English department name
+             * @example Family Counseling
+             */
+            nameEn: string | null;
+            /**
+             * @description Department display order
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ServiceDetailResponseDto: {
+            /**
+             * Format: date-time
+             * @description Archive instant
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * @description Buffer minutes after a session
+             * @example 0
+             */
+            bufferMinutes: number;
+            /** @description Owning category row */
+            category: components["schemas"]["ServiceEmbeddedCategoryDto"] | null;
+            /**
+             * @description Owning category UUID
+             * @example null
+             */
+            categoryId: string | null;
+            /**
+             * @description Per-service commission rate override (0–1), decimal string
+             * @example null
+             */
+            commissionRateOverride: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Deposit amount in halalas, decimal string
+             * @example null
+             */
+            depositAmount: string | null;
+            /**
+             * @description Whether a deposit is required
+             * @example false
+             */
+            depositEnabled: boolean;
+            /**
+             * @description Description (Arabic)
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description Description (English)
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Default duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /** @description Service-level duration options ordered by sortOrder */
+            durationOptions: components["schemas"]["ServiceDurationOptionRecordDto"][];
+            /**
+             * @description Whether the duration is hidden on the booking surface
+             * @example false
+             */
+            hideDurationOnBooking: boolean;
+            /**
+             * @description Whether the price is hidden on the booking surface
+             * @example false
+             */
+            hidePriceOnBooking: boolean;
+            /**
+             * @description Icon background colour token
+             * @example null
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name
+             * @example null
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            id: string;
+            /**
+             * @description Stored image reference
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the service is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the service is hidden from the catalog
+             * @example false
+             */
+            isHidden: boolean;
+            /**
+             * @description Maximum advance booking window in days
+             * @example null
+             */
+            maxAdvanceDays: number | null;
+            /**
+             * @description Minimum lead time in minutes
+             * @example null
+             */
+            minLeadMinutes: number | null;
+            /**
+             * @description Service name (Arabic)
+             * @example استشارة أسرية
+             */
+            nameAr: string;
+            /**
+             * @description Service name (English)
+             * @example Family consultation
+             */
+            nameEn: string | null;
+            /**
+             * @description Price in halalas, decimal string
+             * @example 30000
+             */
+            price: string;
+            /**
+             * @description Sequential service reference
+             * @example 42
+             */
+            ref: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ServiceDurationOptionRecordDto: {
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Owning EmployeeService link UUID for practitioner-owned rows
+             * @example null
+             */
+            employeeServiceId: string | null;
+            /**
+             * Format: uuid
+             * @description Duration option UUID
+             * @example 00000000-0000-4000-a000-000000000040
+             */
+            id: string;
+            /**
+             * @description Whether the option is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether this is the default option
+             * @example true
+             */
+            isDefault: boolean;
+            /**
+             * @description Label (English)
+             * @example 60 min
+             */
+            label: string;
+            /**
+             * @description Label (Arabic)
+             * @example 60 دقيقة
+             */
+            labelAr: string;
+            /**
+             * @description Price in halalas, decimal string
+             * @example 30000
+             */
+            price: string;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            serviceId: string;
+            /**
+             * @description Display order
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ServiceEmbeddedCategoryDto: {
+            /**
+             * @description Category booking mode
+             * @example SERVICES
+             * @enum {string}
+             */
+            bookingMode: "DIRECT" | "SERVICES";
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Owning department UUID
+             * @example null
+             */
+            departmentId: string | null;
+            /**
+             * @description Category icon background colour
+             * @example #F0F4FF
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Category icon name
+             * @example family
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Category UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Category image; signed into a short-lived URL by the list/detail/create/update paths
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the category is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Category kind, independent of department and name
+             * @example CLINIC
+             * @enum {string}
+             */
+            kind: "CLINIC" | "SERVICE_GROUP";
+            /**
+             * @description Arabic category name
+             * @example الإرشاد الأسري
+             */
+            nameAr: string;
+            /**
+             * @description English category name
+             * @example Family Guidance
+             */
+            nameEn: string | null;
+            /**
+             * @description Sequential category reference
+             * @example 101
+             */
+            ref: number;
+            /**
+             * @description Category display order
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ServiceEmbeddedCategoryListItemDto: {
+            /**
+             * @description Category booking mode
+             * @example SERVICES
+             * @enum {string}
+             */
+            bookingMode: "DIRECT" | "SERVICES";
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /** @description Owning department row */
+            department: components["schemas"]["ServiceCategoryDepartmentRecordDto"] | null;
+            /**
+             * @description Owning department UUID
+             * @example null
+             */
+            departmentId: string | null;
+            /**
+             * @description Category icon background colour
+             * @example #F0F4FF
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Category icon name
+             * @example family
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Category UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Category image; signed into a short-lived URL by the list/detail/create/update paths
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the category is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Category kind, independent of department and name
+             * @example CLINIC
+             * @enum {string}
+             */
+            kind: "CLINIC" | "SERVICE_GROUP";
+            /**
+             * @description Arabic category name
+             * @example الإرشاد الأسري
+             */
+            nameAr: string;
+            /**
+             * @description English category name
+             * @example Family Guidance
+             */
+            nameEn: string | null;
+            /**
+             * @description Sequential category reference
+             * @example 101
+             */
+            ref: number;
+            /**
+             * @description Category display order
+             * @example 0
+             */
+            sortOrder: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ServiceEmployeeAssignmentDto: {
+            /**
+             * @description Delivery types the service offers
+             * @example [
+             *       "IN_PERSON",
+             *       "ONLINE"
+             *     ]
+             */
+            availableTypes: ("IN_PERSON" | "ONLINE")[];
+            /**
+             * @description Buffer minutes after a session
+             * @example 10
+             */
+            bufferMinutes: number;
+            /**
+             * @description Deprecated; the handler always emits null
+             * @example null
+             */
+            customDuration: number | null;
+            /**
+             * @description Delivery types this practitioner opts out of for the service
+             * @example []
+             */
+            disabledDeliveryTypes: ("IN_PERSON" | "ONLINE")[];
+            /** @description Effective durations grouped by delivery type */
+            effectiveDurations: components["schemas"]["EmployeeEffectiveDurationGroupDto"][];
+            /** @description The practitioner offering the service */
+            employee: components["schemas"]["ServiceEmployeePractitionerDto"];
+            /**
+             * @description Whether any delivery type carries a price or duration override
+             * @example true
+             */
+            hasCustomPricing: boolean;
+            /**
+             * Format: uuid
+             * @description EmployeeService link UUID
+             * @example 00000000-0000-4000-a000-000000000020
+             */
+            id: string;
+            /**
+             * @description Whether the assignment is active
+             * @example true
+             */
+            isActive: boolean;
+            /** @description Bookable delivery types with effective price and duration */
+            serviceTypes: components["schemas"]["ServiceEmployeeServiceTypeDto"][];
+            /**
+             * @description Whether the practitioner prices this service from owned duration rows
+             * @example false
+             */
+            useCustomPricing: boolean;
+        };
+        ServiceEmployeePractitionerDto: {
+            /**
+             * @description Signed portrait URL, or null when the employee has no portrait
+             * @example null
+             */
+            avatarUrl: string | null;
+            /**
+             * @description Branches the employee works at
+             * @example []
+             */
+            branchIds: string[];
+            /**
+             * Format: uuid
+             * @description Employee UUID
+             * @example 00000000-0000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether the employee is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Employee name (Arabic)
+             * @example سارة الحربي
+             */
+            nameAr: string | null;
+            /**
+             * @description Professional title
+             * @example Family counselor
+             */
+            title: string | null;
+            /** @description Display name split into first and last parts */
+            user: components["schemas"]["ServiceEmployeeUserNameDto"];
+        };
+        ServiceEmployeeServiceTypeDto: {
+            /**
+             * @description Service-level base duration in minutes
+             * @example 50
+             */
+            baseDurationMins: number;
+            /**
+             * @description Service-level base price in halalas
+             * @example 25000
+             */
+            basePrice: number;
+            /**
+             * @description Legacy alias of deliveryType (deprecated)
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            bookingType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Delivery type
+             * @example IN_PERSON
+             * @enum {string}
+             */
+            deliveryType: "IN_PERSON" | "ONLINE";
+            /**
+             * @description Effective duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Synthetic type id (`<employeeServiceId>:<deliveryType>`)
+             * @example link-uuid:IN_PERSON
+             */
+            id: string;
+            /**
+             * @description Always true for returned entries
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the practitioner has a price or duration override
+             * @example true
+             */
+            isCustom: boolean;
+            /**
+             * @description Effective price in halalas
+             * @example 30000
+             */
+            price: number;
+        };
+        ServiceEmployeeUserNameDto: {
+            /**
+             * @description First part of the display name
+             * @example Sara
+             */
+            firstName: string;
+            /**
+             * @description Remaining display-name parts
+             * @example Al-Harbi
+             */
+            lastName: string;
+        };
+        ServiceListItemResponseDto: {
+            /**
+             * Format: date-time
+             * @description Archive instant
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * @description Buffer minutes after a session
+             * @example 0
+             */
+            bufferMinutes: number;
+            /** @description Owning category row with its department */
+            category: components["schemas"]["ServiceEmbeddedCategoryListItemDto"] | null;
+            /**
+             * @description Owning category UUID
+             * @example null
+             */
+            categoryId: string | null;
+            /**
+             * @description Per-service commission rate override (0–1), decimal string
+             * @example null
+             */
+            commissionRateOverride: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Deposit amount in halalas, decimal string
+             * @example null
+             */
+            depositAmount: string | null;
+            /**
+             * @description Whether a deposit is required
+             * @example false
+             */
+            depositEnabled: boolean;
+            /**
+             * @description Description (Arabic)
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description Description (English)
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Default duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /** @description Service-level duration options ordered by sortOrder */
+            durationOptions: components["schemas"]["ServiceDurationOptionRecordDto"][];
+            /**
+             * @description Active employees offering this service; 0 means the booking wizard disables it
+             * @example 2
+             */
+            employeeCount: number;
+            /**
+             * @description Whether the duration is hidden on the booking surface
+             * @example false
+             */
+            hideDurationOnBooking: boolean;
+            /**
+             * @description Whether the price is hidden on the booking surface
+             * @example false
+             */
+            hidePriceOnBooking: boolean;
+            /**
+             * @description Icon background colour token
+             * @example null
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name
+             * @example null
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            id: string;
+            /**
+             * @description Stored image reference
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the service is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the service is hidden from the catalog
+             * @example false
+             */
+            isHidden: boolean;
+            /**
+             * @description Maximum advance booking window in days
+             * @example null
+             */
+            maxAdvanceDays: number | null;
+            /**
+             * @description Minimum lead time in minutes
+             * @example null
+             */
+            minLeadMinutes: number | null;
+            /**
+             * @description Service name (Arabic)
+             * @example استشارة أسرية
+             */
+            nameAr: string;
+            /**
+             * @description Service name (English)
+             * @example Family consultation
+             */
+            nameEn: string | null;
+            /**
+             * @description Price in halalas, decimal string
+             * @example 30000
+             */
+            price: string;
+            /**
+             * @description Sequential service reference
+             * @example 42
+             */
+            ref: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ServiceRecordDto: {
+            /**
+             * Format: date-time
+             * @description Archive instant
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * @description Buffer minutes after a session
+             * @example 0
+             */
+            bufferMinutes: number;
+            /**
+             * @description Owning category UUID
+             * @example null
+             */
+            categoryId: string | null;
+            /**
+             * @description Per-service commission rate override (0–1), decimal string
+             * @example null
+             */
+            commissionRateOverride: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Deposit amount in halalas, decimal string
+             * @example null
+             */
+            depositAmount: string | null;
+            /**
+             * @description Whether a deposit is required
+             * @example false
+             */
+            depositEnabled: boolean;
+            /**
+             * @description Description (Arabic)
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description Description (English)
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Default duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /**
+             * @description Whether the duration is hidden on the booking surface
+             * @example false
+             */
+            hideDurationOnBooking: boolean;
+            /**
+             * @description Whether the price is hidden on the booking surface
+             * @example false
+             */
+            hidePriceOnBooking: boolean;
+            /**
+             * @description Icon background colour token
+             * @example null
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name
+             * @example null
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            id: string;
+            /**
+             * @description Stored image reference
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the service is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the service is hidden from the catalog
+             * @example false
+             */
+            isHidden: boolean;
+            /**
+             * @description Maximum advance booking window in days
+             * @example null
+             */
+            maxAdvanceDays: number | null;
+            /**
+             * @description Minimum lead time in minutes
+             * @example null
+             */
+            minLeadMinutes: number | null;
+            /**
+             * @description Service name (Arabic)
+             * @example استشارة أسرية
+             */
+            nameAr: string;
+            /**
+             * @description Service name (English)
+             * @example Family consultation
+             */
+            nameEn: string | null;
+            /**
+             * @description Price in halalas, decimal string
+             * @example 30000
+             */
+            price: string;
+            /**
+             * @description Sequential service reference
+             * @example 42
+             */
+            ref: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ServiceRestoreResponseDto: {
+            /**
+             * Format: date-time
+             * @description Archive instant
+             * @example null
+             */
+            archivedAt: string | null;
+            /**
+             * @description Buffer minutes after a session
+             * @example 0
+             */
+            bufferMinutes: number;
+            /** @description Owning category row (image reference not signed) */
+            category: components["schemas"]["ServiceEmbeddedCategoryDto"] | null;
+            /**
+             * @description Owning category UUID
+             * @example null
+             */
+            categoryId: string | null;
+            /**
+             * @description Per-service commission rate override (0–1), decimal string
+             * @example null
+             */
+            commissionRateOverride: string | null;
+            /**
+             * Format: date-time
+             * @description Creation instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Currency code
+             * @example SAR
+             */
+            currency: string;
+            /**
+             * @description Deposit amount in halalas, decimal string
+             * @example null
+             */
+            depositAmount: string | null;
+            /**
+             * @description Whether a deposit is required
+             * @example false
+             */
+            depositEnabled: boolean;
+            /**
+             * @description Description (Arabic)
+             * @example null
+             */
+            descriptionAr: string | null;
+            /**
+             * @description Description (English)
+             * @example null
+             */
+            descriptionEn: string | null;
+            /**
+             * @description Default duration in minutes
+             * @example 60
+             */
+            durationMins: number;
+            /** @description Service-level duration options ordered by sortOrder */
+            durationOptions: components["schemas"]["ServiceDurationOptionRecordDto"][];
+            /**
+             * @description Whether the duration is hidden on the booking surface
+             * @example false
+             */
+            hideDurationOnBooking: boolean;
+            /**
+             * @description Whether the price is hidden on the booking surface
+             * @example false
+             */
+            hidePriceOnBooking: boolean;
+            /**
+             * @description Icon background colour token
+             * @example null
+             */
+            iconBgColor: string | null;
+            /**
+             * @description Icon name
+             * @example null
+             */
+            iconName: string | null;
+            /**
+             * Format: uuid
+             * @description Service UUID
+             * @example 00000000-0000-4000-a000-000000000030
+             */
+            id: string;
+            /**
+             * @description Persisted image reference returned without signing; may be a storage key or a legacy external URL
+             * @example null
+             */
+            imageUrl: string | null;
+            /**
+             * @description Whether the service is active
+             * @example true
+             */
+            isActive: boolean;
+            /**
+             * @description Whether the service is hidden from the catalog
+             * @example false
+             */
+            isHidden: boolean;
+            /**
+             * @description Maximum advance booking window in days
+             * @example null
+             */
+            maxAdvanceDays: number | null;
+            /**
+             * @description Minimum lead time in minutes
+             * @example null
+             */
+            minLeadMinutes: number | null;
+            /**
+             * @description Service name (Arabic)
+             * @example استشارة أسرية
+             */
+            nameAr: string;
+            /**
+             * @description Service name (English)
+             * @example Family consultation
+             */
+            nameEn: string | null;
+            /**
+             * @description Price in halalas, decimal string
+             * @example 30000
+             */
+            price: string;
+            /**
+             * @description Sequential service reference
+             * @example 42
+             */
+            ref: number;
+            /**
+             * Format: date-time
+             * @description Last update instant
+             * @example 2026-01-01T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
         SetBusinessHoursDto: {
             /**
              * @description ID of the branch to configure
@@ -14383,6 +32031,131 @@ export interface components {
             /** @description Booking type configurations (must include at least one) */
             types: components["schemas"]["BookingConfigInputDto"][];
         };
+        SmsDeliveryListResponseDto: {
+            /** @description The 50 most recent SMS deliveries, newest first */
+            items: components["schemas"]["SmsDeliveryResponseDto"][];
+        };
+        SmsDeliveryResponseDto: {
+            /**
+             * Format: date-time
+             * @description Creation time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Delivery confirmation time as an ISO 8601 UTC timestamp, or null until delivered
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            deliveredAt: string | null;
+            /**
+             * @description Provider error text, or null when the message succeeded
+             * @example null
+             */
+            errorMessage: string | null;
+            /**
+             * Format: uuid
+             * @description Delivery row identifier
+             * @example 00000000-0000-4000-a000-0000000000c1
+             */
+            id: string;
+            /**
+             * @description Provider that handled the message
+             * @example TAQNYAT
+             * @enum {string}
+             */
+            provider: "NONE" | "UNIFONIC" | "TAQNYAT";
+            /**
+             * @description Provider-assigned message identifier, or null before acceptance
+             * @example provider-message-example
+             */
+            providerMessageId: string | null;
+            /**
+             * Format: date-time
+             * @description Send time as an ISO 8601 UTC timestamp, or null while queued
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            sentAt: string | null;
+            /**
+             * @description Current delivery status from the provider callback
+             * @example DELIVERED
+             * @enum {string}
+             */
+            status: "QUEUED" | "SENT" | "DELIVERED" | "FAILED" | "UNKNOWN";
+            /**
+             * @description Recipient phone number as stored
+             * @example +966500000000
+             */
+            toPhone: string;
+        };
+        SmsSettingsResponseDto: {
+            /**
+             * Format: date-time
+             * @description Creation time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Whether encrypted provider credentials are stored (credentials themselves are never returned)
+             * @example true
+             */
+            credentialsConfigured: boolean;
+            /**
+             * Format: uuid
+             * @description SMS configuration row identifier
+             * @example 00000000-0000-4000-a000-0000000000c1
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Last test send time as an ISO 8601 UTC timestamp, or null when never tested
+             * @example null
+             */
+            lastTestAt: string | null;
+            /**
+             * @description Whether the last test send succeeded, or null when never tested
+             * @example null
+             */
+            lastTestOk: boolean | null;
+            /**
+             * @description Configured SMS provider
+             * @example TAQNYAT
+             * @enum {string}
+             */
+            provider: "NONE" | "UNIFONIC" | "TAQNYAT";
+            /**
+             * @description Registered sender ID shown to recipients, or null when unset
+             * @example Sawaa
+             */
+            senderId: string | null;
+            /**
+             * Format: date-time
+             * @description Last update time as an ISO 8601 UTC timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        SmsSettingsTestResultDto: {
+            /** @description Bilingual failure reason when the send failed */
+            error?: components["schemas"]["CommsBilingualErrorDto"];
+            /**
+             * @description Whether the provider accepted the test message
+             * @example true
+             */
+            ok: boolean;
+            /**
+             * @description Provider-assigned message identifier when the send succeeded
+             * @example provider-message-example
+             */
+            providerMessageId?: string;
+        };
+        SmsWebhookDeliveryReceiptAckDto: {
+            /**
+             * @description Present and true only when the receipt was acknowledged without changing a delivery row (duplicate event id, stale out-of-order receipt, no SMS config, or provider mismatch). Absent on an applied receipt.
+             * @example true
+             */
+            skipped?: boolean;
+        };
         SmtpCredentialsDto: {
             /**
              * @description SMTP host
@@ -14406,6 +32179,440 @@ export interface components {
              * @example clinic@example.com
              */
             user: string;
+        };
+        StaffChatConversationCountDto: {
+            /**
+             * @description Number of messages in the conversation
+             * @example 12
+             */
+            messages: number;
+        };
+        StaffChatConversationDetailDto: {
+            /**
+             * Format: uuid
+             * @description Client UUID, or null for a guest conversation
+             * @example 00000000-4000-4000-a000-000000000003
+             */
+            clientId: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID, or null when not tied to a practitioner
+             * @example 00000000-4000-4000-a000-000000000004
+             */
+            employeeId: string | null;
+            /**
+             * Format: date-time
+             * @description End time for closed conversations, or null while open
+             * @example null
+             */
+            endedAt: string | null;
+            /**
+             * @description Whether the conversation is assigned to an employee
+             * @example true
+             */
+            handedOff: boolean;
+            /**
+             * Format: uuid
+             * @description Conversation identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Timestamp of the latest message, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            lastMessageAt: string | null;
+            /** @description All messages in ascending creation order */
+            messages: components["schemas"]["StaffChatConversationMessageDto"][];
+            /**
+             * Format: date-time
+             * @description Conversation start time (the row creation time)
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            startedAt: string;
+            /** @description Client identity projection */
+            user: components["schemas"]["StaffChatConversationUserDto"];
+        };
+        StaffChatConversationListResponseDto: {
+            /** @description Conversations on the requested page */
+            items: components["schemas"]["StaffChatConversationListRowDto"][];
+            /** @description Pagination metadata */
+            meta: components["schemas"]["StaffChatListMetaDto"];
+        };
+        StaffChatConversationListRowDto: {
+            /** @description Joined message counter */
+            _count: components["schemas"]["StaffChatConversationCountDto"];
+            /**
+             * Format: uuid
+             * @description Client UUID, or null for a guest conversation
+             * @example 00000000-4000-4000-a000-000000000003
+             */
+            clientId: string | null;
+            /**
+             * Format: uuid
+             * @description Employee UUID, or null when not tied to a practitioner
+             * @example null
+             */
+            employeeId: string | null;
+            /**
+             * Format: date-time
+             * @description End time for closed conversations, or null while open
+             * @example null
+             */
+            endedAt: string | null;
+            /**
+             * @description Whether the conversation was handed off to a staff member
+             * @example false
+             */
+            handedOff: boolean;
+            /**
+             * Format: uuid
+             * @description Conversation identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Timestamp of the latest message, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            lastMessageAt: string | null;
+            /**
+             * Format: date-time
+             * @description Conversation start time (the row creation time)
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            startedAt: string;
+            /** @description Client identity projection */
+            user: components["schemas"]["StaffChatConversationUserDto"];
+        };
+        StaffChatConversationMessageDto: {
+            /**
+             * @description Message body
+             * @example أرغب بمعرفة مواعيد الجلسات
+             */
+            content: string;
+            /**
+             * Format: uuid
+             * @description Conversation the message belongs to
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            conversationId: string;
+            /**
+             * Format: date-time
+             * @description Message creation timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Message identifier
+             * @example 00000000-4000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * @description Legacy role derived from the stored sender type
+             * @example user
+             * @enum {string}
+             */
+            role: "user" | "staff" | "assistant";
+        };
+        StaffChatConversationRecordDto: {
+            /**
+             * Format: uuid
+             * @description Dashboard user handling the conversation, or null
+             * @example null
+             */
+            assignedStaffUserId: string | null;
+            /**
+             * Format: date-time
+             * @description Assistant lease expiry, or null
+             * @example null
+             */
+            assistantLeaseExpiresAt: string | null;
+            /**
+             * @description Administrative-assistant lease owner, or null
+             * @example null
+             */
+            assistantLeaseOwner: string | null;
+            /**
+             * Format: uuid
+             * @description Client UUID, or null for a guest conversation
+             * @example null
+             */
+            clientId: string | null;
+            /**
+             * @description Unread messages for the visitor
+             * @example 0
+             */
+            clientUnreadCount: number;
+            /**
+             * Format: date-time
+             * @description When the conversation was closed, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            closedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Conversation creation timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Stored customer-context JSON (arbitrary Prisma Json value), or null
+             * @example null
+             */
+            customerContext: (string | null) | (number | null) | (boolean | null) | unknown[] | ({
+                [key: string]: unknown;
+            } | null);
+            /**
+             * @description Customer-context schema version
+             * @example 0
+             */
+            customerContextVersion: number;
+            /**
+             * Format: uuid
+             * @description Employee UUID, or null
+             * @example 00000000-4000-4000-a000-000000000004
+             */
+            employeeId: string | null;
+            /**
+             * @description Guest display name, or null
+             * @example سارة
+             */
+            guestName: string | null;
+            /**
+             * @description Guest phone number, or null
+             * @example +966501234567
+             */
+            guestPhone: string | null;
+            /**
+             * @description Stored guest token hash, or null for signed-in clients
+             * @example null
+             */
+            guestTokenHash: string | null;
+            /**
+             * Format: date-time
+             * @description When the visitor requested a human hand-off, or null
+             * @example null
+             */
+            handoffRequestedAt: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation identifier
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            id: string;
+            /**
+             * @description Whether the administrative assistant handles the conversation
+             * @example true
+             */
+            isAiChat: boolean;
+            /**
+             * @description Conversation language code
+             * @example ar
+             */
+            language: string;
+            /**
+             * Format: date-time
+             * @description Timestamp of the latest message, or null
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            lastMessageAt: string | null;
+            /**
+             * Format: date-time
+             * @description When a dashboard user claimed the conversation, or null
+             * @example null
+             */
+            staffClaimedAt: string | null;
+            /**
+             * @description Unread messages for staff
+             * @example 0
+             */
+            staffUnreadCount: number;
+            /**
+             * @description Optimistic concurrency version
+             * @example 3
+             */
+            stateVersion: number;
+            /**
+             * @description Conversation lifecycle status
+             * @example CLOSED
+             * @enum {string}
+             */
+            status: "OPEN" | "AI_ACTIVE" | "WAITING_FOR_STAFF" | "STAFF_ACTIVE" | "CLOSED";
+            /**
+             * Format: date-time
+             * @description Conversation update timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        StaffChatConversationUserDto: {
+            /**
+             * @description Client first name, or an empty string when the client row is missing
+             * @example سارة
+             */
+            firstName: string;
+            /**
+             * Format: uuid
+             * @description Client UUID, or null for a guest conversation
+             * @example 00000000-4000-4000-a000-000000000003
+             */
+            id: string | null;
+            /**
+             * @description Client last name, or an empty string when the client row is missing
+             * @example أحمد
+             */
+            lastName: string;
+        };
+        StaffChatCursorMetaDto: {
+            /**
+             * @description Whether another page exists
+             * @example false
+             */
+            hasMore: boolean;
+            /**
+             * @description Page size used for the response
+             * @example 20
+             */
+            limit: number;
+            /**
+             * Format: uuid
+             * @description Cursor for the next page, or null when exhausted
+             * @example null
+             */
+            nextCursor: string | null;
+        };
+        StaffChatListMetaDto: {
+            /**
+             * @description Whether a next page exists
+             * @example true
+             */
+            hasNextPage: boolean;
+            /**
+             * @description Whether a previous page exists
+             * @example false
+             */
+            hasPreviousPage: boolean;
+            /**
+             * @description Records per page
+             * @example 20
+             */
+            limit: number;
+            /**
+             * @description 1-based page number
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Total matching conversations
+             * @example 42
+             */
+            total: number;
+            /**
+             * @description Total number of pages
+             * @example 3
+             */
+            totalPages: number;
+        };
+        StaffChatMessageListResponseDto: {
+            /** @description Messages on the requested page (newest first) */
+            data: components["schemas"]["StaffChatMessageRecordDto"][];
+            /** @description Keyset pagination metadata */
+            meta: components["schemas"]["StaffChatCursorMetaDto"];
+        };
+        StaffChatMessageRecordDto: {
+            /**
+             * @description Message body
+             * @example تم تأكيد موعدك.
+             */
+            body: string;
+            /**
+             * @description Client-generated idempotency identifier, or null
+             * @example null
+             */
+            clientMessageId: string | null;
+            /**
+             * Format: uuid
+             * @description Conversation the message belongs to
+             * @example 00000000-4000-4000-a000-000000000001
+             */
+            conversationId: string;
+            /**
+             * Format: date-time
+             * @description Message creation timestamp
+             * @example 2026-10-10T09:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Message identifier
+             * @example 00000000-4000-4000-a000-000000000002
+             */
+            id: string;
+            /**
+             * @description Whether the message has been read
+             * @example false
+             */
+            isRead: boolean;
+            /**
+             * @description Message kind
+             * @example TEXT
+             * @enum {string}
+             */
+            kind: "TEXT" | "ACTION_CARD" | "OPERATION_RESULT" | "SYSTEM_EVENT";
+            /**
+             * @description Assistant latency in milliseconds, or null
+             * @example null
+             */
+            latencyMs: number | null;
+            /**
+             * @description Stored metadata JSON (arbitrary Prisma Json value), or null
+             * @example null
+             */
+            metadata: (string | null) | (number | null) | (boolean | null) | unknown[] | ({
+                [key: string]: unknown;
+            } | null);
+            /**
+             * @description AI model that produced the message, or null
+             * @example null
+             */
+            model: string | null;
+            /**
+             * Format: date-time
+             * @description Read timestamp, or null
+             * @example null
+             */
+            readAt: string | null;
+            /**
+             * @description Message this row answers, or null
+             * @example null
+             */
+            responseForMessageId: string | null;
+            /**
+             * @description Dashboard user that sent the message, or null
+             * @example null
+             */
+            senderId: string | null;
+            /**
+             * @description Stored sender type
+             * @example EMPLOYEE
+             * @enum {string}
+             */
+            senderType: "CLIENT" | "EMPLOYEE" | "VISITOR" | "AI" | "STAFF" | "SYSTEM";
+            /**
+             * Format: int64
+             * @description Monotonic message sequence. Values outside the safe integer range are decimal strings.
+             * @example 42
+             */
+            sequence: number | string;
+            /**
+             * @description Tokens consumed by the assistant reply
+             * @example 0
+             */
+            tokensUsed: number;
         };
         SubmitIntakeResponseDto: {
             /**
@@ -14470,19 +32677,36 @@ export interface components {
         TestAiProviderConfigDto: {
             /** @description Write-only candidate API key. Never returned or persisted unless saveCredential is true. */
             candidateApiKey: string;
+            /**
+             * @description Enable the assistant. Enabling requires a stored credential whose successful test matches the current provider and model.
+             * @example false
+             */
             isEnabled?: boolean;
-            /** @default 800 */
+            /**
+             * @description Maximum completion tokens from 1 to 32000, as a whole number. Omitted keeps the stored value; a new configuration defaults to 800.
+             * @default 800
+             * @example 800
+             */
             maxTokens: number;
             /**
+             * @description Pinned model identifier; only the single supported OpenRouter model is accepted.
              * @example deepseek/deepseek-v4-flash-0731
              * @enum {string}
              */
             model: "deepseek/deepseek-v4-flash-0731";
-            /** @enum {string} */
+            /**
+             * @description AI provider to configure.
+             * @example OPENROUTER
+             * @enum {string}
+             */
             provider: "OPENROUTER";
             /** @description Persist the candidate only after the bounded test succeeds. */
             saveCredential?: boolean;
-            /** @default 0.4 */
+            /**
+             * @description Sampling temperature from 0 to 2. Omitted keeps the stored value; a new configuration defaults to 0.4.
+             * @default 0.4
+             * @example 0.4
+             */
             temperature: number;
         };
         TestEmailConfigDto: {
@@ -14927,7 +33151,11 @@ export interface components {
             metadata?: Record<string, never>;
             /** @description HTTPS source URL */
             sourceRef?: string | null;
-            /** @enum {string|null} */
+            /**
+             * @description Document source: `manual` for a plain-text body, `url` for an external page referenced by sourceRef.
+             * @example manual
+             * @enum {string|null}
+             */
             sourceType?: "manual" | "url" | null;
             /**
              * @description Document title
@@ -15184,20 +33412,67 @@ export interface components {
             status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
         };
         UpdateProgramDto: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Branch where the program is offered
+             * @example 88888888-8888-4888-8888-888888888888
+             */
             branchId?: string;
+            /**
+             * @description Program price currency code
+             * @example SAR
+             */
             currency?: string;
+            /**
+             * @description Number of program days
+             * @example 3
+             */
             daysCount?: number;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Owning department identifier
+             * @example 77777777-7777-4777-8777-777777777777
+             */
             departmentId?: string;
-            /** @description Deposit amount in integer halalas (must be <= price) */
+            /**
+             * @description Deposit amount in integer halalas (must be <= price)
+             * @example 30000
+             */
             depositAmount?: number;
+            /**
+             * @description Whether the program accepts a deposit
+             * @example true
+             */
             depositEnabled?: boolean;
+            /**
+             * @description Arabic staff-facing description
+             * @example برنامج لتنمية مهارات التواصل الأسري
+             */
             descriptionAr?: string;
+            /**
+             * @description English staff-facing description
+             * @example A program for family communication skills
+             */
             descriptionEn?: string;
+            /**
+             * @description Number of program hours per day
+             * @example 2
+             */
             hoursPerDay?: number;
+            /**
+             * @description Whether the program is published in the public catalog
+             * @example true
+             */
             isPublic?: boolean;
+            /**
+             * @description Maximum number of enrolled participants
+             * @example 12
+             */
             maxParticipants?: number;
+            /**
+             * @description Minimum participants required for the program
+             * @example 3
+             */
             minParticipants?: number;
             /** @description Arabic display name */
             nameAr?: string;
@@ -15205,8 +33480,22 @@ export interface components {
             nameEn?: string;
             /** @description Price in integer halalas */
             price?: number;
+            /**
+             * @description Arabic public catalog description
+             * @example تعرف على مهارات التواصل الأسري
+             */
             publicDescriptionAr?: string;
+            /**
+             * @description English public catalog description
+             * @example Learn family communication skills
+             */
             publicDescriptionEn?: string;
+            /**
+             * @description Supervising employee identifiers; replaces the whole supervisor set
+             * @example [
+             *       "33333333-3333-4333-8333-333333333333"
+             *     ]
+             */
             supervisorIds?: string[];
         };
         UpdateRatingVisibilityDto: {
@@ -15429,7 +33718,7 @@ export interface components {
              * @description Custom role UUID or null to clear
              * @example 00000000-0000-0000-0000-000000000000
              */
-            customRoleId?: Record<string, never> | null;
+            customRoleId?: string | null;
             /**
              * @description New built-in role
              * @example RECEPTIONIST
@@ -15449,17 +33738,34 @@ export interface components {
             url: string;
         };
         UpsertAiProviderConfigDto: {
+            /**
+             * @description Enable the assistant. Enabling requires a stored credential whose successful test matches the current provider and model.
+             * @example false
+             */
             isEnabled?: boolean;
-            /** @default 800 */
+            /**
+             * @description Maximum completion tokens from 1 to 32000, as a whole number. Omitted keeps the stored value; a new configuration defaults to 800.
+             * @default 800
+             * @example 800
+             */
             maxTokens: number;
             /**
+             * @description Pinned model identifier; only the single supported OpenRouter model is accepted.
              * @example deepseek/deepseek-v4-flash-0731
              * @enum {string}
              */
             model: "deepseek/deepseek-v4-flash-0731";
-            /** @enum {string} */
+            /**
+             * @description AI provider to configure.
+             * @example OPENROUTER
+             * @enum {string}
+             */
             provider: "OPENROUTER";
-            /** @default 0.4 */
+            /**
+             * @description Sampling temperature from 0 to 2. Omitted keeps the stored value; a new configuration defaults to 0.4.
+             * @default 0.4
+             * @example 0.4
+             */
             temperature: number;
         };
         UpsertBookingSettingsDto: {
@@ -15613,9 +33919,25 @@ export interface components {
             webhookSecret?: string;
         };
         UpsertOrgEmailConfigDto: {
+            /**
+             * @description Mailchimp (Transactional) credentials; required when switching to MAILCHIMP, optional to keep the stored ones
+             * @example {
+             *       "apiKey": "example-mailchimp-api-key"
+             *     }
+             */
             mailchimp?: components["schemas"]["MailchimpCredentialsDto"];
-            /** @enum {string} */
+            /**
+             * @description Email provider to configure; NONE disables sending and clears stored credentials
+             * @example RESEND
+             * @enum {string}
+             */
             provider: "NONE" | "SMTP" | "RESEND" | "SENDGRID" | "MAILCHIMP";
+            /**
+             * @description Resend credentials; required when switching to RESEND, optional to keep the stored ones
+             * @example {
+             *       "apiKey": "example-resend-api-key"
+             *     }
+             */
             resend?: components["schemas"]["ResendCredentialsDto"];
             /**
              * @description Sender email address
@@ -15627,7 +33949,23 @@ export interface components {
              * @example عيادة الأمل
              */
             senderName?: string;
+            /**
+             * @description SendGrid credentials; required when switching to SENDGRID, optional to keep the stored ones
+             * @example {
+             *       "apiKey": "example-sendgrid-api-key"
+             *     }
+             */
             sendgrid?: components["schemas"]["SendGridCredentialsDto"];
+            /**
+             * @description SMTP credentials; required when switching to SMTP, optional to keep the stored ones
+             * @example {
+             *       "host": "smtp.example.com",
+             *       "pass": "example-password",
+             *       "port": 587,
+             *       "secure": false,
+             *       "user": "example-user"
+             *     }
+             */
             smtp?: components["schemas"]["SmtpCredentialsDto"];
         };
         UpsertOrgSettingsDto: {
@@ -15844,11 +34182,28 @@ export interface components {
             weekStartDay?: string;
         };
         UpsertOrgSmsConfigDto: {
-            /** @enum {string} */
+            /**
+             * @description SMS provider to configure; NONE disables sending and clears stored credentials
+             * @example TAQNYAT
+             * @enum {string}
+             */
             provider: "NONE" | "UNIFONIC" | "TAQNYAT";
             /** @description Registered sender ID (alphanumeric brand) */
             senderId?: string;
+            /**
+             * @description Taqnyat credentials; required when switching to TAQNYAT, optional to keep the stored ones
+             * @example {
+             *       "apiToken": "example-api-token"
+             *     }
+             */
             taqnyat?: components["schemas"]["TaqnyatCredentialsDto"];
+            /**
+             * @description Unifonic credentials; required when switching to UNIFONIC, optional to keep the stored ones
+             * @example {
+             *       "apiKey": "example-api-key",
+             *       "appSid": "example-app-sid"
+             *     }
+             */
             unifonic?: components["schemas"]["UnifonicCredentialsDto"];
         };
         UpsertZoomConfigDto: {
@@ -16017,6 +34372,35 @@ export interface components {
              * @example 123456
              */
             code: string;
+        };
+        ZoomConfigResponseDto: {
+            /**
+             * @description Whether Zoom credentials are stored
+             * @example true
+             */
+            configured: boolean;
+            /**
+             * @description Whether the stored Zoom integration is active
+             * @example true
+             */
+            isActive: boolean;
+        };
+        /**
+         * @description Zoom meeting status, or null when no meeting exists yet
+         * @enum {string}
+         */
+        ZoomMeetingStatus: "PENDING" | "CREATED" | "FAILED" | "CANCELLED";
+        ZoomTestResultDto: {
+            /**
+             * @description Failure reason when the probe failed (provider error message)
+             * @example Invalid client credentials
+             */
+            error?: string;
+            /**
+             * @description Whether the credentials were exchanged for an access token
+             * @example true
+             */
+            ok: boolean;
         };
     };
     responses: never;
@@ -16938,12 +35322,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Invoice details; `hasReceipt` replaces the receipt storage key */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["ClientBookingInvoiceResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -17010,7 +35395,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["ClientBookingJoinResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -17081,7 +35466,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["ClientBookingRatingResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -17152,7 +35537,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["ClientBookingRescheduleResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -17410,11 +35795,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The conversation moved to reception handoff */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientChatConversationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -17471,11 +35859,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Messages on the requested page */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientChatMessagePageDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -17531,11 +35922,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The persisted message, public-safe projection */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientChatMessageDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -17654,7 +36048,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientChatConversationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -17710,11 +36106,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The operation after this transition, public-safe projection */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientChatOperationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -17770,11 +36169,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The operation after this transition, public-safe projection */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientChatOperationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -17830,11 +36232,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The operation after this transition, public-safe projection */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientChatOperationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -17888,19 +36293,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Paginated invoices with the full client outstanding balance */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        items: Record<string, never>[];
-                        /** @description Outstanding balance across all client invoices, in halalas */
-                        outstandingBalance: number;
-                        page: number;
-                        pageSize: number;
-                        total: number;
-                    };
+                    "application/json": components["schemas"]["ClientInvoiceListResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -17958,7 +36357,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientInvoiceDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -18024,7 +36425,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientInvoicePdfUrlDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -18095,12 +36498,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        items: Record<string, never>[];
-                        page: number;
-                        pageSize: number;
-                        total: number;
-                    };
+                    "application/json": components["schemas"]["ClientNotificationPageDto"];
                 };
             };
             /** @description Validation failed */
@@ -18159,7 +36557,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientNotificationFcmTokenDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -18328,7 +36728,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientNotificationUnreadCountDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -18514,7 +36916,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientBookingRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -18570,7 +36974,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientPackagePurchaseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -18627,7 +37033,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientPackagePurchaseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -18765,7 +37173,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientPaymentRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -19984,11 +38394,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Refund request created for staff review */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ClientRefundRequestResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -20046,7 +38459,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AiChatCompletionResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -20077,6 +38492,15 @@ export interface operations {
             };
             /** @description Unhandled server error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description The AI provider is unavailable; retry later */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20993,23 +39417,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        items?: {
-                            /**
-                             * @description Client selected payment at the center; independent of financial payment status
-                             * @example true
-                             */
-                            payAtClinic?: boolean;
-                        }[];
-                        meta?: {
-                            hasNextPage?: boolean;
-                            hasPreviousPage?: boolean;
-                            limit?: number;
-                            page?: number;
-                            total?: number;
-                            totalPages?: number;
-                        };
-                    };
+                    "application/json": components["schemas"]["PaginatedBookingRowsDto"];
                 };
             };
             /** @description Validation failed */
@@ -21069,20 +39477,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        clientId?: string;
-                        /** Format: date-time */
-                        createdAt?: string;
-                        /** Format: uuid */
-                        employeeId?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        /** Format: date-time */
-                        scheduledAt?: string;
-                        /** @example PENDING */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["CreatedBookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21141,26 +39536,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        clientId?: string;
-                        /** Format: date-time */
-                        createdAt?: string;
-                        durationMins?: number;
-                        /** Format: uuid */
-                        employeeId?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        /**
-                         * @description Client selected payment at the center; independent of financial payment status
-                         * @example true
-                         */
-                        payAtClinic?: boolean;
-                        /** Format: date-time */
-                        scheduledAt?: string;
-                        status?: string;
-                        zoomJoinUrl?: string | null;
-                    };
+                    "application/json": components["schemas"]["BookingRowDto"];
                 };
             };
             /** @description Validation failed */
@@ -21276,7 +39652,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_approveCancelBooking_v1: {
+    DashboardBookingsLifecycleController_approveCancelBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21298,13 +39674,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        autoRefund?: boolean;
-                        /** Format: uuid */
-                        id?: string;
-                        /** @example CANCELLED */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["ApprovedCancelBookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21354,7 +39724,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_cancelBooking_v1: {
+    DashboardBookingsLifecycleController_cancelBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21376,16 +39746,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        cancelledAt?: string | null;
-                        /** Format: uuid */
-                        id?: string;
-                        /** @example FULL */
-                        refundType?: string | null;
-                        /** @example CANCELLED */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["CancelledBookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21435,7 +39796,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_checkInBooking_v1: {
+    DashboardBookingsLifecycleController_checkInBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21453,14 +39814,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        checkedInAt?: string | null;
-                        /** Format: uuid */
-                        id?: string;
-                        /** @example CHECKED_IN */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21510,7 +39864,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_completeBooking_v1: {
+    DashboardBookingsLifecycleController_completeBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21532,14 +39886,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        completedAt?: string | null;
-                        /** Format: uuid */
-                        id?: string;
-                        /** @example COMPLETED */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21589,7 +39936,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_confirmBooking_v1: {
+    DashboardBookingsLifecycleController_confirmBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21607,12 +39954,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id?: string;
-                        /** @example CONFIRMED */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21662,7 +40004,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_noShowBooking_v1: {
+    DashboardBookingsLifecycleController_noShowBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21680,12 +40022,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id?: string;
-                        /** @example NO_SHOW */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21735,7 +40072,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_rejectCancelBooking_v1: {
+    DashboardBookingsLifecycleController_rejectCancelBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21757,12 +40094,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id?: string;
-                        /** @example CONFIRMED */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21812,7 +40144,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_rescheduleBooking_v1: {
+    DashboardBookingsLifecycleController_rescheduleBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21834,13 +40166,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id?: string;
-                        /** Format: date-time */
-                        scheduledAt?: string;
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -21890,7 +40216,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_restoreNoShowBooking_v1: {
+    DashboardBookingsLifecycleController_restoreNoShowBooking_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21912,16 +40238,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        checkedInAt?: string | null;
-                        /** Format: uuid */
-                        id?: string;
-                        /** Format: date-time */
-                        noShowAt?: string | null;
-                        /** @example CONFIRMED */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Booking is not in NO_SHOW, or credit bucket is full */
@@ -21971,7 +40288,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_getBookingStatusLog_v1: {
+    DashboardBookingsHistoryController_getBookingStatusLog_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -21989,17 +40306,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        changedBy?: string | null;
-                        /** Format: date-time */
-                        createdAt?: string;
-                        fromStatus?: string | null;
-                        /** Format: uuid */
-                        id?: string;
-                        reason?: string | null;
-                        toStatus?: string;
-                    }[];
+                    "application/json": components["schemas"]["BookingStatusLogEntryDto"][];
                 };
             };
             /** @description Validation failed */
@@ -22040,7 +40347,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_getBookingTimeline_v1: {
+    DashboardBookingsHistoryController_getBookingTimeline_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22058,25 +40365,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        actor?: string | null;
-                        /** @description Halalas */
-                        amount?: number | null;
-                        /** Format: date-time */
-                        at?: string;
-                        fromStatus?: string | null;
-                        id?: string;
-                        /** @enum {string} */
-                        kind?: "CREATED" | "STATUS_CHANGE" | "RESCHEDULE" | "PAYMENT" | "REFUND" | "ACTIVITY";
-                        meta?: {
-                            [key: string]: unknown;
-                        } | null;
-                        method?: string | null;
-                        paymentStatus?: string | null;
-                        reason?: string | null;
-                        refundStatus?: string | null;
-                        toStatus?: string | null;
-                    }[];
+                    "application/json": components["schemas"]["BookingTimelineEntryDto"][];
                 };
             };
             /** @description Validation failed */
@@ -22117,7 +40406,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_retryZoomMeeting_v1: {
+    DashboardBookingsLifecycleController_retryZoomMeeting_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22135,13 +40424,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id?: string;
-                        zoomJoinUrl?: string | null;
-                        zoomMeetingId?: string | null;
-                        zoomStartUrl?: string | null;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -22223,12 +40506,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        endTime?: string;
-                        /** Format: date-time */
-                        startTime?: string;
-                    }[];
+                    "application/json": components["schemas"]["BookingAvailableSlotDto"][];
                 };
             };
             /** @description Validation failed */
@@ -22269,7 +40547,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_transferCredit_v1: {
+    DashboardBookingsCreditsController_transferCredit_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22291,12 +40569,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        employeeId?: string;
-                        /** Format: uuid */
-                        id?: string;
-                    };
+                    "application/json": components["schemas"]["PackageCreditRecordDto"];
                 };
             };
             /** @description Target employee does not provide the service/duration, is inactive, or is the current owner */
@@ -22346,7 +40619,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_bookFromCredit_v1: {
+    DashboardBookingsCreditsController_bookFromCredit_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22365,16 +40638,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id?: string;
-                        /** Format: uuid */
-                        packageCreditId?: string;
-                        /** Format: date-time */
-                        scheduledAt?: string;
-                        /** @example CONFIRMED */
-                        status?: string;
-                    };
+                    "application/json": components["schemas"]["BookingRecordDto"];
                 };
             };
             /** @description Slot unavailable, missing credit selector, or past date */
@@ -22433,7 +40697,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_recordLateSession_v1: {
+    DashboardBookingsLateEntryController_recordLateSession_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22452,23 +40716,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        booking?: {
-                            [key: string]: unknown;
-                        };
-                        invoice?: {
-                            [key: string]: unknown;
-                        } | null;
-                        /** @enum {boolean} */
-                        isLateEntry?: true;
-                        /** Format: date-time */
-                        lateEntryRecordedAt?: string;
-                        lateEntryRecordedBy?: string;
-                        outstanding?: number;
-                        payment?: {
-                            [key: string]: unknown;
-                        } | null;
-                    };
+                    "application/json": components["schemas"]["LateEntryResultDto"];
                 };
             };
             /** @description Validation failed */
@@ -22509,7 +40757,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_getLateSessionContext_v1: {
+    DashboardBookingsLateEntryController_getLateSessionContext_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22565,7 +40813,7 @@ export interface operations {
             };
         };
     };
-    DashboardBookingsController_getMatchingCredits_v1: {
+    DashboardBookingsCreditsController_getMatchingCredits_v1: {
         parameters: {
             query: {
                 /** @description Client ID */
@@ -22591,16 +40839,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        creditId?: string;
-                        /** Format: uuid */
-                        purchaseId?: string;
-                        remaining?: number;
-                        reservedQuantity?: number;
-                        totalQuantity?: number;
-                        usedQuantity?: number;
-                    }[];
+                    "application/json": components["schemas"]["MatchingCreditDto"][];
                 };
             };
             /** @description Validation failed */
@@ -22656,16 +40895,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example 7 */
-                        completedToday?: number;
-                        /** @example 3 */
-                        pendingCount?: number;
-                        /** @example 1500 */
-                        revenueToday?: number;
-                        /** @example 12 */
-                        todayCount?: number;
-                    };
+                    "application/json": components["schemas"]["BookingsStatsResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -22706,13 +40936,17 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_listConversationsEndpoint_v1: {
+    DashboardCommsChatController_listConversationsEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Filter conversations by client UUID */
                 clientId?: string;
                 /** @description Filter conversations by employee UUID */
                 employeeId?: string;
+                /** @description Results per page */
+                limit?: number;
+                /** @description Page number (1-based) */
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -22725,7 +40959,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StaffChatConversationListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -22765,7 +41001,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_getConversationEndpoint_v1: {
+    DashboardCommsChatController_getConversationEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22782,7 +41018,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StaffChatConversationDetailDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -22811,6 +41049,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -22822,7 +41067,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_closeConversationEndpoint_v1: {
+    DashboardCommsChatController_closeConversationEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22839,7 +41084,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StaffChatConversationRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -22868,6 +41115,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -22879,7 +41133,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_listMessagesEndpoint_v1: {
+    DashboardCommsChatController_listMessagesEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Cursor (message UUID) for keyset pagination */
@@ -22901,7 +41155,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StaffChatMessageListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -22930,6 +41186,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -22941,7 +41204,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_sendStaffMessageEndpoint_v1: {
+    DashboardCommsChatController_sendStaffMessageEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -22962,7 +41225,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StaffChatMessageRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -22991,6 +41256,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -23002,7 +41274,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_listContactMessagesEndpoint_v1: {
+    DashboardCommsInboxController_listContactMessagesEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Filter by status */
@@ -23065,7 +41337,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_updateContactMessageStatusEndpoint_v1: {
+    DashboardCommsInboxController_updateContactMessageStatusEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -23137,7 +41409,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_listDeliveryLogs_v1: {
+    DashboardCommsChatController_listDeliveryLogs_v1: {
         parameters: {
             query?: {
                 /** @description Filter by delivery status */
@@ -23155,12 +41427,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Paginated delivery log */
+            /** @description Paginated delivery log, newest first */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaginatedNotificationDeliveryLogsDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23200,9 +41474,14 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_listEmailTemplatesEndpoint_v1: {
+    DashboardCommsEmailTemplatesController_listEmailTemplatesEndpoint_v1: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Results per page (1–200, default: 20) */
+                limit?: number;
+                /** @description Page number (1-based, default: 1) */
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -23214,7 +41493,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaginatedEmailTemplatesResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23254,7 +41535,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_createEmailTemplateEndpoint_v1: {
+    DashboardCommsEmailTemplatesController_createEmailTemplateEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -23272,7 +41553,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmailTemplateResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23301,6 +41584,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description A template with this slug already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -23312,7 +41602,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_getEmailTemplateEndpoint_v1: {
+    DashboardCommsEmailTemplatesController_getEmailTemplateEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -23324,12 +41614,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Email template details */
+            /** @description Email template details; the handler returns null (empty 200 body) when no row matches the id */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmailTemplateResponseDto"] | null;
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23369,7 +41661,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_updateEmailTemplateEndpoint_v1: {
+    DashboardCommsEmailTemplatesController_updateEmailTemplateEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -23390,7 +41682,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmailTemplateResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23419,6 +41713,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Email template not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -23430,7 +41731,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_previewEmailTemplateEndpoint_v1: {
+    DashboardCommsEmailTemplatesController_previewEmailTemplateEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -23451,7 +41752,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmailTemplatePreviewResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23480,6 +41783,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Email template not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -23491,7 +41801,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_listNotificationsEndpoint_v1: {
+    DashboardCommsInboxController_listNotificationsEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Return only unread notifications */
@@ -23554,7 +41864,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_markReadEndpoint_v1: {
+    DashboardCommsInboxController_markReadEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -23612,7 +41922,7 @@ export interface operations {
             };
         };
     };
-    DashboardCommsController_getUnreadCountEndpoint_v1: {
+    DashboardCommsInboxController_getUnreadCountEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -23682,7 +41992,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmailSettingsResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23735,12 +42047,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Updated OrganizationEmailConfig view */
+            /** @description Updated OrganizationEmailConfig view (no secrets) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmailSettingsResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23798,7 +42112,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmailSettingsTestResultDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23852,7 +42168,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SmsSettingsResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23905,12 +42223,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Updated OrganizationSmsConfig view */
+            /** @description Updated OrganizationSmsConfig view (no secrets) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SmsSettingsResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -23964,7 +42284,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SmsDeliveryListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24022,7 +42344,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SmsSettingsTestResultDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24088,11 +42412,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Cursor-paginated reception inbox */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationInboxResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24144,11 +42471,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Conversation detail */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24176,6 +42506,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -24204,11 +42541,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Conversation assigned to the target user */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24236,6 +42576,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Conversation or active dashboard user not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conversation cannot be assigned in its current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -24260,11 +42614,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Conversation claimed by the calling staff user */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24292,6 +42649,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conversation is no longer available to claim */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -24316,11 +42687,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Conversation closed */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24348,6 +42722,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conversation is already closed or changed state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -24377,11 +42765,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Cursor-paginated conversation messages */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationMessagesResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24409,6 +42800,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Conversation or message cursor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -24437,11 +42835,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Staff reply message */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationMessageResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24469,6 +42870,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Assigned conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -24497,11 +42905,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Messages marked read */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationReadResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24529,6 +42940,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Assigned conversation or owned message cursor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -24553,11 +42971,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Conversation released back to the assistant */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConversationResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -24585,6 +43006,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conversation is not staff-active or cannot be released */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -24884,7 +43319,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaymentCollectionResponseDto"];
+                };
             };
             /** @description Booking is historical, has no payable amount, has no client, method is ONLINE_CARD/COUPON, or invoice discount/payment tripwire */
             400: {
@@ -24950,7 +43387,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EnsuredInvoiceDto"];
+                };
             };
             /** @description Booking is historical, has no payable amount, or has no client */
             400: {
@@ -25019,7 +43458,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackagePurchaseListRowDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25068,7 +43509,7 @@ export interface operations {
                 status?: "active" | "inactive" | "expired";
                 /** @description Page number (1-based) */
                 page?: number;
-                /** @description Records per page (max 100) */
+                /** @description Results per page (max 100) */
                 limit?: number;
             };
             header?: never;
@@ -25082,7 +43523,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CouponListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25140,7 +43583,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CouponRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25197,7 +43642,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CouponRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25333,7 +43780,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CouponRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25400,7 +43849,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CouponRedemptionRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25455,6 +43906,10 @@ export interface operations {
                 toDate?: string;
                 /** @description Search by invoice number or client name */
                 search?: string;
+                /** @description Results per page */
+                limit?: number;
+                /** @description Page number (1-based) */
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -25467,7 +43922,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvoiceListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25525,7 +43982,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvoiceRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25582,7 +44041,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25652,7 +44113,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvoiceRecordDto"];
+                };
             };
             /** @description Invoice not eligible or invalid discount */
             400: {
@@ -25718,7 +44181,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvoicePdfUrlDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25784,7 +44249,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvoicePdfUrlDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25842,12 +44309,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Moyasar configuration or null if unconfigured */
+            /** @description Moyasar configuration or null if unconfigured (secret key is masked; ciphertext is never returned) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MoyasarConfigViewDto"] | null;
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25900,12 +44369,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Moyasar configuration saved (secrets encrypted at rest) */
+            /** @description Moyasar configuration saved (secrets encrypted at rest; never echoed back) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MoyasarConfigUpsertResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -25959,7 +44430,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MoyasarConfigTestResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -26017,7 +44490,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackagePurchaseSaleResponseDto"];
+                };
             };
             /** @description Invalid package state, client missing, or ONLINE_CARD method */
             400: {
@@ -26096,7 +44571,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackagePurchaseRefundResponseDto"];
+                };
             };
             /** @description Already refunded or refundAmount outside [0, amount charged (invoice total)] */
             400: {
@@ -26162,6 +44639,10 @@ export interface operations {
                 toDate?: string;
                 /** @description Search by client name or invoice number */
                 search?: string;
+                /** @description Results per page */
+                limit?: number;
+                /** @description Page number (1-based) */
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -26174,7 +44655,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaymentListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -26232,7 +44715,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaymentProcessResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -26289,7 +44774,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaymentDetailResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -26359,7 +44846,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaymentRecordDto"];
+                };
             };
             /** @description Payment is a card payment or amount exceeds balance */
             400: {
@@ -26429,7 +44918,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaymentRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -26499,7 +44990,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaymentRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -26583,7 +45076,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaymentRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -26638,47 +45133,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example 20 */
-                        completed?: number;
-                        /** @example 100000 */
-                        completedAmount?: number;
-                        /** @example 3 */
-                        failed?: number;
-                        /** @description Booknetic collections kept separate from operational finance */
-                        historical?: {
-                            /**
-                             * @description Integer halalas
-                             * @example 103353250
-                             */
-                            collectedAmount?: number;
-                            /** @example 3427 */
-                            collectedCount?: number;
-                            /**
-                             * @description Integer halalas
-                             * @example 1575000
-                             */
-                            reviewAmount?: number;
-                            /** @example 109 */
-                            reviewCount?: number;
-                        };
-                        /** @example 2 */
-                        pending?: number;
-                        /** @example 10000 */
-                        pendingAmount?: number;
-                        /** @example 1 */
-                        pendingVerification?: number;
-                        /** @example 5000 */
-                        pendingVerificationAmount?: number;
-                        /** @example 3 */
-                        refunded?: number;
-                        /** @example 10000 */
-                        refundedAmount?: number;
-                        /** @example 29 */
-                        total?: number;
-                        /** @example 125000 */
-                        totalAmount?: number;
-                    };
+                    "application/json": components["schemas"]["PaymentStatsResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -26734,12 +45189,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example create */
-                        action?: string;
-                        /** @example Booking */
-                        subject?: string;
-                    }[];
+                    "application/json": components["schemas"]["IdentityPermissionCatalogEntryDto"][];
                 };
             };
             /** @description Validation failed */
@@ -26795,17 +45245,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id?: string;
-                        isSystem?: boolean;
-                        name?: string;
-                        permissions?: {
-                            action?: string;
-                            subject?: string;
-                        }[];
-                        systemKey?: string | null;
-                    }[];
+                    "application/json": components["schemas"]["IdentityRoleDto"][];
                 };
             };
             /** @description Validation failed */
@@ -26865,13 +45305,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        createdAt?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        name?: string;
-                    };
+                    "application/json": components["schemas"]["IdentityRoleDto"];
                 };
             };
             /** @description Validation failed */
@@ -27132,17 +45566,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        createdAt?: string;
-                        /** Format: email */
-                        email?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        isActive?: boolean;
-                        name?: string;
-                        role?: string;
-                    };
+                    "application/json": components["schemas"]["IdentityUserRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -27339,17 +45763,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: email */
-                        email?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        isActive?: boolean;
-                        name?: string;
-                        role?: string;
-                        /** Format: date-time */
-                        updatedAt?: string;
-                    };
+                    "application/json": components["schemas"]["IdentityUserRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -27552,7 +45966,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["IdentityUserRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -27754,10 +46170,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        configured?: boolean;
-                        isActive?: boolean;
-                    };
+                    "application/json": components["schemas"]["ZoomConfigResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -27817,10 +46230,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        configured?: boolean;
-                        isActive?: boolean;
-                    };
+                    "application/json": components["schemas"]["ZoomConfigResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -27880,10 +46290,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        error?: string | null;
-                        ok?: boolean;
-                    };
+                    "application/json": components["schemas"]["ZoomTestResultDto"];
                 };
             };
             /** @description Validation failed */
@@ -28487,6 +46894,10 @@ export interface operations {
                 from?: string;
                 /** @description End of date range (ISO 8601) */
                 to?: string;
+                /** @description Results per page */
+                limit?: number;
+                /** @description Page number (1-based) */
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -28500,39 +46911,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        items?: {
-                            action?: string;
-                            /** Format: date-time */
-                            createdAt?: string;
-                            description?: string | null;
-                            /** Format: uuid */
-                            id?: string;
-                            ipAddress?: string | null;
-                            module?: string;
-                            /** Format: uuid */
-                            resourceId?: string | null;
-                            user?: {
-                                email?: string;
-                                firstName?: string | null;
-                                /** Format: uuid */
-                                id?: string;
-                                lastName?: string | null;
-                            } | null;
-                            userAgent?: string | null;
-                            userEmail?: string | null;
-                            /** Format: uuid */
-                            userId?: string | null;
-                        }[];
-                        meta?: {
-                            hasNextPage?: boolean;
-                            hasPreviousPage?: boolean;
-                            limit?: number;
-                            page?: number;
-                            total?: number;
-                            totalPages?: number;
-                        };
-                    };
+                    "application/json": components["schemas"]["OpsActivityLogListResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -28585,25 +46964,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Event reset to PENDING with attemptCount 0; the next outbox tick will publish it */
+            /** @description Event reset for publishing (status PENDING, or PENDING_V2 when the row is on the durable v2 lane) with attemptCount 0; the next outbox tick will publish it */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        attemptCount?: number;
-                        /** Format: date-time */
-                        createdAt?: string;
-                        eventType?: string;
-                        /** Format: date-time */
-                        failedAt?: string | null;
-                        failureReason?: string | null;
-                        /** Format: uuid */
-                        id?: string;
-                        /** @enum {string} */
-                        status?: "PENDING";
-                    };
+                    "application/json": components["schemas"]["OpsOutboxRetryResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -28678,19 +47045,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        items?: {
-                            attemptCount?: number;
-                            /** Format: date-time */
-                            createdAt?: string;
-                            eventType?: string;
-                            /** Format: date-time */
-                            failedAt?: string | null;
-                            failureReason?: string | null;
-                            /** Format: uuid */
-                            id?: string;
-                        }[];
-                    };
+                    "application/json": components["schemas"]["OpsOutboxFailedEventListResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -28750,7 +47105,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["OpsOverviewReportDto"] | components["schemas"]["OpsRevenueReportDto"] | components["schemas"]["OpsBookingsReportDto"] | components["schemas"]["OpsClientsReportDto"] | components["schemas"]["OpsPractitionersReportDto"] | components["schemas"]["OpsPractitionerDetailReportDto"] | components["schemas"]["OpsServicesReportDto"] | components["schemas"]["OpsRatingsReportDto"] | components["schemas"]["OpsActivityReportDto"];
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
@@ -28813,7 +47168,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OpsPackageSalesReportDto"] | components["schemas"]["OpsPackageOutstandingCreditReportDto"] | components["schemas"]["OpsPackageConsumptionReportDto"] | components["schemas"]["OpsRefundedPackagesEventsReportDto"] | components["schemas"]["OpsRefundedPackagesLegacyReportDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -28862,12 +47219,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Current booking settings */
+            /** @description Current booking settings: the persisted row, or the built-in defaults (no id/timestamps) when no global row exists */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BookingSettingsValuesDto"] | components["schemas"]["BookingSettingsRecordResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -28925,9 +47284,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BookingSettingsRecordResponseDto"];
+                };
             };
-            /** @description Validation failed */
+            /** @description The cancellation policy values are inconsistent or out of range */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -28973,9 +47334,9 @@ export interface operations {
                 /** @description Filter by active status */
                 isActive?: boolean;
                 /** @description Results per page */
-                limit?: unknown;
+                limit?: number;
                 /** @description Page number (1-based) */
-                page?: unknown;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -29313,7 +47674,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BranchEmployeeListEntryResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -29847,9 +48210,9 @@ export interface operations {
                 /** @description Search departments by name */
                 search?: string;
                 /** @description Results per page */
-                limit?: unknown;
+                limit?: number;
                 /** @description Page number (1-based) */
-                page?: unknown;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -29946,6 +48309,15 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Department with this Arabic name already exists */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30116,13 +48488,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Department updated */
+            /** @description Department updated; the row is re-read after the write, so a concurrent delete can answer an empty body */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DepartmentResponseDto"];
+                    "application/json": components["schemas"]["DepartmentResponseDto"] | null;
                 };
             };
             /** @description Validation failed */
@@ -30161,6 +48533,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Department with this Arabic name already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -30191,7 +48572,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HolidayRecordDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -30213,6 +48596,15 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Branch not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30249,7 +48641,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HolidayRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -30280,6 +48674,15 @@ export interface operations {
             };
             /** @description Branch not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description A holiday already exists for this branch and date */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30377,12 +48780,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Business hours saved */
+            /** @description Business hours saved; the branch schedule after the upsert */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrganizationHoursRecordDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -30448,7 +48853,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrganizationHoursRecordDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -30497,7 +48904,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_listIntakeFormsEndpoint_v1: {
+    DashboardOrganizationIntakeFormsController_listIntakeFormsEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Filter by active status */
@@ -30556,7 +48963,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_createIntakeFormEndpoint_v1: {
+    DashboardOrganizationIntakeFormsController_createIntakeFormEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -30616,7 +49023,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_getIntakeFormEndpoint_v1: {
+    DashboardOrganizationIntakeFormsController_getIntakeFormEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -30682,7 +49089,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_deleteIntakeFormEndpoint_v1: {
+    DashboardOrganizationIntakeFormsController_deleteIntakeFormEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -30746,7 +49153,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_updateIntakeFormEndpoint_v1: {
+    DashboardOrganizationIntakeFormsController_updateIntakeFormEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -30823,7 +49230,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_setIntakeFieldsEndpoint_v1: {
+    DashboardOrganizationIntakeFormsController_setIntakeFieldsEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -30900,7 +49307,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_getIntakeFormResponsesEndpoint_v1: {
+    DashboardOrganizationIntakeFormsController_getIntakeFormResponsesEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -30959,7 +49366,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_submitIntakeResponseEndpoint_v1: {
+    DashboardOrganizationIntakeFormsController_submitIntakeResponseEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -31036,12 +49443,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Package families and their grouped options */
+            /** @description Package families and their grouped options, with the sale VAT rate */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackageFamilyWithVatResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31094,12 +49503,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Package family created */
+            /** @description Package family created; returns the decorated family read */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackageFamilyResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31156,7 +49567,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackageFamilyResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31283,12 +49696,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Package family updated */
+            /** @description Package family updated; returns the decorated family read */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackageFamilyResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31328,7 +49743,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_listSessionPackagesEndpoint_v1: {
+    DashboardOrganizationPackagesController_listSessionPackagesEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Filter by active status */
@@ -31337,6 +49752,10 @@ export interface operations {
                 isPublic?: boolean;
                 /** @description Search by Arabic or English name (case-insensitive contains) */
                 search?: string;
+                /** @description Results per page */
+                limit?: number;
+                /** @description Page number (1-based) */
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -31344,12 +49763,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Paginated list of session packages */
+            /** @description Paginated list of session packages with their computed price */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaginatedPackagesDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31389,7 +49810,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_createSessionPackageEndpoint_v1: {
+    DashboardOrganizationPackagesController_createSessionPackageEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -31402,12 +49823,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Session package created */
+            /** @description Session package created (raw persisted row: legacy items, or grouped groups and items) */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackageLegacyWriteResponseDto"] | components["schemas"]["PackageGroupedWriteResponseDto"];
+                };
             };
             /** @description Validation failed (invalid items, missing employee-service link, or invalid discount) */
             400: {
@@ -31445,7 +49868,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_getSessionPackageEndpoint_v1: {
+    DashboardOrganizationPackagesController_getSessionPackageEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -31462,7 +49885,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackageDetailResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31509,7 +49934,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_archiveSessionPackageEndpoint_v1: {
+    DashboardOrganizationPackagesController_archiveSessionPackageEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -31573,7 +49998,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_updateSessionPackageEndpoint_v1: {
+    DashboardOrganizationPackagesController_updateSessionPackageEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -31589,12 +50014,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Session package updated */
+            /** @description Session package updated (raw persisted row: legacy items, or grouped groups and items) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PackageLegacyWriteResponseDto"] | components["schemas"]["PackageGroupedWriteResponseDto"];
+                };
             };
             /** @description Validation failed (invalid items or invalid discount) */
             400: {
@@ -31646,6 +50073,10 @@ export interface operations {
                 employeeId?: string;
                 /** @description Filter ratings by client UUID */
                 clientId?: string;
+                /** @description Results per page */
+                limit?: number;
+                /** @description Page number (1-based) */
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -31718,7 +50149,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrganizationRatingRecordResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31740,6 +50173,24 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Booking not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Rating already submitted for this booking */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -31779,7 +50230,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrganizationRatingVisibilityResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31808,6 +50261,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Rating not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -31819,7 +50281,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_listServicesEndpoint_v1: {
+    DashboardOrganizationServicesController_listServicesEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Filter by a branch where an active assigned practitioner works */
@@ -31842,6 +50304,10 @@ export interface operations {
                 categoryId?: string;
                 /** @description Search by name */
                 search?: string;
+                /** @description Results per page */
+                limit?: number;
+                /** @description Page number (1-based) */
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -31854,7 +50320,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaginatedServicesResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31894,7 +50362,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_createServiceEndpoint_v1: {
+    DashboardOrganizationServicesController_createServiceEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -31912,7 +50380,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceDetailResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -31941,6 +50411,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description A non-archived service with the same Arabic or English name already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -31952,7 +50429,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_getServiceEndpoint_v1: {
+    DashboardOrganizationServicesController_getServiceEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -31969,7 +50446,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceDetailResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32016,7 +50495,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_archiveServiceEndpoint_v1: {
+    DashboardOrganizationServicesController_archiveServiceEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32087,7 +50566,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_updateServiceEndpoint_v1: {
+    DashboardOrganizationServicesController_updateServiceEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32108,7 +50587,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceDetailResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32144,6 +50625,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Service was modified by someone else (expectedUpdatedAt mismatch) or the name is taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -32155,7 +50643,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_getServiceBookingTypesEndpoint_v1: {
+    DashboardOrganizationServicesController_getServiceBookingTypesEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32172,7 +50660,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceBookingConfigResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32219,7 +50709,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_setServiceBookingTypesEndpoint_v1: {
+    DashboardOrganizationServicesController_setServiceBookingTypesEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32240,7 +50730,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceBookingConfigResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32287,7 +50779,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_getDurationOptionsEndpoint_v1: {
+    DashboardOrganizationServicesController_getDurationOptionsEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32304,7 +50796,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceDurationOptionRecordDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32344,7 +50838,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_setDurationOptionsEndpoint_v1: {
+    DashboardOrganizationServicesController_setDurationOptionsEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32365,7 +50859,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceDurationOptionRecordDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32412,7 +50908,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_listServiceEmployeesEndpoint_v1: {
+    DashboardOrganizationServicesController_listServiceEmployeesEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32429,7 +50925,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceEmployeeAssignmentDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32458,6 +50956,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Service not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -32469,7 +50974,7 @@ export interface operations {
             };
         };
     };
-    DashboardOrganizationSettingsController_restoreServiceEndpoint_v1: {
+    DashboardOrganizationServicesController_restoreServiceEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32486,7 +50991,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ServiceRestoreResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32542,12 +51049,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Current organization settings */
+            /** @description Current organization settings, or null when no settings row exists yet */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrganizationSettingsResponseDto"] | null;
+                };
             };
             /** @description Validation failed */
             400: {
@@ -32605,9 +51114,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrganizationSettingsResponseDto"];
+                };
             };
-            /** @description Validation failed */
+            /** @description Bank transfer details are incomplete or invalid */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -32625,7 +51136,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
-            /** @description Action denied by permission policy */
+            /** @description Only a super-admin may change the VAT rate */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -32645,7 +51156,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_listClientsEndpoint_v1: {
+    DashboardPeopleClientsController_listClientsEndpoint_v1: {
         parameters: {
             query?: {
                 sortBy?: "name" | "createdAt" | "isActive";
@@ -32716,7 +51227,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_createClientEndpoint_v1: {
+    DashboardPeopleClientsController_createClientEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32776,7 +51287,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_getClientEndpoint_v1: {
+    DashboardPeopleClientsController_getClientEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32788,13 +51299,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Client record */
+            /** @description Client record (shape depends on the caller role) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ClientResponseDto"];
+                    "application/json": components["schemas"]["ClientResponseDto"] | components["schemas"]["EmployeeScopedClientResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -32842,7 +51353,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_deleteClientEndpoint_v1: {
+    DashboardPeopleClientsController_deleteClientEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32906,7 +51417,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_updateClientEndpoint_v1: {
+    DashboardPeopleClientsController_updateClientEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -32976,7 +51487,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_setClientActiveEndpoint_v1: {
+    DashboardPeopleClientsController_setClientActiveEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33046,7 +51557,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_listEmployeesEndpoint_v1: {
+    DashboardPeopleEmployeesController_listEmployeesEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Include historical inactive/archived references for staff recording */
@@ -33125,7 +51636,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_createEmployeeEndpoint_v1: {
+    DashboardPeopleEmployeesController_createEmployeeEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33138,13 +51649,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Employee created */
+            /** @description Employee created (raw employee row with branch and service links) */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployeeResponseDto"];
+                    "application/json": components["schemas"]["EmployeeWriteResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -33185,7 +51696,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_uploadAvatarEndpoint_v1: {
+    DashboardPeopleEmployeeAccountController_uploadAvatarEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33261,7 +51772,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_uploadPublicImageEndpoint_v1: {
+    DashboardPeopleEmployeeAccountController_uploadPublicImageEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33337,7 +51848,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_setEmployeeCustomPricingEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_setEmployeeCustomPricingEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33361,26 +51872,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example true */
-                        hasCustomPricing?: boolean;
-                        serviceTypes?: {
-                            /** @example 50 */
-                            baseDurationMins?: number;
-                            /** @example 25000 */
-                            basePrice?: number;
-                            /** @example IN_PERSON */
-                            deliveryType?: string;
-                            /** @example 60 */
-                            durationMins?: number;
-                            /** @example link-uuid:IN_PERSON */
-                            id?: string;
-                            /** @example true */
-                            isCustom?: boolean;
-                            /** @example 30000 */
-                            price?: number;
-                        }[];
-                    };
+                    "application/json": components["schemas"]["EmployeeCustomPricingResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -33428,7 +51920,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_getEmployeeEndpoint_v1: {
+    DashboardPeopleEmployeesController_getEmployeeEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33446,7 +51938,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployeeResponseDto"];
+                    "application/json": components["schemas"]["EmployeeDetailResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -33494,7 +51986,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_deleteEmployeeEndpoint_v1: {
+    DashboardPeopleEmployeesController_deleteEmployeeEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33558,7 +52050,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_updateEmployeeEndpoint_v1: {
+    DashboardPeopleEmployeesController_updateEmployeeEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33574,13 +52066,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Updated employee record */
+            /** @description Updated employee record (raw employee row with branch and service links) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployeeResponseDto"];
+                    "application/json": components["schemas"]["EmployeeWriteResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -33628,7 +52120,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_getEmployeeAccountEndpoint_v1: {
+    DashboardPeopleEmployeeAccountController_getEmployeeAccountEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33709,7 +52201,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_createEmployeeAccountEndpoint_v1: {
+    DashboardPeopleEmployeeAccountController_createEmployeeAccountEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33788,7 +52280,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_updateEmployeeAccountEndpoint_v1: {
+    DashboardPeopleEmployeeAccountController_updateEmployeeAccountEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33867,7 +52359,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_getAvailabilityEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_getAvailabilityEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33885,20 +52377,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        schedule?: {
-                            /** @example 1 */
-                            dayOfWeek?: number;
-                            /** @example 17:00 */
-                            endTime?: string;
-                            /** Format: uuid */
-                            id?: string;
-                            /** @example true */
-                            isActive?: boolean;
-                            /** @example 09:00 */
-                            startTime?: string;
-                        }[];
-                    };
+                    "application/json": components["schemas"]["EmployeeScheduleResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -33946,7 +52425,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_updateAvailabilityEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_updateAvailabilityEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -33968,27 +52447,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        exceptions?: {
-                            /** Format: date-time */
-                            endDate?: string;
-                            /** Format: uuid */
-                            id?: string;
-                            reason?: string | null;
-                            /** Format: date-time */
-                            startDate?: string;
-                        }[];
-                        windows?: {
-                            dayOfWeek?: number;
-                            /** @example 17:00 */
-                            endTime?: string;
-                            /** Format: uuid */
-                            id?: string;
-                            isActive?: boolean;
-                            /** @example 09:00 */
-                            startTime?: string;
-                        }[];
-                    };
+                    "application/json": components["schemas"]["EmployeeAvailabilityUpdateResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -34036,7 +52495,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_getEmployeeAvailableDaysEndpoint_v1: {
+    DashboardPeopleEmployeesController_getEmployeeAvailableDaysEndpoint_v1: {
         parameters: {
             query: {
                 /** @description IN_PERSON | ONLINE */
@@ -34108,7 +52567,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_getBreaksEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_getBreaksEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34126,18 +52585,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        breaks?: {
-                            /** @example 1 */
-                            dayOfWeek?: number;
-                            /** @example 14:00 */
-                            endTime?: string;
-                            /** Format: uuid */
-                            id?: string;
-                            /** @example 13:00 */
-                            startTime?: string;
-                        }[];
-                    };
+                    "application/json": components["schemas"]["EmployeeBreaksResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -34185,7 +52633,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_putBreaksEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_putBreaksEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34207,18 +52655,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        breaks?: {
-                            /** @example 1 */
-                            dayOfWeek?: number;
-                            /** @example 14:00 */
-                            endTime?: string;
-                            /** Format: uuid */
-                            id?: string;
-                            /** @example 13:00 */
-                            startTime?: string;
-                        }[];
-                    };
+                    "application/json": components["schemas"]["EmployeeBreaksResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -34266,7 +52703,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_listEmployeeExceptionsEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_listEmployeeExceptionsEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34284,18 +52721,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        employeeId?: string;
-                        /** Format: date-time */
-                        endDate?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        isStartTimeOnly?: boolean;
-                        reason?: string | null;
-                        /** Format: date-time */
-                        startDate?: string;
-                    }[];
+                    "application/json": components["schemas"]["EmployeeAvailabilityExceptionRecordDto"][];
                 };
             };
             /** @description Validation failed */
@@ -34343,7 +52769,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_createEmployeeExceptionEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_createEmployeeExceptionEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34365,18 +52791,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        employeeId?: string;
-                        /** Format: date-time */
-                        endDate?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        isStartTimeOnly?: boolean;
-                        reason?: string | null;
-                        /** Format: date-time */
-                        startDate?: string;
-                    };
+                    "application/json": components["schemas"]["EmployeeAvailabilityExceptionRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -34424,7 +52839,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_deleteEmployeeExceptionEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_deleteEmployeeExceptionEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34490,7 +52905,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_employeeOnboardingEndpoint_v1: {
+    DashboardPeopleEmployeesController_employeeOnboardingEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34506,13 +52921,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Onboarding step processed — returns updated employee */
+            /** @description Onboarding step processed — updated employee, or null if the row disappeared concurrently */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EmployeeResponseDto"];
+                    "application/json": components["schemas"]["EmployeeWriteResponseDto"] | (Record<string, never> | null);
                 };
             };
             /** @description Validation failed */
@@ -34560,7 +52975,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_listEmployeeRatingsEndpoint_v1: {
+    DashboardPeopleEmployeeAccountController_listEmployeeRatingsEndpoint_v1: {
         parameters: {
             query?: {
                 /** @description Results per page */
@@ -34583,32 +52998,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        items?: {
-                            comment?: string | null;
-                            /** Format: date-time */
-                            createdAt?: string;
-                            /** Format: uuid */
-                            employeeId?: string;
-                            /** Format: uuid */
-                            id?: string;
-                            isPublic?: boolean;
-                            /** @example 5 */
-                            score?: number;
-                        }[];
-                        meta?: {
-                            hasNextPage?: boolean;
-                            hasPreviousPage?: boolean;
-                            limit?: number;
-                            page?: number;
-                            total?: number;
-                            totalPages?: number;
-                        };
-                        /** @description Score counts across every rating for this employee */
-                        starCounts?: {
-                            [key: string]: number;
-                        };
-                    };
+                    "application/json": components["schemas"]["EmployeeRatingsResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -34656,7 +53046,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_listEmployeeServicesEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_listEmployeeServicesEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34674,27 +53064,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        employeeId?: string;
-                        /**
-                         * Format: uuid
-                         * @description EmployeeService link UUID
-                         */
-                        id?: string;
-                        service?: {
-                            /** Format: uuid */
-                            id?: string;
-                            /** @example true */
-                            isActive?: boolean;
-                            /** @example Family Therapy Session */
-                            name?: string;
-                            /** @example 300 */
-                            price?: number;
-                        } | null;
-                        /** Format: uuid */
-                        serviceId?: string;
-                    }[];
+                    "application/json": components["schemas"]["EmployeeAssignedServiceDto"][];
                 };
             };
             /** @description Validation failed */
@@ -34742,7 +53112,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_assignEmployeeServiceEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_assignEmployeeServiceEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34770,16 +53140,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        createdAt?: string;
-                        /** Format: uuid */
-                        employeeId?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        /** Format: uuid */
-                        serviceId?: string;
-                    };
+                    "application/json": components["schemas"]["EmployeeServiceRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -34827,7 +53188,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_removeEmployeeServiceEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_removeEmployeeServiceEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34893,7 +53254,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_updateEmployeeServiceEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_updateEmployeeServiceEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34912,7 +53273,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmployeeServiceRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -34959,7 +53322,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_setEmployeeDeliveryTypesEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_setEmployeeDeliveryTypesEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -34983,9 +53346,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        disabledDeliveryTypes?: ("IN_PERSON" | "ONLINE")[];
-                    };
+                    "application/json": components["schemas"]["EmployeeDeliveryTypesResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -35033,7 +53394,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_setEmployeeDurationsEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_setEmployeeDurationsEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35056,7 +53417,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmployeeEffectiveDurationGroupDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -35103,7 +53466,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_setEmployeeServiceOptionsEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_setEmployeeServiceOptionsEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35126,7 +53489,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EmployeeServiceOptionRecordDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -35173,7 +53538,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_setEmployeePricingModeEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_setEmployeePricingModeEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35197,9 +53562,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        useCustomPricing?: boolean;
-                    };
+                    "application/json": components["schemas"]["EmployeePricingModeResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -35247,7 +53610,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_getEmployeeServiceTypesEndpoint_v1: {
+    DashboardPeopleEmployeeServicesController_getEmployeeServiceTypesEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35267,31 +53630,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example in_person */
-                        bookingType?: string;
-                        /** @example 60 */
-                        duration?: number;
-                        durationOptions?: {
-                            /** @example 60 */
-                            durationMinutes?: number;
-                            /** Format: uuid */
-                            id?: string;
-                            isActive?: boolean;
-                            isDefault?: boolean;
-                            label?: string | null;
-                            /** @example 300 */
-                            price?: number;
-                        }[];
-                        /** Format: uuid */
-                        employeeServiceId?: string;
-                        /** @example link-uuid:IN_PERSON */
-                        id?: string;
-                        isActive?: boolean;
-                        /** @example 300 */
-                        price?: number;
-                        useCustomOptions?: boolean;
-                    }[];
+                    "application/json": components["schemas"]["EmployeeServiceTypeDto"][];
                 };
             };
             /** @description Validation failed */
@@ -35339,7 +53678,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_getEmployeeSlotsEndpoint_v1: {
+    DashboardPeopleEmployeesController_getEmployeeSlotsEndpoint_v1: {
         parameters: {
             query: {
                 /** @description Slot duration in minutes */
@@ -35364,18 +53703,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /**
-                         * @description HH:MM UTC
-                         * @example 09:30
-                         */
-                        endTime?: string;
-                        /**
-                         * @description HH:MM UTC
-                         * @example 09:00
-                         */
-                        startTime?: string;
-                    }[];
+                    "application/json": components["schemas"]["EmployeeSlotDto"][];
                 };
             };
             /** @description Validation failed */
@@ -35423,7 +53751,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_listVacationsEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_listVacationsEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35441,15 +53769,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: date-time */
-                        endDate?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        reason?: string | null;
-                        /** Format: date-time */
-                        startDate?: string;
-                    }[];
+                    "application/json": components["schemas"]["EmployeeAvailabilityExceptionRecordDto"][];
                 };
             };
             /** @description Validation failed */
@@ -35497,7 +53817,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_createVacationEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_createVacationEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35519,17 +53839,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        employeeId?: string;
-                        /** Format: date-time */
-                        endDate?: string;
-                        /** Format: uuid */
-                        id?: string;
-                        reason?: string | null;
-                        /** Format: date-time */
-                        startDate?: string;
-                    };
+                    "application/json": components["schemas"]["EmployeeAvailabilityExceptionRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -35577,7 +53887,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_deleteVacationEndpoint_v1: {
+    DashboardPeopleEmployeeScheduleController_deleteVacationEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35643,7 +53953,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_onboardEmployeeEndpoint_v1: {
+    DashboardPeopleEmployeesController_onboardEmployeeEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35662,13 +53972,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        employee?: components["schemas"]["EmployeeResponseDto"];
-                        /** @example Employee onboarded successfully */
-                        message?: string;
-                        /** @example true */
-                        success?: boolean;
-                    };
+                    "application/json": components["schemas"]["EmployeeOnboardResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -35709,7 +54013,7 @@ export interface operations {
             };
         };
     };
-    DashboardPeopleController_employeeStatsEndpoint_v1: {
+    DashboardPeopleEmployeesController_employeeStatsEndpoint_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -35779,7 +54083,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PlatformIntegrationListItemResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -35837,7 +54143,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PlatformIntegrationResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -35882,6 +54190,10 @@ export interface operations {
             query?: {
                 /** @description Filter by report status */
                 status?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+                /** @description Results per page */
+                limit?: number;
+                /** @description Page number (1-based) */
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -35894,7 +54206,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProblemReportListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -35952,7 +54266,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProblemReportResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -36013,7 +54329,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProblemReportResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -36062,10 +54380,13 @@ export interface operations {
     };
     DashboardProgramsController_list_v1: {
         parameters: {
-            query: {
-                status: string;
-                departmentId: string;
-                branchId: string;
+            query?: {
+                /** @description Filter by program lifecycle status */
+                status?: "DRAFT" | "OPEN" | "MIN_REACHED" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+                /** @description Filter by owning department */
+                departmentId?: string;
+                /** @description Filter by branch */
+                branchId?: string;
             };
             header?: never;
             path?: never;
@@ -36078,7 +54399,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProgramListItemResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -36136,7 +54459,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProgramWriteResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -36164,6 +54489,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Department, branch or supervisor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -36224,6 +54556,13 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
+            /** @description Program not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Unhandled server error */
             500: {
                 headers: {
@@ -36250,11 +54589,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Program identity and resulting lifecycle state */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProgramWriteResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -36282,6 +54624,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Program, department, branch or supervisor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -36427,11 +54776,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Client enrolled; the created booking id, its lifecycle status and any issued invoice */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProgramEnrollmentCreatedResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -36453,6 +54805,24 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Program or client not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Program is not open for enrollment, is full, or the client is already enrolled */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -36482,11 +54852,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Program identity and resulting lifecycle status */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProgramPublishResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -36514,6 +54887,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
+            };
+            /** @description Program not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unhandled server error */
             500: {
@@ -36541,11 +54921,80 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Program identity, resulting lifecycle status and start instant */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
+                content: {
+                    "application/json": components["schemas"]["ProgramScheduleResponseDto"];
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Action denied by permission policy */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Program not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
                 content?: never;
+            };
+            /** @description Unhandled server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    RefundsController_listRefunds_v1: {
+        parameters: {
+            query?: {
+                /** @description Filter by refund-request status */
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Refund requests, newest first (bounded to 100 rows) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRequestListItemDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -36585,30 +55034,6 @@ export interface operations {
             };
         };
     };
-    RefundsController_listRefunds_v1: {
-        parameters: {
-            query?: {
-                status?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: Record<string, never>[];
-                        total?: number;
-                    };
-                };
-            };
-        };
-    };
     RefundsController_approveRefund_v1: {
         parameters: {
             query?: never;
@@ -36622,12 +55047,58 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Approved refund result */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["RefundApprovalResponseDto"];
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Action denied by permission policy */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Refund request not found or not pending review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unhandled server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
         };
@@ -36645,12 +55116,58 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Denied refund result */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["RefundRequestRecordDto"];
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Action denied by permission policy */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Refund request not found or not pending review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unhandled server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
         };
@@ -36804,20 +55321,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @example ok */
-                        db?: string;
-                        /** @example a1b2c3d */
-                        gitSha?: string;
-                        /** @example ok */
-                        queue?: string;
-                        /** @example ok */
-                        redis?: string;
-                        /** @example ok */
-                        status?: string;
-                        /** @example 2.1.9 */
-                        version?: string;
-                    };
+                    "application/json": components["schemas"]["HealthCheckResultDto"];
+                };
+            };
+            /** @description Unhandled server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Application is shutting down */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
         };
@@ -36831,11 +55353,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Process is alive; build metadata included */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HealthLivenessResponseDto"];
+                };
+            };
+            /** @description Unhandled server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
             };
         };
     };
@@ -36853,7 +55387,27 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HealthCheckResultDto"];
+                };
+            };
+            /** @description Unhandled server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Application is shutting down */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
             };
         };
     };
@@ -37531,7 +56085,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileAuthTokenPairDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -37589,7 +56145,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileAuthRegisteredUserDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -37643,7 +56201,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileAuthEmailVerificationSentDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -37701,7 +56261,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileAuthLoginOtpSentDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -38240,7 +56802,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileClientBookingJoinDto"];
                 };
             };
             /** @description Validation failed */
@@ -38312,7 +56874,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileClientRatingResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -38384,7 +56946,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileClientRescheduleResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -38455,7 +57017,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PaginatedNotificationsResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -38513,7 +57077,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileFcmTokenRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -38682,7 +57248,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UnreadNotificationCountResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -38740,7 +57308,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileBookingRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -38796,7 +57366,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileClientPackagePurchaseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -38853,7 +57425,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileClientPackagePurchaseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -38912,7 +57486,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileClientPaymentListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -38984,7 +57560,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobilePaymentRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -39171,7 +57749,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileClientInvoiceDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -40372,7 +58952,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileEmployeeBookingListResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -40432,7 +59012,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileCreatedBookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -40491,7 +59071,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileEmployeeBookingRowDto"];
                 };
             };
             /** @description Validation failed */
@@ -40554,7 +59134,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileBookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -40617,7 +59197,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileBookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -40680,7 +59260,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileCancelledBookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -40739,7 +59319,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["MobileBookingRecordDto"];
                 };
             };
             /** @description Validation failed */
@@ -40798,16 +59378,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        bookingId?: string;
-                        durationMins?: number;
-                        /** @enum {string|null} */
-                        meetingStatus?: "PENDING" | "CREATED" | "FAILED" | "CANCELLED" | null;
-                        /** Format: date-time */
-                        scheduledAt?: string;
-                        startUrl?: string | null;
-                    };
+                    "application/json": components["schemas"]["MobileEmployeeMeetingStartDto"];
                 };
             };
             /** @description Validation failed */
@@ -41779,16 +60350,35 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Credentials accepted. Session credentials are set as the httpOnly cookies `client_access_token` and `client_refresh_token`; only the client id is returned in the body. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["PublicAuthClientSessionResponseDto"];
                 };
             };
             /** @description Validation failed */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Invalid credentials */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Too many attempts, try again later */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -41859,16 +60449,26 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Refresh credential rotated. New session credentials are set as the httpOnly cookies `client_access_token` and `client_refresh_token`; only the client id is returned in the body. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["PublicAuthClientSessionResponseDto"];
                 };
             };
             /** @description Validation failed */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or already-rotated refresh token */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -41900,16 +60500,26 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            /** @description Client account created. Session credentials are set as the httpOnly cookies `client_access_token` and `client_refresh_token`; only the client id is returned in the body. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["PublicAuthClientSessionResponseDto"];
                 };
             };
             /** @description Validation failed */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid OTP session token */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -41998,7 +60608,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicAvailabilitySlotDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42093,12 +60705,13 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Persisted intake response */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["PublicIntakeResponseDto"];
                 };
             };
             /** @description Validation failed (missing required field, unknown field, or invalid option) */
@@ -42190,7 +60803,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicBranchListItemDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42229,7 +60844,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicBranchDetailDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42268,7 +60885,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicBranchEmployeeDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42346,7 +60965,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicGuestChatConversationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42384,11 +61005,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Conversation after the reception handoff request */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicGuestChatConversationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42427,11 +61051,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Latest page of guest messages, newest first */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicGuestChatMessagePageDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42469,11 +61096,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The persisted guest message */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicGuestChatMessageDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42556,7 +61186,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicGuestChatConversationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42596,7 +61228,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicContactMessageDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42636,7 +61270,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublicEmployeeResponseDto"][];
+                    "application/json": components["schemas"]["PublicEmployeeProfileDto"][];
                 };
             };
             /** @description Validation failed */
@@ -42689,7 +61323,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicAvailabilitySlotDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42745,7 +61381,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicAvailabilityDayDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -42788,7 +61426,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublicEmployeeResponseDto"];
+                    "application/json": components["schemas"]["PublicEmployeeProfileDto"];
                 };
             };
             /** @description Validation failed */
@@ -42830,9 +61468,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Redirect to a freshly signed private image URL */
+            /** @description Redirect to a freshly signed private image URL; the image itself is served from that URL, never from this API */
             302: {
                 headers: {
+                    /** @description Always `no-store, max-age=0` */
+                    "Cache-Control"?: string;
+                    /**
+                     * @description Freshly signed private image URL (short-lived)
+                     * @example https://media.example.com/employees/portrait.jpg?sig=abc
+                     */
+                    Location?: string;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -42851,7 +61496,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
             };
             /** @description Unhandled server error */
             500: {
@@ -42956,20 +61603,42 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                /** @description Invoice UUID */
                 id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
+            /** @description Client-owned invoice with its payments. `pdfUrl` is the frozen receipt object key, never a presigned URL. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicInvoiceResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid client session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Invoice not found for this client */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -43004,10 +61673,21 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicInvoicePdfUrlDto"];
+                };
             };
             /** @description Validation failed */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid client session */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -43020,7 +61700,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
             };
             /** @description Unhandled server error */
             500: {
@@ -43442,12 +62124,84 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Booking-scoped invoice. `pdfUrl` is the frozen receipt object key, never a presigned URL. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["PublicBookingInvoiceResponseDto"];
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Action denied by permission policy */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Booking not found or has no invoice */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unhandled server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    PublicMeController_rescheduleBookingEndpoint_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRescheduleBookingDto"];
+            };
+        };
+        responses: {
+            /** @description Booking rescheduled; returns the client-safe booking projection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBookingRescheduleResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -43482,62 +62236,12 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-            /** @description Unhandled server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
                 content: {
                     "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
-        };
-    };
-    PublicMeController_rescheduleBookingEndpoint_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ClientRescheduleBookingDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-            /** @description Validation failed */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-            /** @description Missing or invalid authentication */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-            /** @description Action denied by permission policy */
-            403: {
+            /** @description Slot or client schedule conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -43764,11 +62468,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The conversation after the reception handoff request */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicClientChatConversationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -43790,6 +62497,24 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Conversation not owned by the authenticated client or not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Conversation cannot request reception in its current state */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -43825,11 +62550,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Messages on the requested page (newest first) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicClientChatMessagePageDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -43851,6 +62579,15 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Conversation not owned by the authenticated client or not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -43885,11 +62622,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The persisted message, public-safe projection */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicClientChatMessageDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -43911,6 +62651,15 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Conversation not owned by the authenticated client or not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -44008,7 +62757,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicClientChatConversationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44064,11 +62815,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The operation after this transition, public-safe projection */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicClientChatOperationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44090,6 +62844,15 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Operation not owned by the authenticated client or not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -44124,11 +62887,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The operation after this transition, public-safe projection */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicClientChatOperationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44150,6 +62916,15 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Operation not owned by the authenticated client or not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -44184,11 +62959,14 @@ export interface operations {
             };
         };
         responses: {
+            /** @description The operation after this transition, public-safe projection */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicClientChatOperationDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44210,6 +62988,15 @@ export interface operations {
             };
             /** @description Action denied by permission policy */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Operation not owned by the authenticated client or not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -44311,7 +63098,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileBookingRecordDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44367,7 +63156,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileClientPackagePurchaseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44424,7 +63215,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MobileClientPackagePurchaseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44557,12 +63350,13 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Short-lived OTP session token on successful verification */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["PublicOtpVerifyResponseDto"];
                 };
             };
             /** @description Validation failed */
@@ -44599,7 +63393,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicPackageFamilyWithVatResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44638,7 +63434,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicPackageFamilyWithVatResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44681,7 +63479,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicPackageResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44720,7 +63520,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicPackageResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44903,14 +63705,31 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Delivery acknowledged. An empty object `{}` means the payment was settled; `{ skipped: true, reason }` means the delivery was dropped-and-acked (malformed payload, bad signature, duplicate, non-terminal provider status, amount/currency mismatch, ...). */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        received?: boolean;
-                    };
+                    "application/json": components["schemas"]["PublicPaymentWebhookAckDto"];
+                };
+            };
+            /** @description Infrastructure failure; the provider should retry */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Webhook claim temporarily unavailable; the provider should retry */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
         };
@@ -44932,7 +63751,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicProgramsListResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -44970,7 +63791,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicProgramDetailResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -45074,14 +63897,44 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Refund request recorded as PENDING_REVIEW. No money moves on this route; staff review it from the dashboard. */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicRefundRequestResponseDto"];
+                };
             };
             /** @description Validation failed */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing or invalid client session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Invoice not found for this client */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description A refund request already exists for this invoice */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -45161,23 +64014,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        disabledDeliveryTypes?: ("IN_PERSON" | "ONLINE")[];
-                        options?: {
-                            currency?: string;
-                            /** @enum {string} */
-                            deliveryType?: "IN_PERSON" | "ONLINE";
-                            durationMins?: number;
-                            durationOptionId?: string;
-                            label?: string | null;
-                            price?: number;
-                        }[];
-                        /** @description Show option durations during appointment selection */
-                        showDuration?: boolean;
-                        /** @description Show option prices during appointment selection */
-                        showPrice?: boolean;
-                        useCustomPricing?: boolean;
-                    };
+                    "application/json": components["schemas"]["PublicPractitionerBookingOptionsDto"];
                 };
             };
             /** @description Validation failed */
@@ -45218,14 +64055,31 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Receipt acknowledged. An empty object `{}` means a delivery row was advanced; `{ skipped: true }` means the receipt was a duplicate, stale/out-of-order, or did not match the configured provider. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        received?: boolean;
-                    };
+                    "application/json": components["schemas"]["SmsWebhookDeliveryReceiptAckDto"];
+                };
+            };
+            /** @description Unsupported provider, missing request body, missing X-Signature header, no stored webhook secret, or configured-provider mismatch */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Signature verification, payload parsing or infrastructure failure; the provider should retry */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
                 };
             };
         };
@@ -45247,7 +64101,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicTestimonialResponseDto"][];
+                };
             };
             /** @description Validation failed */
             400: {
@@ -45280,6 +64136,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description The token was valid, unexpired and unused */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicVerifyEmailResponseDto"];
+                };
+            };
             /** @description Validation failed */
             400: {
                 headers: {

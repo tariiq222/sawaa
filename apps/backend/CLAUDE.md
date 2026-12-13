@@ -9,13 +9,14 @@ The backend is a **Modular Monolith** organized as **domain clusters**, each con
 ```
 src/
 ├── api/                      ← HTTP layer (thin controllers, audience-scoped)
-│   ├── dashboard/            ← Admin controllers — one per cluster
+│   ├── client/               ← Website client-portal controllers
+│   ├── dashboard/            ← Admin controllers
 │   ├── mobile/{client,employee}/
 │   └── public/               ← Unauthenticated (webhooks, healthcheck)
 ├── modules/                  ← Domain code (clusters of vertical slices)
-│   ├── ai/                   bookings/   comms/        content/
-│   ├── dashboard/            finance/    identity/     integrations/
-│   ├── media/                ops/        org-config/   org-experience/
+│   ├── ai/                   bookings/   comms/        dashboard/
+│   ├── finance/              identity/   integrations/ media/
+│   ├── ops/                  org-config/ org-experience/
 │   ├── people/               platform/
 ├── infrastructure/           ← Shared tech: database, cache, queue, mail, storage, ai, events
 ├── common/                   ← Guards, filters, interceptors, pipes, base events
@@ -28,17 +29,16 @@ src/
 | Cluster | Slices inside |
 |---|---|
 | `identity/` | login, logout, refresh-token, get-current-user, client-auth, otp, users, roles, casl |
-| `people/` | clients, employees, specialties |
-| `bookings/` | create-/cancel-/confirm-/check-in-/reschedule-/complete-/no-show-/expire-booking, check-availability, waitlist, walk-in, create-zoom-meeting, retry-zoom-meeting |
+| `people/` | clients, employees |
+| `bookings/` | create-/cancel-/confirm-/check-in-/reschedule-/complete-/no-show-/expire-booking, check-availability, create-zoom-meeting, retry-zoom-meeting |
 | `finance/` | payments, moyasar-api, moyasar-webhook, refunds, coupons, bank-transfer-upload |
 | `comms/` | notifications, fcm-tokens, email-templates, send-email, send-sms, send-push, org-sms-config, sms-dlr, contact-messages, chat |
 | `ai/` | chatbot RAG (streaming), knowledge-base, pgvector embeddings, semantic-search |
 | `media/` | uploads, MinIO presigned URLs |
 | `ops/` | health-check, cron-tasks (BullMQ), generate-report, log-activity |
-| `content/` | site-settings |
 | `org-config/` | branches, categories, departments, business-hours |
 | `org-experience/` | branding, intake-forms, ratings, services, org-settings |
-| `integrations/` | zoom (encrypted creds get/upsert/test), public branding |
+| `integrations/` | zoom (encrypted creds get/upsert/test) |
 | `platform/` | problem-reports |
 | `dashboard/` | get-dashboard-stats |
 
@@ -62,13 +62,13 @@ modules/bookings/create-booking/
 
 ### Controllers live in `src/api/`, not inside modules
 
-Controllers are grouped **by audience** (`dashboard/`, `mobile/client/`, `mobile/employee/`, `public/`), one file per cluster (`bookings.controller.ts`, `finance.controller.ts`). They:
+Controllers are grouped **by audience** (`dashboard/`, `mobile/client/`, `mobile/employee/`, `public/`). A cluster may use several controllers split by cohesive capability (for example `people-clients.controller.ts` and `people-employees.controller.ts`); keep route paths, guards, audit metadata and upload limits unchanged when splitting. Register each controller once in its owning module or an audience API module when it needs several clusters. They:
 
 1. Apply guards (`JwtGuard`, `CaslGuard`) and extract `@UserId()` where needed.
 2. Inject handlers from `src/modules/...` and call `handler.execute({ ...dto })`.
 3. Do **no business logic** — if you're writing an `if` for domain rules in a controller, it belongs in a handler.
 
-When adding an endpoint: add or extend the slice in `src/modules/<cluster>/<use-case>/`, then wire it in the matching `src/api/<audience>/<cluster>.controller.ts`.
+When adding an endpoint: add or extend the slice in `src/modules/<cluster>/<use-case>/`, then wire it in the matching controller under `src/api/<audience>/`. Extend the appropriate capability controller or split a large controller rather than enforcing one file per cluster.
 
 ### Infrastructure vs modules
 
@@ -91,7 +91,7 @@ When adding an endpoint: add or extend the slice in `src/modules/<cluster>/<use-
 npm run dev                          # Watch mode, :5200
 npm run typecheck                    # tsc --noEmit
 npm run test                         # Jest unit tests
-npm run test:cov                     # Coverage (thresholds: 65% branch, 70% fn, 85% line/stmt)
+npm run test:cov                     # Coverage (thresholds: 70% branch, 80% fn, 88% line/stmt)
 npm run test:e2e                     # E2E (test/jest-e2e.json)
 npx jest path/to/file.spec.ts        # Single test file
 npx jest -t "partial test name"      # By test name
@@ -99,6 +99,53 @@ npm run prisma:migrate               # Apply pending migrations (never `db push`
 npm run seed                         # Seed demo data
 npm run prisma:studio                # GUI
 npm run openapi:build-and-snapshot   # Rebuild openapi.json snapshot — commit alongside any endpoint change
+```
+
+## Test factories (MNT-25)
+
+New backend specs must build Prisma doubles and entity rows from
+[`test/factories/`](test/factories/index.ts). Do not add another ad-hoc
+`const prisma = { booking: { findFirst: jest.fn() } }` or a copy-pasted
+`mockBooking` literal. Existing specs are migrated only when touched.
+
+- **`createPrismaMock(config, extras?)`** — a typed `PrismaClient` double.
+  Only the models/operations you pass exist. Any other call throws
+  `unexpected Prisma call: <model>.<method>` (or `$queryRaw` / `$executeRaw`)
+  instead of silently resolving `undefined`, so an accidental dependency fails
+  the test. Method names are checked against the generated Prisma client; a
+  misspelt/nonexistent model or method name is a TypeScript error. Configured
+  values become `jest.fn().mockResolvedValue(value)`; pass a `jest.fn()`
+  yourself when a spec needs `mockResolvedValueOnce`, `mockImplementation`, or
+  call assertions. Unconfigured calls throw synchronously, so assert them with
+  `expect(() => ...).toThrow(...)`.
+- **`buildBooking(overrides?)`**, **`buildInvoice(overrides?)`**,
+  **`buildPayment(overrides?)`** — valid rows of the real Prisma types with
+  deterministic defaults. Amounts are `Prisma.Decimal` in integer halalas (the
+  schema contract), dates are fixed UTC instants, and every builder accepts a
+  `Partial<T>` override.
+
+```ts
+import { buildBooking, createPrismaMock } from '../../../../test/factories';
+
+const prisma = createPrismaMock({
+  booking: { findFirst: buildBooking({ id: 'bk-1', status: 'CONFIRMED' }) },
+  invoice: { findFirst: null },
+});
+prisma.booking.findFirst.mockResolvedValue(null); // typed Jest mock
+expect(() => prisma.booking.findMany()).toThrow('unexpected Prisma call: booking.findMany');
+```
+
+```ts
+import { Prisma } from '@prisma/client';
+import { buildInvoice } from '../../../../test/factories';
+
+const invoice = buildInvoice({ status: 'PAID', total: new Prisma.Decimal(15_000) });
+```
+
+```ts
+import { buildPayment } from '../../../../test/factories';
+
+const payment = buildPayment({ status: 'COMPLETED', method: 'CASH' });
 ```
 
 ## Comms cluster — SMS
@@ -128,7 +175,7 @@ npm run openapi:build-and-snapshot   # Rebuild openapi.json snapshot — commit 
 
 - **Zoom** (`modules/integrations/zoom/`) owns the encrypted-credentials lifecycle: get/upsert/test of `accountId`, `clientId`, `clientSecret`. Credentials are AES-256-GCM encrypted with `DEFAULT_ORG_ID` as AAD (single-tenant) — the `Get*` handler never returns ciphertext.
 - The bookings cluster (`bookings/create-zoom-meeting/`, `bookings/retry-zoom-meeting/`) **consumes** integrations via `ZoomMeetingService`. Never reach into Zoom credentials from a booking handler — go through the integrations slice.
-- Public branding read endpoints also live here (used by unauthenticated mobile/website surfaces).
+- Public branding read endpoints are not in this cluster: the slice is `modules/org-experience/branding/` and the controller is `src/api/public/branding.controller.ts`.
 
 ## Conventions that catch new contributors
 

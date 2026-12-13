@@ -7,7 +7,7 @@ import { Skeleton } from "@sawaa/ui"
 import { useRoleMutations } from "@/hooks/use-users"
 import { useAuth } from "@/components/providers/auth-provider"
 import { useLocale } from "@/components/locale-provider"
-import { STANDARD_ACTION_ORDER } from "@sawaa/shared/constants/permissions-catalog"
+import { PERMISSION_ACTIONS, PERMISSION_SUBJECTS, STANDARD_ACTION_ORDER } from "@sawaa/shared/constants/permissions-catalog"
 import { toast } from "sonner"
 import type { Role, Permission, RolePermissionPayload } from "@/lib/types/user"
 
@@ -35,8 +35,8 @@ export function PermissionMatrix({ role, allPermissions }: Props) {
   // Order columns by the canonical catalog order, then any extras alphabetically
   const allActions = Array.from(new Set(allPermissions.map((p) => p.action))).sort(
     (a, b) => {
-      const ai = STANDARD_ACTION_ORDER.indexOf(a as (typeof STANDARD_ACTION_ORDER)[number])
-      const bi = STANDARD_ACTION_ORDER.indexOf(b as (typeof STANDARD_ACTION_ORDER)[number])
+      const ai = STANDARD_ACTION_ORDER.findIndex((action) => action === a)
+      const bi = STANDARD_ACTION_ORDER.findIndex((action) => action === b)
       if (ai !== -1 && bi !== -1) return ai - bi
       if (ai !== -1) return -1
       if (bi !== -1) return 1
@@ -64,6 +64,10 @@ export function PermissionMatrix({ role, allPermissions }: Props) {
       subject: module,
       action,
     }, checked)
+    if (!nextPermissions) {
+      toast.error(t("users.roles.permError"))
+      return
+    }
 
     setPermsMut.mutate(
       { roleId: role.id, permissions: nextPermissions },
@@ -183,33 +187,40 @@ export function PermissionMatrix({ role, allPermissions }: Props) {
   )
 }
 
-function permissionResource(permission: Pick<Permission, "module" | "subject">): string {
+function permissionResource(permission: { module?: string; subject?: string }): string {
   return permission.subject ?? permission.module ?? ""
 }
 
 function buildNextPermissions(
   current: Permission[],
-  target: RolePermissionPayload,
+  target: { subject: string; action: string },
   checked: boolean,
-): RolePermissionPayload[] {
+): RolePermissionPayload[] | null {
+  const nextTarget = permissionPayload(target.subject, target.action)
+  if (!nextTarget) return null
   const byKey = new Map<string, RolePermissionPayload>()
   for (const permission of current) {
-    const subject = permissionResource(permission)
-    if (!subject) continue
-    byKey.set(`${subject}:${permission.action}`, {
-      subject,
-      action: permission.action,
-    })
+    const payload = permissionPayload(permissionResource(permission), permission.action)
+    // This endpoint replaces the whole list. Never omit an unrepresentable
+    // persisted grant or submit a partial list that could revoke access.
+    if (!payload) return null
+    byKey.set(`${payload.subject}:${payload.action}`, payload)
   }
 
   const key = `${target.subject}:${target.action}`
   if (checked) {
-    byKey.set(key, target)
+    byKey.set(key, nextTarget)
   } else {
     byKey.delete(key)
   }
 
   return Array.from(byKey.values())
+}
+
+function permissionPayload(subjectValue: string, actionValue: string): RolePermissionPayload | null {
+  const subject = PERMISSION_SUBJECTS.find((value) => value === subjectValue)
+  const action = PERMISSION_ACTIONS.find((value) => value === actionValue)
+  return subject && action ? { subject, action } : null
 }
 
 export function PermissionMatrixSkeleton() {

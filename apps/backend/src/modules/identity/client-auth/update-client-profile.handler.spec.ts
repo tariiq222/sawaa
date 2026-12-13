@@ -1,8 +1,11 @@
+import { createPrismaMock } from '../../../../test/factories';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../../../infrastructure/database';
+import { PrismaService, TransactionService } from '../../../infrastructure/database';
 import { UpdateClientProfileHandler } from './update-client-profile.handler';
+import { CLIENT_ACCOUNT_STORE } from '../../../common/contracts/client-account.contract';
+import { PgClientAccountStore } from '../../../modules/people/clients/client-account.store';
 import { GetMeHandler } from './get-me.handler';
 
 describe('UpdateClientProfileHandler', () => {
@@ -40,12 +43,7 @@ describe('UpdateClientProfileHandler', () => {
     createdAt: new Date('2026-01-01T00:00:00Z'),
   };
 
-  const mockPrisma = {
-    client: {
-      findFirst: jest.fn(),
-      update: jest.fn(),
-    },
-  };
+  const mockPrisma = createPrismaMock({ client: { findFirst: null, update: {} } });
 
   const mockGetMe = { execute: jest.fn() };
 
@@ -57,7 +55,9 @@ describe('UpdateClientProfileHandler', () => {
       providers: [
         UpdateClientProfileHandler,
         { provide: PrismaService, useValue: mockPrisma },
+        { provide: TransactionService, useValue: new TransactionService(mockPrisma as never) },
         { provide: GetMeHandler, useValue: mockGetMe },
+        { provide: CLIENT_ACCOUNT_STORE, useValue: new PgClientAccountStore() },
       ],
     }).compile();
 
@@ -85,6 +85,7 @@ describe('UpdateClientProfileHandler', () => {
 
     const result = await handler.execute('cl-1', { name: 'Sara Mohammed Otaibi' });
 
+    expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
     expect(mockPrisma.client.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'cl-1' },

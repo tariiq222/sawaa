@@ -77,7 +77,11 @@ export class ServiceAvailabilityWindowInputDto {
 
 export class BookingConfigInputDto {
   @ApiProperty({
-    description: 'Delivery channel for this service',
+    // The shared "DeliveryType" schema takes its description from whichever
+    // DTO carrying `enumName: 'DeliveryType'` is registered last, so module
+    // reordering can flip it (seen in MNT-19.3). This file is the last writer
+    // today; its text matches the other writers that use the neutral wording.
+    description: 'Delivery channel',
     enum: DeliveryType,
     enumName: 'DeliveryType',
     example: DeliveryType.IN_PERSON,

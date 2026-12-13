@@ -157,13 +157,19 @@ describeReal('Mobile email entry — real proof and identity boundaries', () => 
   });
 
   it('links a legacy null Client email only after proving the registered phone', async () => {
-    const f = await account({ clientEmail: null }); const p = await proof(f.email);
+    const f = await account({ clientEmail: null });
+    const pendingEmail = address();
+    const emailPromptResolvedAt = new Date('2026-01-02');
+    await prisma.client.update({ where: { id: f.client!.id }, data: { pendingEmail, emailPromptResolvedAt } });
+    const p = await proof(f.email);
     expect(p.next).toBe('verify_phone'); expect(p).not.toHaveProperty('phone');
     expect((await prisma.user.findUniqueOrThrow({ where: { id: f.user.id } })).emailVerifiedAt).toBeNull();
     await finish(await phoneChallenge(p, f.phone)).expect(200);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: f.user.id } })).emailVerifiedAt).not.toBeNull();
     const client = await prisma.client.findUniqueOrThrow({ where: { id: f.client!.id } });
     expect(client.email).toBe(f.email); expect(client.emailVerified).not.toBeNull();
+    expect(client.pendingEmail).toBe(pendingEmail);
+    expect(client.emailPromptResolvedAt).toEqual(emailPromptResolvedAt);
   });
 
   it('authenticates an already verified account once under concurrent email submissions', async () => {

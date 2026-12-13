@@ -27,9 +27,9 @@ export function UserRoleEditor({ user, roles, loading }: { user: User; roles: Ro
       showApiError(err, { fallback: t("auditStaff.roleSaveError"), t })
     }
   }
-  const customRoles = roles.filter((role) => !role.isSystem)
+  const customRoles: Pick<Role, "id" | "name">[] = roles.filter((role) => !role.isSystem)
   if (user.customRole && !customRoles.some((role) => role.id === user.customRole!.id)) {
-    customRoles.push({ ...user.customRole, isSystem: false, systemKey: null, permissions: [] })
+    customRoles.push(user.customRole)
   }
   return (
     <FormSection title={t("users.section.role")}>

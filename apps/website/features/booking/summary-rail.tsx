@@ -9,6 +9,9 @@ import { therapistDisplayName } from './therapist-name';
 export type SummaryScreen = 'branch' | 'service' | 'therapist' | 'slot';
 
 export interface SummarySelection {
+  /** Selection display only; checkout always shows the payable amount. */
+  showPrice?: boolean;
+  showDuration?: boolean;
   branch: PublicBranch | null;
   showBranch: boolean;
   service: Service | null;
@@ -83,11 +86,9 @@ function useSummaryRows(sel: SummarySelection) {
   // suppressed even if the page passes a resolvedPriceHalalas from a prior
   // selection.
   const finalPrice =
-    hasChoice && sel.resolvedPriceHalalas != null
-      ? sel.resolvedPriceHalalas
-      : hasChoice
-        ? resolved.price
-        : null;
+    sel.showPrice === false || !hasChoice
+      ? null
+      : sel.resolvedPriceHalalas ?? resolved.price;
 
   const rows: Array<{
     screen: SummaryScreen;
@@ -108,7 +109,7 @@ function useSummaryRows(sel: SummarySelection) {
   // a choice on the dedicated choice screen. Before that, only the chosen
   // service name renders on the service row.
   const serviceMeta: string[] = [];
-  if (hasChoice && resolved.durationMins) {
+  if (sel.showDuration !== false && hasChoice && resolved.durationMins) {
     serviceMeta.push(`${resolved.durationMins} ${isAr ? 'دقيقة' : 'min'}`);
   }
   if (hasChoice && resolved.deliveryType) {

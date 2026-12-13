@@ -1,56 +1,73 @@
-export interface PublicBranch {
-  id: string
-  nameAr: string
-  nameEn: string | null
-  city: string | null
-  addressAr: string | null
-  isMain: boolean
-}
+import type { components } from './generated/openapi'
 
-export interface PublicEmployee {
-  id: string
+type Schemas = components['schemas']
+
+/** `GET /api/v1/public/branches` row (`PublicBranchListItemDto`). */
+export type PublicBranch = Schemas['PublicBranchListItemDto']
+
+/** `GET /api/v1/public/employees(/ {key})` user projection (`PublicEmployeeSyntheticUserDto`). */
+export type PublicEmployeeSyntheticUser = Schemas['PublicEmployeeSyntheticUserDto']
+
+/**
+ * `GET /api/v1/public/employees` and `GET /api/v1/public/employees/{key}`
+ * (`PublicEmployeeProfileDto`).
+ *
+ * Derived from the documented profile, with one deliberate deviation: the
+ * snapshot documents the scalar display fields (`slug`, `nameAr`, `gender`,
+ * `ratingAverage`, …) as `Record<string, never> | null`
+ * because the DTO decorators omit their `type`. The handler emits real
+ * strings/numbers/enums, so those keys are re-typed locally below. The
+ * `public-directory.test.ts` key-set guard still covers the shape.
+ */
+export type PublicEmployee = Omit<
+  Schemas['PublicEmployeeProfileDto'],
+  | 'slug'
+  | 'nameAr'
+  | 'nameEn'
+  | 'title'
+  | 'specialty'
+  | 'specialtyAr'
+  | 'publicBioAr'
+  | 'publicBioEn'
+  | 'publicImageUrl'
+  | 'gender'
+  | 'ratingAverage'
+  | 'minServicePrice'
+> & {
+  /** Documented as untyped; the handler emits a string slug. */
   slug: string | null
+  /** Documented as untyped; the handler emits an Arabic name. */
   nameAr: string | null
+  /** Documented as untyped; the handler emits an English name. */
   nameEn: string | null
+  /** Documented as untyped; the handler emits a job title. */
   title: string | null
+  /** Documented as untyped; the handler emits a specialty. */
   specialty: string | null
+  /** Documented as untyped; the handler emits an Arabic specialty. */
   specialtyAr: string | null
+  /** Documented as untyped; the handler emits an Arabic bio. */
   publicBioAr: string | null
+  /** Documented as untyped; the handler emits an English bio. */
   publicBioEn: string | null
-  experience?: number | null
-  languages?: string[]
+  /** Documented as untyped; the handler emits an image URL. */
   publicImageUrl: string | null
+  /** Documented as untyped; free string so fixtures may pass any value. */
   gender: string | null
-  employmentType: string
+  /** Documented as untyped; the handler emits an average rating. */
   ratingAverage: number | null
-  ratingCount: number
-  minServicePrice: number | null
-  isAvailableToday: boolean
-  serviceIds: string[]
-  branchIds: string[]
-  isBookable: boolean
-  availableDaysOfWeek: number[]
+  /** The documented field is optional, but the directory always emits a price or null. */
+  minServicePrice: Required<Schemas['PublicEmployeeProfileDto']>['minServicePrice']
 }
 
-export type ContactMessageStatus = 'NEW' | 'READ' | 'REPLIED' | 'ARCHIVED'
+/** `ContactMessageResponseDto['status']` enum. */
+export type ContactMessageStatus = Schemas['ContactMessageResponseDto']['status']
 
-export interface ContactMessage {
-  id: string
-  name: string
-  phone: string | null
-  email: string | null
-  subject: string | null
-  body: string
-  status: ContactMessageStatus
-  createdAt: string
-  readAt: string | null
-  archivedAt: string | null
-}
+/**
+ * `GET /api/v1/dashboard/comms/contact-messages` row, as documented by
+ * `ContactMessageResponseDto` (full message entity).
+ */
+export type ContactMessage = Schemas['ContactMessageResponseDto']
 
-export interface CreateContactMessagePayload {
-  name: string
-  phone?: string
-  email?: string
-  subject?: string
-  body: string
-}
+/** Request body of `POST /api/v1/public/contact-messages` (`CreateContactMessageDto`). */
+export type CreateContactMessagePayload = Schemas['CreateContactMessageDto']

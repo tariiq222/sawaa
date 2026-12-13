@@ -1,8 +1,13 @@
 import type { StaffCancellationIntent } from '../../finance/cancellation-refund/staff-cancellation-refund';
 import type { ClientCancellationIntent } from '../../bookings/client/client-cancellation-policy';
 import type { Prisma } from '@prisma/client';
+import {
+  CLIENT_ENROLLED_CONSUMERS,
+  NOTIFICATION_INTENT_PAYLOAD_VERSION,
+  notificationSourceKey as captureSourceKey,
+} from '../../../common/notification-intent/capture.contract';
 
-export const NOTIFICATION_OUTBOX_PAYLOAD_VERSION = 1 as const;
+export const NOTIFICATION_OUTBOX_PAYLOAD_VERSION = NOTIFICATION_INTENT_PAYLOAD_VERSION;
 export const NOTIFICATION_OUTBOX_REMINDER_POLICY_VERSION = 1 as const;
 
 export const NOTIFICATION_OUTBOX_OUTCOME_REASONS = {
@@ -25,8 +30,8 @@ export const NOTIFICATION_OUTBOX_CONSUMERS = {
   BOOKING_CANCELLED_CLIENT: 'comms.booking-cancelled-client.v2',
   BOOKING_CANCELLED_STAFF: 'comms.booking-cancelled-staff.v2',
   BOOKING_REMINDER_CLIENT: 'comms.booking-reminder-client.v2',
-  CLIENT_ENROLLED_CLIENT: 'comms.client-enrolled-client.v2',
-  CLIENT_ENROLLED_STAFF: 'comms.client-enrolled-staff.v2',
+  CLIENT_ENROLLED_CLIENT: CLIENT_ENROLLED_CONSUMERS.CLIENT,
+  CLIENT_ENROLLED_STAFF: CLIENT_ENROLLED_CONSUMERS.STAFF,
   CONTACT_MESSAGE_STAFF: 'comms.contact-message-staff.v2',
 } as const;
 
@@ -181,9 +186,7 @@ export const notificationSourceKey = {
   reminder(bookingId: string, scheduledAt: Date | string, policyVersion: number): string {
     return `booking-reminder:${bookingId}:${new Date(scheduledAt).toISOString()}:v${policyVersion}`;
   },
-  clientEnrolled(clientId: string): string {
-    return `client-enrolled:${clientId}`;
-  },
+  clientEnrolled: captureSourceKey.clientEnrolled,
   contactMessage(contactMessageId: string): string {
     return `contact-message:${contactMessageId}`;
   },

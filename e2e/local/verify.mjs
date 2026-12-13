@@ -30,9 +30,10 @@ export async function verifyBooking(kind, status = 'CONFIRMED') {
     assert.equal(Number(b.price), f.priceHalalas);
     assert.equal(b.currency, 'SAR');
     assert.equal(b.status, status);
-    assert.equal(b.payAtClinic, !['payment', 'apple', 'reconcile', 'reconcileLate'].includes(kind));
+    const online = ['payment', 'apple', 'hosted', 'reconcile', 'reconcileLate'].includes(kind);
+    assert.equal(b.payAtClinic, !online);
     const invoices = await prisma.invoice.findMany({ where: { bookingId: b.id }, include: { payments: true } });
-    if (!['payment', 'apple', 'reconcile', 'reconcileLate'].includes(kind)) {
+    if (!online) {
       assert.equal(b.expiresAt, null);
       assert.equal(invoices.length, 0, 'Pay-at-clinic creation must not invent a paid invoice');
     } else {
@@ -88,10 +89,10 @@ export async function verifyNativePayment({ paymentId, invoiceId, bookingId, sta
 /**
  * Prove a website hosted-checkout attempt only through the isolated local database.
  * The hosted gateway reference is checked but never returned or written anywhere.
- * @param {{ bookingId: string; invoiceId: string; status?: 'PENDING' | 'COMPLETED'; kind?: 'reconcile' | 'reconcileLate' }} expected
+ * @param {{ bookingId: string; invoiceId: string; status?: 'PENDING' | 'COMPLETED'; kind?: 'hosted' | 'reconcile' | 'reconcileLate' }} expected
  */
-export async function verifyHostedPayment({ bookingId, invoiceId, status, kind = 'reconcile' }) {
-  assert.ok(['reconcile', 'reconcileLate'].includes(kind), 'Unsupported hosted client kind');
+export async function verifyHostedPayment({ bookingId, invoiceId, status, kind = 'hosted' }) {
+  assert.ok(['hosted', 'reconcile', 'reconcileLate'].includes(kind), 'Unsupported hosted client kind');
   assert.ok([bookingId, invoiceId].every(id => typeof id === 'string' && id.trim().length > 0),
     'Hosted checkout identifiers are required');
   const f = fixture();

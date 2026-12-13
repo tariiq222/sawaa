@@ -5,6 +5,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { checkRelay } from './webhook-proof.mjs';
 import { fixture } from './verify.mjs';
 
 const f = fixture();
@@ -27,6 +28,7 @@ const { webhookSecret } = crypt.decrypt(config.webhookSecretEnc, DEFAULT_ORG_ID)
 assert.ok(/^sk_test_[A-Za-z0-9]+$/.test(secretKey) && typeof webhookSecret === 'string');
 const auth = `Basic ${Buffer.from(`${secretKey}:`).toString('base64')}`;
 const path = `/moyasar/${randomBytes(24).toString('hex')}`;
+const marker = randomBytes(16).toString('hex');
 const receipt = { registeredId: null, deleted: false, deliveries: [] };
 function save() { writeFileSync(resolve(runDir, 'webhook-receipt.json'), JSON.stringify(receipt, null, 2), { mode: 0o600 }); }
 function equal(a, b) { const x = Buffer.from(a ?? ''); const y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); }
@@ -41,10 +43,14 @@ const server = createServer(async (req, res) => {
     }
     const raw = Buffer.concat(chunks).toString('utf8');
     const body = JSON.parse(raw);
-    if (typeof body.secret_token !== 'string' || !equal(body.secret_token, webhookSecret)) { res.writeHead(401).end(); return; }
-    const paymentId = body.data?.id;
-    if (typeof paymentId !== 'string') { res.writeHead(400).end(); return; }
-    const payment = await db.payment.findFirst({ where: { gatewayRef: paymentId }, include: { invoice: true } });
+    if (typeof body.secret_token !== 'string' || !equal(body.secret_token, webhookSecret)) { res.writeHead(401, { 'x-sawaa-relay': marker }).end(); return; }
+    // Native payments store the Moyasar payment id; website hosted checkout stores the
+    // hosted invoice id, which the backend reads from data.invoice_id or invoice_id.
+    const paymentId = typeof body.data?.id === 'string' ? body.data.id : null;
+    const candidates = [...new Set([body.data?.id, body.data?.invoice_id, body.invoice_id]
+      .filter(value => typeof value === 'string' && value.length > 0))];
+    if (!candidates.length) { res.writeHead(400).end(); return; }
+    const payment = await db.payment.findFirst({ where: { gatewayRef: { in: candidates } }, include: { invoice: true } });
     // Sandbox webhook subscriptions cover the account. Discard unrelated events
     // without persisting bodies; only this fixture's clients may reach our API.
     if (!payment || !Object.values(f.clients).some(c => c.id === payment.invoice.clientId)) { res.writeHead(200).end(); return; }
@@ -53,7 +59,8 @@ const server = createServer(async (req, res) => {
       signal: AbortSignal.timeout(20_000),
     });
     const result = await response.json();
-    receipt.deliveries.push({ paymentId, eventType: body.type, receivedAt: new Date().toISOString(),
+    receipt.deliveries.push({ paymentId, localPaymentId: payment.id, priorStatus: payment.status,
+      matchedBy: payment.gatewayRef === paymentId ? 'payment' : 'invoice', eventType: body.type, receivedAt: new Date().toISOString(),
       httpStatus: response.status, skipped: result.skipped === true, reason: result.reason ?? null });
     save(); res.writeHead(response.status).end();
   } catch { res.writeHead(503).end(); }
@@ -61,11 +68,12 @@ const server = createServer(async (req, res) => {
 let tunnel;
 let webhookId;
 let stop;
-const stopped = new Promise(ok => { stop = ok; });
+const shutdown = new AbortController();
+const stopped = new Promise(ok => { stop = () => { shutdown.abort(); ok(); }; });
 process.once('SIGINT', stop); process.once('SIGTERM', stop);
 try {
   await new Promise((ok, fail) => { server.once('error', fail); server.listen(55207, '127.0.0.1', ok); });
-  tunnel = spawn('cloudflared', ['tunnel', '--url', 'http://127.0.0.1:55207', '--no-autoupdate'], {
+  tunnel = spawn('cloudflared', ['tunnel', '--protocol', 'http2', '--url', 'http://127.0.0.1:55207', '--no-autoupdate'], {
     env: Object.fromEntries(['PATH','HOME','TMPDIR'].filter(k => process.env[k]).map(k => [k,process.env[k]])),
     stdio: ['ignore','pipe','pipe'],
   });
@@ -79,8 +87,11 @@ try {
     tunnel.once('error', err => { clearTimeout(timer); fail(err); });
     tunnel.once('exit', () => { clearTimeout(timer); fail(new Error('Webhook tunnel exited')); stop(); });
   });
+  const endpoint = { url: origin + path, marker };
+  await checkRelay(endpoint, { signal: shutdown.signal });
+  console.log('Public relay verified before Sandbox registration');
   // Keep the unique URL privately for recovery if registration has an ambiguous outcome.
-  writeFileSync(resolve(runDir, 'webhook-registration.private.json'), JSON.stringify({ url: origin + path }), { mode: 0o600 });
+  writeFileSync(resolve(runDir, 'webhook-registration.private.json'), JSON.stringify(endpoint), { mode: 0o600 });
   const response = await fetch('https://api.moyasar.com/v1/webhooks', {
     method: 'POST', headers: { Authorization: auth, 'Content-Type': 'application/json' },
     body: JSON.stringify({ http_method: 'post', url: origin + path, shared_secret: webhookSecret,

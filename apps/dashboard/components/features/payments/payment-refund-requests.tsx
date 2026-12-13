@@ -8,6 +8,24 @@ import { FormattedCurrency } from "@/components/features/shared/sar-symbol"
 import { useRefundReviewMutation } from "@/hooks/use-refund-review-mutations"
 import type { Payment, PaymentRefundRequest } from "@/lib/types/payment"
 
+/**
+ * `GET /dashboard/finance/payments/:id` returns `RefundRequest.amount` straight
+ * from Prisma as a `Decimal`, which serializes as a decimal STRING (e.g.
+ * `"2500"`). The manual-refund DTO declares `amount?: number` with `@IsInt()`,
+ * and production disables implicit conversion, so forwarding the raw string was
+ * rejected with 400 before any money moved. Convert once, at the boundary.
+ *
+ * The column stores integer halalas (`RefundRequest.amount @db.Decimal(12,2)`),
+ * so this only normalises the representation, never rescales the value.
+ */
+function refundAmountHalalas(amount: PaymentRefundRequest["amount"]): number | null {
+  // Check before converting so fractional halalas cannot be silently rounded.
+  if (typeof amount !== "number" && typeof amount !== "string") return null
+  if (!/^\d+(?:\.0+)?$/.test(String(amount))) return null
+  const value = Number(amount)
+  return Number.isSafeInteger(value) && value > 0 ? value : null
+}
+
 export function PaymentRefundRequests({ payment }: { payment: Payment }) {
   const { t } = useLocale()
   const { canDo } = useAuth()
@@ -30,18 +48,24 @@ function RefundRequestRow({ payment, request, canReview }: { payment: Payment; r
   const status = request.status === "PENDING_REVIEW" ? result ?? request.status : request.status
   const pending = status === "PENDING_REVIEW" && canReview
   const manual = payment.method !== "ONLINE_CARD"
+  const amount = refundAmountHalalas(request.amount)
   const reasonId = `refund-review-reason-${request.id}`
   const knownStatus = ["PENDING_REVIEW", "PROCESSING", "COMPLETED", "FAILED", "DENIED", "MANUAL_REVIEW"].includes(status)
 
   async function submit(action: "settle" | "approve" | "deny") {
     if (submitting.current || !pending || (action !== "approve" && !reason.trim()) || (action === "settle" && !returned)) return
+    const refundRequestId = request.id
+    const input: Parameters<typeof mutation.mutateAsync>[0] | null = action === "deny"
+      ? { action, refundRequestId, reason: reason.trim() }
+      : amount === null ? null
+        : action === "settle"
+          ? { action, refundRequestId, reason: reason.trim(), amount }
+          : { action, refundRequestId }
+    if (!input) return
     submitting.current = true
     setError(false)
     try {
-      const response = await mutation.mutateAsync(action === "settle"
-        ? { action, refundRequestId: request.id, reason: reason.trim(), amount: request.amount }
-        : action === "deny" ? { action, refundRequestId: request.id, reason: reason.trim() }
-        : { action, refundRequestId: request.id })
+      const response = await mutation.mutateAsync(input)
       setResult(response.status)
     } catch {
       setError(true)
@@ -50,7 +74,9 @@ function RefundRequestRow({ payment, request, canReview }: { payment: Payment; r
 
   return <div className="flex flex-col gap-3 rounded-lg border p-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <FormattedCurrency amount={request.amount} locale={locale} decimals={2} />
+      {amount === null
+        ? <p role="alert" className="text-sm text-error">{t("refund.review.invalidAmount")}</p>
+        : <FormattedCurrency amount={amount} locale={locale} decimals={2} />}
       <p role="status" className="text-sm">{t(`refund.review.status.${knownStatus ? status : "UNKNOWN"}`)}</p>
     </div>
     {request.reason && <p className="text-sm text-muted-foreground">{request.reason}</p>}
@@ -63,10 +89,10 @@ function RefundRequestRow({ payment, request, canReview }: { payment: Payment; r
       </label>}
       {error && <p role="alert" className="text-sm text-error">{t("refund.errorToast")}</p>}
       <div className="flex flex-wrap gap-2" aria-busy={mutation.isPending}>
-        {manual ? <Button type="button" disabled={mutation.isPending || !reason.trim() || !returned} onClick={() => void submit("settle")}>
+        {manual ? <Button type="button" disabled={amount === null || mutation.isPending || !reason.trim() || !returned} onClick={() => void submit("settle")}>
           {t("refund.review.recordReturn")}
         </Button> : <>
-          <Button type="button" disabled={mutation.isPending} onClick={() => void submit("approve")}>{t("refund.review.approve")}</Button>
+          <Button type="button" disabled={amount === null || mutation.isPending} onClick={() => void submit("approve")}>{t("refund.review.approve")}</Button>
           <Button type="button" variant="outline" disabled={mutation.isPending || !reason.trim()} onClick={() => void submit("deny")}>{t("refund.review.deny")}</Button>
         </>}
       </div>

@@ -1,15 +1,27 @@
 import { Test } from '@nestjs/testing';
 import { UnauthorizedException } from '@nestjs/common';
 import { OtpPurpose, OtpChannel } from '@prisma/client';
-import { PrismaService, RlsTransactionService } from '../../../../infrastructure/database';
+import { PrismaService, TransactionService } from '../../../../infrastructure/database';
 import { OtpSessionService } from '../../otp/otp-session.service';
 import { PasswordService } from '../../shared/password.service';
 import { PasswordHistoryService } from '../shared/password-history.service';
 import { ResetPasswordHandler } from './reset-password.handler';
+import { PgClientAccountStore } from '../../../people/clients/client-account.store';
+import { createPrismaMock } from '../../../../../test/factories';
+import { CLIENT_ACCOUNT_STORE } from '../../../../common/contracts/client-account.contract';
 
 jest.mock('bcryptjs', () => ({
   compare: jest.fn(),
 }));
+
+const accounts = {
+  lockForAuth: jest.fn(),
+  setPasswordHash: jest.fn(),
+  bumpTokenVersion: jest.fn(),
+  markCurrentEmailVerified: jest.fn(),
+  markPhoneVerified: jest.fn(),
+  clearFailedLogin: jest.fn(),
+};
 
 describe('ResetPasswordHandler', () => {
   let handler: ResetPasswordHandler;
@@ -20,24 +32,24 @@ describe('ResetPasswordHandler', () => {
 
   function setClient(client: Record<string, unknown> | null) {
     if (client) {
-      for (const [key, value] of Object.entries({ isActive: true, deletedAt: null, userId: null, email: 'a@b.com', phone: '+966501234567' })) {
+      for (const [key, value] of Object.entries({ isActive: true, deletedAt: null, userId: null, email: 'a@b.com', emailVerified: new Date('2026-01-01'), phone: '+966501234567' })) {
         if (!(key in client)) client[key] = value;
       }
     }
     prisma.client.findFirst.mockResolvedValue(client);
     prisma.client.findUnique.mockResolvedValue(client);
     prisma.client.findMany.mockResolvedValue(client ? [client] : []);
+    accounts.lockForAuth.mockResolvedValue(client);
   }
 
   beforeEach(async () => {
-    prisma = {
-      client: { findFirst: jest.fn(), findUnique: jest.fn(), findMany: jest.fn().mockResolvedValue([]), update: jest.fn() },
-      user: { findMany: jest.fn().mockResolvedValue([]) },
-      $queryRaw: jest.fn().mockResolvedValue([]),
-      $transaction: jest.fn(async (cb) => await cb(prisma)),
-      usedOtpSession: { create: jest.fn() },
-      clientRefreshToken: { updateMany: jest.fn() },
-    };
+    jest.resetAllMocks();
+    prisma = createPrismaMock({
+      client: { findFirst: null, findUnique: null, findMany: [], update: {} },
+      user: { findMany: [] },
+      usedOtpSession: { create: {} },
+      clientRefreshToken: { updateMany: { count: 0 } },
+    }, { $queryRaw: [] });
     otpSession = { verifySession: jest.fn() };
     passwords = { hash: jest.fn() };
     passwordHistory = { assertNotReused: jest.fn(), record: jest.fn() };
@@ -46,10 +58,11 @@ describe('ResetPasswordHandler', () => {
       providers: [
         ResetPasswordHandler,
         { provide: PrismaService, useValue: prisma },
-        { provide: RlsTransactionService, useValue: { withTransaction: jest.fn((cb: any) => cb(prisma)) } },
+        { provide: TransactionService, useValue: { withTransaction: jest.fn((cb: any) => cb(prisma)) } },
         { provide: OtpSessionService, useValue: otpSession },
         { provide: PasswordService, useValue: passwords },
         { provide: PasswordHistoryService, useValue: passwordHistory },
+        { provide: CLIENT_ACCOUNT_STORE, useValue: accounts },
       ],
     }).compile();
 
@@ -93,13 +106,15 @@ describe('ResetPasswordHandler', () => {
     setClient({ id: 'c1', passwordHash: 'old' });
     passwords.hash.mockResolvedValue('newHash');
     prisma.usedOtpSession.create.mockResolvedValue({});
-    prisma.client.update.mockResolvedValue({});
     prisma.clientRefreshToken.updateMany.mockResolvedValue({ count: 2 });
 
     await handler.execute({ sessionToken: 't', newPassword: 'p' });
     expect(passwordHistory.assertNotReused).toHaveBeenCalledWith('c1', expect.any(String), 'p', 'old');
     expect(passwords.hash).toHaveBeenCalledWith('p');
-    expect(prisma.client.update).toHaveBeenCalledWith({ where: { id: 'c1' }, data: { passwordHash: 'newHash', emailVerified: expect.any(Date), loginAttempts: 0, lockoutUntil: null, tokenVersion: { increment: 1 } } });
+    expect(accounts.setPasswordHash).toHaveBeenCalledWith(expect.anything(), 'c1', 'newHash');
+    expect(accounts.bumpTokenVersion).toHaveBeenCalledWith(expect.anything(), 'c1');
+    expect(accounts.markCurrentEmailVerified).toHaveBeenCalledWith(expect.anything(), 'c1', expect.any(Date));
+    expect(accounts.clearFailedLogin).toHaveBeenCalledWith(expect.anything(), 'c1');
     expect(passwordHistory.record).toHaveBeenCalledWith(prisma, 'c1', expect.any(String), 'newHash');
     expect(prisma.clientRefreshToken.updateMany).toHaveBeenCalledWith({ where: { clientId: 'c1', revokedAt: null }, data: { revokedAt: expect.any(Date) } });
   });
@@ -134,9 +149,22 @@ describe('ResetPasswordHandler', () => {
     setClient(client);
     passwords.hash.mockResolvedValue('created-password-hash');
     prisma.usedOtpSession.create.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('duplicate jti'));
-    prisma.client.update.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => {
-      Object.assign(client, data, { tokenVersion: (client.tokenVersion as number) + 1 });
-      return client;
+    accounts.setPasswordHash.mockImplementation(async (_tx: unknown, id: string, hash: string) => {
+      client.passwordHash = hash;
+    });
+    accounts.bumpTokenVersion.mockImplementation(async () => {
+      client.tokenVersion = (client.tokenVersion as number) + 1;
+      return client.tokenVersion as number;
+    });
+    accounts.markCurrentEmailVerified.mockImplementation(async (_tx: unknown, id: string, verifiedAt: Date) => {
+      client.emailVerified = verifiedAt;
+    });
+    accounts.markPhoneVerified.mockImplementation(async (_tx: unknown, id: string, verifiedAt: Date) => {
+      client.phoneVerified = verifiedAt;
+    });
+    accounts.clearFailedLogin.mockImplementation(async () => {
+      client.loginAttempts = 0;
+      client.lockoutUntil = null;
     });
     prisma.clientRefreshToken.updateMany.mockResolvedValue({ count: 1 });
 
@@ -152,7 +180,7 @@ describe('ResetPasswordHandler', () => {
     expect(passwordHistory.assertNotReused).toHaveBeenNthCalledWith(1, 'passwordless-client', expect.any(String), 'NewPassword123', null);
 
     await expect(handler.execute({ sessionToken: 'proof', newPassword: 'AnotherPassword123' })).rejects.toThrow('Session already used');
-    expect(prisma.client.update).toHaveBeenCalledTimes(1);
+    expect(accounts.setPasswordHash).toHaveBeenCalledTimes(1);
     expect(passwordHistory.record).toHaveBeenCalledTimes(1);
     expect(prisma.clientRefreshToken.updateMany).toHaveBeenCalledTimes(1);
   });
@@ -189,9 +217,8 @@ describe('ResetPasswordHandler', () => {
     prisma.clientRefreshToken.updateMany.mockResolvedValue({ count: 0 });
 
     await handler.execute({ sessionToken: 't', newPassword: 'p' });
-    const updateArg = prisma.client.update.mock.calls[0][0];
-    expect(updateArg.data.passwordHash).toBe('newHash');
-    expect(updateArg.data.tokenVersion).toEqual({ increment: 1 });
+    expect(accounts.setPasswordHash).toHaveBeenCalledWith(expect.anything(), 'c1', 'newHash');
+    expect(accounts.bumpTokenVersion).toHaveBeenCalledWith(expect.anything(), 'c1');
   });
 });
 
@@ -210,36 +237,40 @@ describe('ResetPasswordHandler email identity resolution', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     users = [{ id: 'u1', email: 'Customer@Example.com', phone: '+966501234567', role: 'CLIENT',
       isSuperAdmin: false, isActive: true, emailVerifiedAt: verified }];
     clients = [{ id: 'c1', userId: 'u1', email: null, phone: '+966501234567', passwordHash: null,
       isActive: true, deletedAt: null, emailVerified: null, phoneVerified: verified, tokenVersion: 2 }];
     update = jest.fn(async ({ where, data }) => {
       const client = clients.find(row => matches(row, where));
-      Object.assign(client, data);
+      for (const [key, value] of Object.entries(data)) {
+        client[key] = value && typeof value === 'object' && 'increment' in value
+          ? client[key] + (value as { increment: number }).increment : value;
+      }
       return client;
     });
-    const prisma = {
+    const prisma = createPrismaMock({
       client: {
-        findFirst: async ({ where }: any) => clients.find(row => matches(row, where)) ?? null,
-        findUnique: async ({ where }: any) => clients.find(row => matches(row, where)) ?? null,
-        findMany: async ({ where }: any) => clients.filter(row => matches(row, where)),
+        findFirst: jest.fn(async ({ where }: any) => clients.find(row => matches(row, where)) ?? null),
+        findUnique: jest.fn(async ({ where }: any) => clients.find(row => matches(row, where)) ?? null),
+        findMany: jest.fn(async ({ where }: any) => clients.filter(row => matches(row, where))),
         update,
       },
       user: {
-        findMany: async ({ where }: any) => users.filter(row => matches(row, where)),
-        findUnique: async ({ where }: any) => users.find(row => matches(row, where)) ?? null,
+        findMany: jest.fn(async ({ where }: any) => users.filter(row => matches(row, where))),
+        findUnique: jest.fn(async ({ where }: any) => users.find(row => matches(row, where)) ?? null),
       },
-      $queryRaw: async () => [],
-      usedOtpSession: { create: async () => ({}) },
-      clientRefreshToken: { updateMany: async () => ({ count: 1 }) },
-    };
+      usedOtpSession: { create: {} },
+      clientRefreshToken: { updateMany: { count: 1 } },
+    }, { $queryRaw: [] });
     hashPassword = jest.fn().mockResolvedValue('new-password-hash');
     handler = new ResetPasswordHandler(prisma as any, { withTransaction: (callback: any) => callback(prisma) } as any,
       { verifySession: () => ({ purpose: OtpPurpose.CLIENT_PASSWORD_RESET, channel: OtpChannel.EMAIL,
         identifier: 'customer@example.com', jti: 'email-proof', exp: Math.floor(Date.now() / 1000) + 3600 }) } as any,
       { hash: hashPassword } as any,
-      { assertNotReused: async () => undefined, record: async () => undefined } as any);
+      { assertNotReused: async () => undefined, record: async () => undefined } as any,
+      new PgClientAccountStore());
   });
 
   it('uses the already verified User email without attaching or verifying a null Client email', async () => {
@@ -327,5 +358,44 @@ describe('ResetPasswordHandler email identity resolution', () => {
     arrange();
     await expect(handler.execute({ sessionToken: 'email-proof', newPassword: 'NewPassword123' })).rejects.toThrow(UnauthorizedException);
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('ResetPasswordHandler preserves a pending email change', () => {
+  it('re-verifies only the current email and leaves the pending address and prompt untouched', async () => {
+    const promptAt = new Date('2026-01-02');
+    const row = {
+      id: 'pending-client', userId: null, email: 'current@example.test', emailVerified: new Date('2026-01-01'),
+      phone: null, phoneVerified: null, passwordHash: 'old', tokenVersion: 2, isActive: true,
+      deletedAt: null, loginAttempts: 2, lockoutUntil: null, lastLoginAt: null,
+      pendingEmail: 'next@example.test', emailPromptResolvedAt: promptAt,
+    };
+    const prisma = createPrismaMock({
+      client: {
+        findMany: [row], findUnique: row,
+        update: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+          for (const [key, value] of Object.entries(data)) {
+            (row as Record<string, unknown>)[key] = typeof value === 'object' && value !== null && 'increment' in value
+              ? Number((row as Record<string, unknown>)[key]) + (value as { increment: number }).increment : value;
+          }
+          return row;
+        }),
+      },
+      user: { findMany: [] }, usedOtpSession: { create: {} }, clientRefreshToken: { updateMany: { count: 1 } },
+    }, { $queryRaw: [] });
+    const handler = new ResetPasswordHandler(prisma as never, new TransactionService(prisma as never),
+      { verifySession: () => ({ purpose: OtpPurpose.CLIENT_PASSWORD_RESET, channel: OtpChannel.EMAIL,
+        identifier: row.email, jti: 'pending-reset' }) } as never,
+      { hash: async () => 'new' } as never,
+      { assertNotReused: async () => undefined, record: async () => undefined } as never,
+      new PgClientAccountStore());
+    await handler.execute({ sessionToken: 'proof', newPassword: 'NewPassword123' });
+    expect(row.pendingEmail).toBe('next@example.test');
+    expect(row.emailPromptResolvedAt).toEqual(promptAt);
+    expect(row.email).toBe('current@example.test');
+    expect(row.emailVerified.getTime()).toBeGreaterThan(promptAt.getTime());
+    expect(row.tokenVersion).toBe(3);
+    expect(row.passwordHash).toBe('new');
   });
 });

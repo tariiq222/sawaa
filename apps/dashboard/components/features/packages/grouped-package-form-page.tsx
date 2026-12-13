@@ -24,9 +24,9 @@ import { buildGroupedPackagePayload, packageSubmitIssues } from "@/lib/package-g
 import { collectPackageErrorPaths, focusPackageError } from "@/lib/package-validation"
 import { packageEditPath } from "@/lib/package-editor-navigation"
 import { packageErrorTranslationKey, showPackageApiError } from "@/lib/package-errors"
-import type { SessionPackage } from "@/lib/types/package"
+import type { PackageEditorEntity } from "@/lib/types/package"
 
-type Props = { mode: "create"; packageId?: never; initialPackage?: null } | { mode: "edit"; packageId: string; initialPackage?: SessionPackage | null }
+type Props = { mode: "create"; packageId?: never; initialPackage?: null } | { mode: "edit"; packageId: string; initialPackage?: PackageEditorEntity | null }
 type Step = 1 | 2 | 3 | 4
 const GROUPED_STEP_LABELS = ["packages.grouped.details.title", "packages.grouped.steps.groups", "packages.grouped.pricing.title", "packages.steps.review"] as const
 
@@ -167,7 +167,7 @@ export function GroupedPackageFormPage({ mode, packageId, initialPackage }: Prop
   return <FormProvider {...state.form}><ListPageShell><Breadcrumbs /><PageHeader title={title} description={isEdit ? (state.pkg?.nameAr ?? "") : state.t("packages.grouped.createDescription")} /><PackageStepProgress step={step} labels={GROUPED_STEP_LABELS} /><form onSubmit={(event) => { if (step < 4) { event.preventDefault(); nextStep(); return }; if (isSubmitLocked()) { event.preventDefault(); return }; void onSubmit(event) }} className="flex flex-col gap-6 pb-24">{step === 1 && <GroupedPackageDetails form={state.form} onImageSelect={state.onImageSelect} onImageClear={state.onImageClear} translateError={state.translateError} />}{step === 2 && <GroupedPackageGroups form={state.form} translateError={state.translateError} />}{step === 3 && <GroupedPackagePricing form={state.form} preview={state.preview} translateError={state.translateError} />}{step === 4 && <GroupedPackageReview form={state.form} preview={state.preview} />}<PackageEditorNavigation step={step} stepLabels={GROUPED_STEP_LABELS} isPending={isPending} submitLabel={isPending ? state.t(isEdit ? "packages.edit.submitting" : "packages.create.submitting") : state.t(isEdit ? "packages.edit.submit" : "packages.create.submit")} onBack={() => setStep((current) => current > 1 ? (current - 1) as Step : current)} onNext={nextStep} onCancel={() => router.push("/packages")} /></form></ListPageShell></FormProvider>
 }
 
-function validationIssueOrder(path: (string | number)[]): number {
+function validationIssueOrder(path: PropertyKey[]): number {
   if (path[0] !== "groups") return path[0] === "globalDiscount" ? 100 : 0
   const field = path[2]
   const rank: Record<string, number> = { key: 0, label: 1, serviceId: 2, employeeId: 3, sequenceMode: 4, dependsOnGroupKey: 5, sessionMode: 6, sessions: 20 }

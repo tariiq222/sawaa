@@ -5,8 +5,8 @@ import { MetadataScanner, Reflector } from '@nestjs/core';
 import { RequestMethod } from '@nestjs/common';
 import { PERMISSION_ACTIONS, SETTING_SPLIT_SUBJECTS } from '@sawaa/shared/constants';
 import { CHECK_PERMISSIONS_KEY } from '../../common/guards/casl.guard';
-import { CaslAbilityFactory } from '../../modules/identity/casl/casl-ability.factory';
-import { BUILT_IN } from '../../modules/identity/casl/built-in-rules';
+import { CaslAbilityFactory } from '../../common/casl/casl-ability.factory';
+import { BUILT_IN } from '../../common/casl/built-in-rules';
 
 /**
  * Setting-subject split parity net (metadata only, no HTTP, no DB).
@@ -123,11 +123,11 @@ split('Content', [
   'DELETE /dashboard/ai/knowledge-base/:id @DashboardAiController.deleteDocument',
   'GET /dashboard/ai/chatbot-config @DashboardAiController.getChatbotConfigEndpoint',
   'PATCH /dashboard/ai/chatbot-config @DashboardAiController.upsertChatbotConfigEndpoint',
-  'GET /dashboard/comms/email-templates @DashboardCommsController.listEmailTemplatesEndpoint',
-  'POST /dashboard/comms/email-templates @DashboardCommsController.createEmailTemplateEndpoint',
-  'GET /dashboard/comms/email-templates/:id @DashboardCommsController.getEmailTemplateEndpoint',
-  'POST /dashboard/comms/email-templates/:id/preview @DashboardCommsController.previewEmailTemplateEndpoint',
-  'PATCH /dashboard/comms/email-templates/:id @DashboardCommsController.updateEmailTemplateEndpoint',
+  'GET /dashboard/comms/email-templates @DashboardCommsEmailTemplatesController.listEmailTemplatesEndpoint',
+  'POST /dashboard/comms/email-templates @DashboardCommsEmailTemplatesController.createEmailTemplateEndpoint',
+  'GET /dashboard/comms/email-templates/:id @DashboardCommsEmailTemplatesController.getEmailTemplateEndpoint',
+  'POST /dashboard/comms/email-templates/:id/preview @DashboardCommsEmailTemplatesController.previewEmailTemplateEndpoint',
+  'PATCH /dashboard/comms/email-templates/:id @DashboardCommsEmailTemplatesController.updateEmailTemplateEndpoint',
   'POST /dashboard/media/upload @DashboardMediaController.uploadFileEndpoint',
   'GET /dashboard/media/:id @DashboardMediaController.getFileEndpoint',
   'DELETE /dashboard/media/:id @DashboardMediaController.deleteFileEndpoint',
@@ -136,20 +136,20 @@ split('Content', [
   'POST /dashboard/mobile-home-cards @DashboardMobileHomeCardsController.createEndpoint',
   'PATCH /dashboard/mobile-home-cards/:id @DashboardMobileHomeCardsController.updateEndpoint',
   'PUT /dashboard/mobile-home-cards/reorder @DashboardMobileHomeCardsController.reorderEndpoint',
-  'POST /dashboard/organization/intake-forms @DashboardOrganizationSettingsController.createIntakeFormEndpoint',
-  'GET /dashboard/organization/intake-forms @DashboardOrganizationSettingsController.listIntakeFormsEndpoint',
-  'GET /dashboard/organization/intake-forms/:formId @DashboardOrganizationSettingsController.getIntakeFormEndpoint',
-  'PATCH /dashboard/organization/intake-forms/:formId @DashboardOrganizationSettingsController.updateIntakeFormEndpoint',
-  'PUT /dashboard/organization/intake-forms/:formId/fields @DashboardOrganizationSettingsController.setIntakeFieldsEndpoint',
-  'DELETE /dashboard/organization/intake-forms/:formId @DashboardOrganizationSettingsController.deleteIntakeFormEndpoint',
+  'POST /dashboard/organization/intake-forms @DashboardOrganizationIntakeFormsController.createIntakeFormEndpoint',
+  'GET /dashboard/organization/intake-forms @DashboardOrganizationIntakeFormsController.listIntakeFormsEndpoint',
+  'GET /dashboard/organization/intake-forms/:formId @DashboardOrganizationIntakeFormsController.getIntakeFormEndpoint',
+  'PATCH /dashboard/organization/intake-forms/:formId @DashboardOrganizationIntakeFormsController.updateIntakeFormEndpoint',
+  'PUT /dashboard/organization/intake-forms/:formId/fields @DashboardOrganizationIntakeFormsController.setIntakeFieldsEndpoint',
+  'DELETE /dashboard/organization/intake-forms/:formId @DashboardOrganizationIntakeFormsController.deleteIntakeFormEndpoint',
 ]);
 split('PersonalData', [
   'GET /dashboard/comms/settings/sms/deliveries @DashboardCommsController.listSmsDeliveriesEndpoint',
-  'GET /dashboard/comms/contact-messages @DashboardCommsController.listContactMessagesEndpoint',
-  'PATCH /dashboard/comms/contact-messages/:id/status @DashboardCommsController.updateContactMessageStatusEndpoint',
-  'GET /dashboard/comms/delivery-logs @DashboardCommsController.listDeliveryLogs',
-  'GET /dashboard/organization/intake-forms/responses/:bookingId @DashboardOrganizationSettingsController.getIntakeFormResponsesEndpoint',
-  'POST /dashboard/organization/intake-forms/responses/:bookingId @DashboardOrganizationSettingsController.submitIntakeResponseEndpoint',
+  'GET /dashboard/comms/contact-messages @DashboardCommsInboxController.listContactMessagesEndpoint',
+  'PATCH /dashboard/comms/contact-messages/:id/status @DashboardCommsInboxController.updateContactMessageStatusEndpoint',
+  'GET /dashboard/comms/delivery-logs @DashboardCommsChatController.listDeliveryLogs',
+  'GET /dashboard/organization/intake-forms/responses/:bookingId @DashboardOrganizationIntakeFormsController.getIntakeFormResponsesEndpoint',
+  'POST /dashboard/organization/intake-forms/responses/:bookingId @DashboardOrganizationIntakeFormsController.submitIntakeResponseEndpoint',
 ]);
 split('ProviderConfig', [
   'GET /dashboard/ai/provider-config @DashboardAiController.getAiProviderConfigEndpoint',

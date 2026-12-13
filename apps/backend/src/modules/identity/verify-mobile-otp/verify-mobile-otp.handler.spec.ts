@@ -1,4 +1,6 @@
 import { ReviewOtpHandler } from '../review-otp/review-otp.handler';
+import { CLIENT_ACCOUNT_STORE } from '../../../common/contracts/client-account.contract';
+import { PgClientAccountStore } from '../../../modules/people/clients/client-account.store';
 import { Test } from '@nestjs/testing';
 import { UnauthorizedException, BadRequestException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
@@ -8,7 +10,7 @@ import { MobileOtpPurposeDto } from './verify-mobile-otp.dto';
 import { PrismaService } from '../../../infrastructure/database';
 import { TokenService } from '../shared/token.service';
 import { ClientTokenService } from '../shared/client-token.service';
-import { RlsTransactionService } from '../../../infrastructure/database';
+import { TransactionService } from '../../../infrastructure/database';
 import { PlatformSettingsService } from '../../platform/settings/platform-settings.service';
 
 const prismaMock = {
@@ -56,9 +58,10 @@ describe('VerifyMobileOtpHandler', () => {
         { provide: PrismaService, useValue: prismaMock },
         { provide: TokenService, useValue: tokensMock },
         { provide: ClientTokenService, useValue: clientTokensMock },
-        { provide: RlsTransactionService, useValue: rlsMock },
+        { provide: TransactionService, useValue: rlsMock },
         { provide: ClsService, useValue: clsMock },
         { provide: PlatformSettingsService, useValue: settingsMock },
+        { provide: CLIENT_ACCOUNT_STORE, useValue: new PgClientAccountStore() },
       ],
     }).compile();
     handler = moduleRef.get(VerifyMobileOtpHandler);

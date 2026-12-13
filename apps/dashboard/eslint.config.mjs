@@ -16,7 +16,6 @@ import nextTs from "eslint-config-next/typescript";
 const FEATURES = [
   "activity-log",
   "bookings",
-  "branches",
   "chatbot",
   "clients",
   "contact-messages",
@@ -26,15 +25,12 @@ const FEATURES = [
   "departments",
   "email-config",
   "employees",
-  "groups",
   "intake-forms",
   "invoices",
   "login",
   "notifications",
   "packages",
-  "patients",
   "payments",
-  "practitioners",
   "profile",
   "programs",
   "ratings",
@@ -43,7 +39,6 @@ const FEATURES = [
   "settings",
   "sms",
   "users",
-  "whatsapp",
   "zoom",
 ]
 
@@ -192,6 +187,27 @@ const nativeDateInputRules = {
   },
 }
 
+/**
+ * Entity ids in form schemas go through `entityId()` (lib/schemas/primitives.ts).
+ *
+ * zod's `uuid()` also enforces the RFC version/variant bits. The API does not,
+ * so a form using it can reject an id the server accepts.
+ */
+const zodUuidRestriction = {
+  selector:
+    "CallExpression[callee.property.name='uuid'][callee.object.callee.property.name='string'][callee.object.callee.object.name='z'], " +
+    "CallExpression[callee.property.name='uuid'][callee.object.name='z']",
+  message:
+    "Use entityId() from @/lib/schemas/primitives instead of zod's uuid(): it rejects ids without RFC version bits, which the API accepts.",
+}
+
+const schemaSyntaxRules = {
+  files: ["lib/**/*.{ts,tsx}", "hooks/**/*.{ts,tsx}"],
+  rules: {
+    "no-restricted-syntax": ["error", zodUuidRestriction],
+  },
+}
+
 /** Forbidden icon libraries — use @hugeicons only */
 const iconLibraryRules = {
   files: ["**/*.{ts,tsx}"],
@@ -235,6 +251,7 @@ const featureSyntaxRules = {
     "no-restricted-syntax": [
       "error",
       ...nativeDateInputRules.rules["no-restricted-syntax"].slice(1),
+      zodUuidRestriction,
       {
         // Catch colour/shadow arbitrary values whose class prefix is
         // one of the colour/shadow utilities. The bracketed payload
@@ -290,6 +307,7 @@ const eslintConfig = defineConfig([
   hooksLayerRules,
   ...featureRules,
   featureSyntaxRules,
+  schemaSyntaxRules,
   unusedVarsRule,
   reactCompilerRule,
 
