@@ -549,6 +549,7 @@ export class DashboardFinanceController {
   @ApiCreatedResponse({ description: 'Package purchase created, invoice issued, payment recorded, credits activated' })
   @ApiResponse({ status: 400, description: 'Invalid package state, client missing, or ONLINE_CARD method', type: ApiErrorDto })
   @ApiResponse({ status: 404, description: 'Package or client not found', type: ApiErrorDto })
+  @ApiResponse({ status: 409, description: 'PACKAGE_PRICE_CHANGED requires reconfirmation. PACKAGE_PURCHASE_KEY_REUSED requires checking the previous sale. Replay can also fail for an incomplete purchase.', type: ApiErrorDto })
   createPackagePurchaseEndpoint(@Body() body: CreatePackagePurchaseDto) {
     return this.createPackagePurchase.execute({ ...body });
   }

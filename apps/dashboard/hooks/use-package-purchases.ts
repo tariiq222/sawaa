@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { ApiError } from "@/lib/api"
 import { queryKeys } from "@/lib/query-keys"
 import {
   createPackagePurchase,
@@ -50,6 +51,11 @@ export function useSellPackage() {
   return useMutation({
     mutationFn: (payload: CreatePackagePurchasePayload) =>
       createPackagePurchase(payload),
+    onError: (error) => {
+      const uncertain = !(error instanceof ApiError) || error.status <= 0 || error.status === 408 || error.status >= 500
+      const committedKey = error instanceof ApiError && error.status === 409 && error.code === "PACKAGE_PURCHASE_KEY_REUSED"
+      if (uncertain || committedKey) queryClient.invalidateQueries({ queryKey: queryKeys.packagePurchases.all })
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.packagePurchases.all })
       queryClient.invalidateQueries({ queryKey: queryKeys.payments.all })

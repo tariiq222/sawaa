@@ -742,6 +742,62 @@ describeRealE2e("Session Packages — real-DB e2e (CRUD, purchase, credit bookin
       expect(payments[0].method).toBe("CASH");
     });
 
+    it("refuses a stale total without financial rows, then accepts and replays the confirmed authoritative total", async () => {
+      const pkg = await createPackage({
+        nameAr: tag("pack-price-assertion"),
+        items: [validItem({ paidQuantity: 1, freeQuantity: 0 })],
+      });
+      expect(pkg.status).toBe(201);
+      const idempotencyKey = randomUUID();
+      const notes = tag("price-assertion-sale");
+      const beforeCredits = await prisma.packageCredit.count({ where: { purchase: { packageId: pkg.body.id } } });
+      const stale = await purchasePackage({ idempotencyKey, notes, expectedTotalHalalas: 29_999 });
+      expect(stale.status).toBe(409);
+      expect(stale.body.code).toBe("PACKAGE_PRICE_CHANGED");
+      expect(await prisma.packagePurchase.findUnique({ where: { idempotencyKey } })).toBeNull();
+      expect(await prisma.packageCredit.count({ where: { purchase: { packageId: pkg.body.id } } })).toBe(beforeCredits);
+      expect(await prisma.invoice.count({ where: { notes } })).toBe(0);
+      expect(await prisma.payment.count({ where: { invoice: { notes } } })).toBe(0);
+
+      // A refused assertion never consumed the sale key.
+      const sale = await purchasePackage({ idempotencyKey, notes, expectedTotalHalalas: 30_000 });
+      expect(sale.status).toBe(201);
+      const invoice = await prisma.invoice.findUniqueOrThrow({ where: { id: sale.body.invoiceId } });
+      expect(Number(invoice.total)).toBe(30_000);
+      expect(await prisma.payment.count({ where: { invoiceId: invoice.id } })).toBe(1);
+
+      // Change the catalog after commit; an exact retry must replay the paid sale.
+      const update = await withAuth(ctx.adminToken)(
+        api().patch(`/api/v1/dashboard/organization/packages/${pkg.body.id}`),
+      ).send({ items: [validItem({ paidQuantity: 2, freeQuantity: 0 })] });
+      expect(update.status).toBe(200);
+      const replay = await purchasePackage({ idempotencyKey, notes, expectedTotalHalalas: 30_000 });
+      expect(replay.status).toBe(201);
+      expect(replay.body.purchase.id).toBe(sale.body.purchase.id);
+      expect(replay.body.invoiceId).toBe(sale.body.invoiceId);
+      expect(replay.body.paymentId).toBe(sale.body.paymentId);
+      expect(await prisma.packagePurchase.count({ where: { idempotencyKey } })).toBe(1);
+      expect(await prisma.payment.count({ where: { invoiceId: invoice.id } })).toBe(1);
+
+      const changedAssertion = await purchasePackage({ idempotencyKey, notes, expectedTotalHalalas: 60_000 });
+      expect(changedAssertion.status).toBe(409);
+      expect(await prisma.payment.count({ where: { invoiceId: invoice.id } })).toBe(1);
+    });
+
+    it.each([null, "30000", "bad", true, -1, 0.5, Number.MAX_SAFE_INTEGER + 1])(
+      "rejects malformed expected total %p over HTTP before purchase writes", async (expectedTotalHalalas) => {
+        const pkg = await createPackage({
+          nameAr: tag("pack-bad-assertion"),
+          items: [validItem({ paidQuantity: 1, freeQuantity: 0 })],
+        });
+        expect(pkg.status).toBe(201);
+        const idempotencyKey = randomUUID();
+        const result = await purchasePackage({ idempotencyKey, expectedTotalHalalas });
+        expect(result.status).toBe(400);
+        expect(await prisma.packagePurchase.findUnique({ where: { idempotencyKey } })).toBeNull();
+      },
+    );
+
     it("rejects an ONLINE_CARD manual purchase with 400 (must use the webhook flow)", async () => {
       await createPackage({
         nameAr: tag("pack-online-reject"),
@@ -974,7 +1030,10 @@ describeRealE2e("Session Packages — real-DB e2e (CRUD, purchase, credit bookin
           nameAr: tag("pack-vat"),
           items: [validItem({ paidQuantity: 2, freeQuantity: 0 })],
         });
-        const sale = await purchasePackage();
+        const staleNet = await purchasePackage({ expectedTotalHalalas: 60_000 });
+        expect(staleNet.status).toBe(409);
+        expect(staleNet.body.code).toBe("PACKAGE_PRICE_CHANGED");
+        const sale = await purchasePackage({ expectedTotalHalalas: 69_000 });
         expect(sale.status).toBe(201);
         const purchaseId = sale.body.purchase.id as string;
         const invoiceId = sale.body.invoiceId as string;

@@ -9742,6 +9742,11 @@ export interface components {
              */
             employeeId?: string;
             /**
+             * @description Expected VAT-inclusive total in integer halalas from the displayed price. The server recomputes the total and rejects a changed price.
+             * @example 36000
+             */
+            expectedTotalHalalas?: number;
+            /**
              * @description Stable UUID for one reception sale attempt. Retries must reuse the same value.
              * @example 00000000-0000-4000-a000-000000000000
              */
@@ -26043,6 +26048,15 @@ export interface operations {
             };
             /** @description Package or client not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description PACKAGE_PRICE_CHANGED requires reconfirmation. PACKAGE_PURCHASE_KEY_REUSED requires checking the previous sale. Replay can also fail for an incomplete purchase. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

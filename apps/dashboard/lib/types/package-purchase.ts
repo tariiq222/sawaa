@@ -196,6 +196,8 @@ export interface PackagePurchase {
 /* ─── Write side ─── */
 
 export interface CreatePackagePurchasePayload {
+  /** Displayed gross amount, in integer halalas, checked by the server. */
+  expectedTotalHalalas?: number
   idempotencyKey: string
   packageId: string
   /** Required when selling an offer attached to a package family. */

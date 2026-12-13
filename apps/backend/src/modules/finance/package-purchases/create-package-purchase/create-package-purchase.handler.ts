@@ -33,7 +33,7 @@ export type CreatePackagePurchaseCommand = CreatePackagePurchaseDto & {
 export function packagePurchaseRequestFingerprint(
   dto: Pick<
     CreatePackagePurchaseCommand,
-    'packageId' | 'packageFamilyId' | 'clientId' | 'branchId' | 'employeeId' | 'method' | 'notes'
+    'packageId' | 'packageFamilyId' | 'clientId' | 'branchId' | 'employeeId' | 'method' | 'notes' | 'expectedTotalHalalas'
   >,
 ): string {
   const canonical = JSON.stringify({
@@ -44,6 +44,8 @@ export function packagePurchaseRequestFingerprint(
     employeeId: dto.employeeId ?? null,
     method: dto.method,
     notes: dto.notes?.trim() || null,
+    // Omitted assertions retain the fingerprint of already-committed old clients.
+    ...(dto.expectedTotalHalalas !== undefined ? { expectedTotalHalalas: dto.expectedTotalHalalas } : {}),
   });
   return createHash('sha256').update(canonical).digest('hex');
 }
@@ -106,9 +108,10 @@ export class CreatePackagePurchaseHandler {
     });
     if (existingPurchase) {
       if (existingPurchase.requestFingerprint !== requestFingerprint) {
-        throw new ConflictException(
-          'Package purchase idempotency key was already used with a different request',
-        );
+        throw new ConflictException({
+          code: 'PACKAGE_PURCHASE_KEY_REUSED',
+          message: 'Package purchase idempotency key was already used with a different request',
+        });
       }
       return this.replaySale(existingPurchase);
     }
@@ -202,6 +205,12 @@ export class CreatePackagePurchaseHandler {
       const vatRate = await resolveVatRate(tx);
       const vat = computeVat(new Prisma.Decimal(price.finalPrice), vatRate);
       const grossTotal = vat.totalHalalas.toNumber();
+      if (dto.expectedTotalHalalas !== undefined && dto.expectedTotalHalalas !== grossTotal) {
+        throw new ConflictException({
+          code: 'PACKAGE_PRICE_CHANGED',
+          message: 'Package price has changed; refresh the package and confirm the current total',
+        });
+      }
       const purchase = await tx.packagePurchase.create({
         data: {
           idempotencyKey: dto.idempotencyKey,
@@ -299,13 +308,16 @@ export class CreatePackagePurchaseHandler {
     } catch (error) {
       const isIdempotencyRace =
         error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
-      if (!isIdempotencyRace) {
+      const conflictResponse = error instanceof ConflictException ? error.getResponse() : null;
+      const isPriceChanged = conflictResponse !== null && typeof conflictResponse === 'object' &&
+        'code' in conflictResponse && conflictResponse.code === 'PACKAGE_PRICE_CHANGED';
+      if (!isIdempotencyRace && !isPriceChanged) {
         throw error;
       }
 
-      // A concurrent request with the same idempotency key won the unique-key
-      // race after our initial lookup. Replay only when its canonical request
-      // is identical; a reused key with different inputs is always a conflict.
+      // A concurrent sale may commit after the initial lookup, before either
+      // our insert or a changed-price refusal. Replay its result only when the
+      // canonical request matches; different inputs still conflict.
       const winner = await this.prisma.packagePurchase.findUnique({
         where: { idempotencyKey: dto.idempotencyKey },
       });
@@ -313,9 +325,10 @@ export class CreatePackagePurchaseHandler {
         throw error;
       }
       if (winner.requestFingerprint !== requestFingerprint) {
-        throw new ConflictException(
-          'Package purchase idempotency key was already used with a different request',
-        );
+        throw new ConflictException({
+          code: 'PACKAGE_PURCHASE_KEY_REUSED',
+          message: 'Package purchase idempotency key was already used with a different request',
+        });
       }
       return this.replaySale(winner);
     }
