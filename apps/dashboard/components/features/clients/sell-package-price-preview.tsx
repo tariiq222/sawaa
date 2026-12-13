@@ -3,8 +3,8 @@
 /**
  * Server-computed price preview for the sell-package dialog.
  *
- * Reads the frozen prices the backend already calculated for the selected
- * `SessionPackage` (subtotal / discountAmount / finalPrice). The discount is
+ * Renders normalized frozen prices from the selected family option or
+ * standalone package (subtotal / discountAmount / finalPrice). The discount is
  * the sum of the per-item discounts — the backend's
  * `ComputePackagePriceService` aggregates it, so the preview just renders the
  * numbers the catalog endpoint already returned (no client-side re-derivation).
@@ -14,25 +14,22 @@ import { Label } from "@sawaa/ui"
 
 import { FormattedCurrency } from "@/components/features/shared/sar-symbol"
 import { useLocale } from "@/components/locale-provider"
-import { vatHalalas } from "@/lib/money"
 import type { SessionPackage } from "@/lib/types/package"
+import { resolveSalePreview, type SalePreview } from "./sell-package-price"
 
 interface Props {
-  pkg: SessionPackage | undefined
+  pkg?: SessionPackage
+  preview?: SalePreview
 }
 
-export function SellPackagePricePreview({ pkg }: Props) {
+export function SellPackagePricePreview({ pkg, preview }: Props) {
   const { locale, t } = useLocale()
-  if (!pkg) return null
-
-  const subtotal = Number(pkg.subtotal) || 0
-  const discountAmount = Number(pkg.discountAmount) || 0
-  const finalPrice = Number(pkg.finalPrice) || 0
-  // The sale invoice adds VAT on top of the net price, rounded half-up to a
-  // whole halala — the same math as the backend's computeVat.
-  const vatRate = Number(pkg.vatRate) || 0
-  const vatAmount = vatHalalas(finalPrice, vatRate)
-  const total = finalPrice + vatAmount
+  const price = preview ?? (pkg ? resolveSalePreview({ kind: "standalone", option: pkg }) : undefined)
+  if (!price) return null
+  if (price.status === "unavailable") {
+    return <p role="alert" className="text-sm text-destructive">{t("packages.sell.price.unavailable")}</p>
+  }
+  const { subtotal, discountAmount, vatRate, vatAmount, total } = price
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3">

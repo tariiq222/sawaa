@@ -5293,6 +5293,13 @@
             "example": "00000000-0000-0000-0000-000000000000",
             "type": "string"
           },
+          "expectedTotalHalalas": {
+            "description": "Expected VAT-inclusive total in integer halalas from the displayed price. The server recomputes the total and rejects a changed price.",
+            "example": 36000,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
           "idempotencyKey": {
             "description": "Stable UUID for one reception sale attempt. Retries must reuse the same value.",
             "example": "00000000-0000-4000-a000-000000000000",
@@ -29023,6 +29030,16 @@
               }
             },
             "description": "Package or client not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            },
+            "description": "PACKAGE_PRICE_CHANGED requires reconfirmation. PACKAGE_PURCHASE_KEY_REUSED requires checking the previous sale. Replay can also fail for an incomplete purchase."
           },
           "500": {
             "content": {

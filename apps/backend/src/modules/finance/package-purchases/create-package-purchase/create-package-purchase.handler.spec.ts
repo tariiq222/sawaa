@@ -523,6 +523,139 @@ describe('CreatePackagePurchaseHandler', () => {
     });
   });
 
+  describe('expected gross price assertion', () => {
+    it('accepts the VAT-inclusive authoritative gross and keeps financial amounts server-owned', async () => {
+      mockHappyPath(prisma);
+      const { handler, tx, processPayment } = buildHandler(prisma);
+      tx.organizationSettings.findFirst.mockResolvedValue({ vatRate: '0.15' });
+
+      await handler.execute(Object.assign(validDto(), { expectedTotalHalalas: 41_400 }));
+
+      expect(Number(tx.invoice.create.mock.calls[0][0].data.total)).toBe(41_400);
+      expect(Number(tx.packagePurchase.create.mock.calls[0][0].data.amountPaid)).toBe(36_000);
+      expect(processPayment.execute.mock.calls[0][0].amount).toBe(41_400);
+    });
+
+    it.each([0, 35_999, 36_000, 41_401])('refuses stale expected gross %s before every financial write or event', async (expectedTotalHalalas) => {
+      mockHappyPath(prisma);
+      const { handler, tx, processPayment, eventBus } = buildHandler(prisma);
+      tx.organizationSettings.findFirst.mockResolvedValue({ vatRate: '0.15' });
+
+      await expect(handler.execute(Object.assign(validDto(), { expectedTotalHalalas }))).rejects.toMatchObject({
+        status: 409,
+        response: expect.objectContaining({ code: 'PACKAGE_PRICE_CHANGED' }),
+      });
+
+      expect(tx.packagePurchase.create).not.toHaveBeenCalled();
+      expect(tx.packageCredit.create).not.toHaveBeenCalled();
+      expect(tx.invoice.create).not.toHaveBeenCalled();
+      expect(processPayment.execute).not.toHaveBeenCalled();
+      expect(tx.outboxEvent.create).not.toHaveBeenCalled();
+      expect(eventBus.publishOptional).not.toHaveBeenCalled();
+    });
+
+    it('replays a successful asserted sale even if the catalog price later changes', async () => {
+      const dto = Object.assign(validDto(), { expectedTotalHalalas: 36_000 });
+      mockHappyPath(prisma);
+      const { handler, tx, pricing, processPayment } = buildHandler(prisma);
+      await handler.execute(dto);
+      prisma.packagePurchase.findUnique.mockResolvedValue({
+        id: PURCHASE_ID,
+        requestFingerprint: tx.packagePurchase.create.mock.calls[0][0].data.requestFingerprint,
+      });
+      prisma.invoice.findUnique.mockResolvedValue({ id: INVOICE_ID, total: new Prisma.Decimal(36_000) });
+      prisma.payment.findFirst.mockResolvedValue({ id: PAYMENT_ID });
+      pricing.compute.mockResolvedValue({ finalPrice: 99_000 });
+
+      await expect(handler.execute(dto)).resolves.toMatchObject({ invoiceId: INVOICE_ID, paymentId: PAYMENT_ID });
+      expect(pricing.compute).toHaveBeenCalledTimes(1);
+      expect(tx.packagePurchase.create).toHaveBeenCalledTimes(1);
+      expect(processPayment.execute).toHaveBeenCalledTimes(1);
+    });
+
+    it('replays a matching concurrent winner when VAT changed after the initial key lookup', async () => {
+      const dto = Object.assign(validDto(), { expectedTotalHalalas: 36_000 });
+      mockHappyPath(prisma);
+      prisma.packagePurchase.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: PURCHASE_ID, requestFingerprint: packagePurchaseRequestFingerprint(dto) });
+      prisma.invoice.findUnique.mockResolvedValue({ id: INVOICE_ID, total: new Prisma.Decimal(36_000) });
+      prisma.payment.findFirst.mockResolvedValue({ id: PAYMENT_ID });
+      const { handler, tx, processPayment, eventBus } = buildHandler(prisma);
+      tx.organizationSettings.findFirst.mockResolvedValue({ vatRate: '0.15' });
+
+      await expect(handler.execute(dto)).resolves.toMatchObject({ invoiceId: INVOICE_ID, paymentId: PAYMENT_ID });
+
+      expect(prisma.packagePurchase.findUnique).toHaveBeenCalledTimes(2);
+      expect(tx.packagePurchase.create).not.toHaveBeenCalled();
+      expect(tx.invoice.create).not.toHaveBeenCalled();
+      expect(processPayment.execute).not.toHaveBeenCalled();
+      expect(eventBus.publishOptional).not.toHaveBeenCalled();
+    });
+
+    it('reports key reuse instead of a stale price when a different concurrent winner is found', async () => {
+      const dto = Object.assign(validDto(), { expectedTotalHalalas: 36_000 });
+      mockHappyPath(prisma);
+      prisma.packagePurchase.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: PURCHASE_ID, requestFingerprint: 'different-request' });
+      const { handler, tx, processPayment } = buildHandler(prisma);
+      tx.organizationSettings.findFirst.mockResolvedValue({ vatRate: '0.15' });
+
+      await expect(handler.execute(dto)).rejects.toMatchObject({
+        status: 409,
+        response: {
+          code: 'PACKAGE_PURCHASE_KEY_REUSED',
+          message: 'Package purchase idempotency key was already used with a different request',
+        },
+      });
+      expect(tx.packagePurchase.create).not.toHaveBeenCalled();
+      expect(processPayment.execute).not.toHaveBeenCalled();
+    });
+
+    it('preserves the stale price conflict if the second key lookup still has no winner', async () => {
+      mockHappyPath(prisma);
+      const { handler, tx } = buildHandler(prisma);
+      tx.organizationSettings.findFirst.mockResolvedValue({ vatRate: '0.15' });
+
+      await expect(handler.execute(Object.assign(validDto(), { expectedTotalHalalas: 36_000 }))).rejects.toMatchObject({
+        status: 409,
+        response: expect.objectContaining({ code: 'PACKAGE_PRICE_CHANGED' }),
+      });
+      expect(prisma.packagePurchase.findUnique).toHaveBeenCalledTimes(2);
+      expect(tx.packagePurchase.create).not.toHaveBeenCalled();
+    });
+
+    it('does not reinterpret another transaction conflict as an idempotency race', async () => {
+      mockHappyPath(prisma);
+      const unrelatedConflict = new ConflictException({ code: 'OTHER_CONFLICT', message: 'Other conflict' });
+      const transaction = { withTransaction: jest.fn().mockRejectedValue(unrelatedConflict) };
+      const { handler } = buildHandler(prisma, buildPricingService(), transaction);
+
+      await expect(handler.execute(validDto())).rejects.toBe(unrelatedConflict);
+      expect(prisma.packagePurchase.findUnique).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([undefined, 36_001])('rejects reuse of an asserted sale key with a different assertion %s', async (expectedTotalHalalas) => {
+      mockHappyPath(prisma);
+      const { handler, tx, processPayment } = buildHandler(prisma);
+      await handler.execute(Object.assign(validDto(), { expectedTotalHalalas: 36_000 }));
+      prisma.packagePurchase.findUnique.mockResolvedValue({
+        id: PURCHASE_ID,
+        requestFingerprint: tx.packagePurchase.create.mock.calls[0][0].data.requestFingerprint,
+      });
+      prisma.invoice.findUnique.mockResolvedValue({ id: INVOICE_ID });
+      prisma.payment.findFirst.mockResolvedValue({ id: PAYMENT_ID });
+
+      await expect(handler.execute(Object.assign(validDto(), { expectedTotalHalalas }))).rejects.toMatchObject({
+        status: 409,
+        response: expect.objectContaining({ code: 'PACKAGE_PURCHASE_KEY_REUSED' }),
+      });
+      expect(tx.packagePurchase.create).toHaveBeenCalledTimes(1);
+      expect(processPayment.execute).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('failure paths', () => {
     it('throws NotFoundException when the package does not exist', async () => {
       prisma.sessionPackage.findFirst.mockResolvedValue(null);
@@ -604,6 +737,12 @@ describe('CreatePackagePurchaseHandler', () => {
   });
 
   describe('sale request idempotency', () => {
+    it('preserves the pre-assertion fingerprint for old requests and an explicitly undefined assertion', () => {
+      const oldFingerprint = '85b27c8e31e9bdeb3f61d165c18077fa21f1055119f383fbb9231769f4d68f2a';
+      expect(packagePurchaseRequestFingerprint(validDto())).toBe(oldFingerprint);
+      expect(packagePurchaseRequestFingerprint(Object.assign(validDto(), { expectedTotalHalalas: undefined }))).toBe(oldFingerprint);
+    });
+
     it('replays an existing sale for the same key and request without creating financial rows', async () => {
       const dto = validDto();
       prisma.packagePurchase.findUnique.mockResolvedValue({
@@ -667,7 +806,13 @@ describe('CreatePackagePurchaseHandler', () => {
       });
       const { handler, tx } = buildHandler(prisma);
 
-      await expect(handler.execute(validDto())).rejects.toThrow(ConflictException);
+      await expect(handler.execute(validDto())).rejects.toMatchObject({
+        status: 409,
+        response: {
+          code: 'PACKAGE_PURCHASE_KEY_REUSED',
+          message: 'Package purchase idempotency key was already used with a different request',
+        },
+      });
       expect(tx.packagePurchase.create).not.toHaveBeenCalled();
     });
 

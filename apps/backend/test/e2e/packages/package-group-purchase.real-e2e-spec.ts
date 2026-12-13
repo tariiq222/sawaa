@@ -251,7 +251,10 @@ describeRealE2e('grouped package purchase snapshots (real DB)', () => {
     });
     zeroPackageIds.push(zeroPackage.id);
     const command = { packageId: zeroPackage.id, clientId: zeroClientId, branchId: ids.branchId,
-      method: PaymentMethod.CASH, idempotencyKey: randomUUID() };
+      method: PaymentMethod.CASH, idempotencyKey: randomUUID(),
+      // Cover an explicit zero assertion and keep full-discount as an old client.
+      ...(variant === 'zero-prices' ? { expectedTotalHalalas: 0 } : {}),
+    };
     const result = await purchasePackage.execute(command);
     zeroPurchaseIds.push(result.purchase.id);
     expect(result.paymentId).toBeNull();

@@ -16,6 +16,7 @@ vi.mock("@/lib/api/package-purchases", () => ({
   createPackagePurchase,
 }))
 
+import { ApiError } from "@/lib/api"
 import {
   useClientPackagePurchases,
   useSellPackage,
@@ -113,5 +114,29 @@ describe("useSellPackage", () => {
     expect(invalidated.some((k) => Array.isArray(k) && k[0] === "package-purchases")).toBe(true)
     expect(invalidated.some((k) => Array.isArray(k) && k[0] === "payments")).toBe(true)
     expect(invalidated.some((k) => Array.isArray(k) && k[0] === "invoices")).toBe(true)
+  })
+})
+
+
+describe("useSellPackage unresolved balances", () => {
+  it.each([
+    [new TypeError("Lost response"), true],
+    [new ApiError(0, "Network", {}), true],
+    [new ApiError(408, "Timeout", {}), true],
+    [new ApiError(503, "Unavailable", {}), true],
+    [new ApiError(409, "Used key", {}, "PACKAGE_PURCHASE_KEY_REUSED"), true],
+    [new ApiError(400, "Invalid", {}), false],
+    [new ApiError(409, "Price changed", {}, "PACKAGE_PRICE_CHANGED"), false],
+  ])("invalidates old balances only for an uncertain/committed result: %s", async (error, shouldInvalidate) => {
+    createPackagePurchase.mockRejectedValueOnce(error)
+    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+    const key = ["package-purchases", "client", "cl-1", {}]
+    queryClient.setQueryData(key, [])
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    const { result } = renderHook(() => useSellPackage(), { wrapper })
+    await act(async () => {
+      await expect(result.current.mutateAsync({ clientId: "cl-1", packageId: "pkg-1", branchId: "br-1", method: "CASH", idempotencyKey: "key" })).rejects.toBe(error)
+    })
+    expect(queryClient.getQueryState(key)?.isInvalidated).toBe(shouldInvalidate)
   })
 })
