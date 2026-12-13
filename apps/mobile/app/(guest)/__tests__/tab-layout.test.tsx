@@ -2,6 +2,8 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';
 
+const mockFamilies = jest.fn();
+jest.mock('@/hooks/queries', () => ({ usePackageFamilies: () => mockFamilies() }));
 jest.mock('expo-router', () => require('@/test-utils/tabs-harness').expoRouterMock());
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -30,6 +32,7 @@ const LABELS = ['tabs.home', 'clinics.title', 'guest.therapists', 'guest.package
 
 describe('guest tab navigation', () => {
   beforeEach(() => {
+    mockFamilies.mockReturnValue({ data: [{ id: 'active', options: [{ id: 'offer' }] }] });
     tabsHarness.reset();
     mockIsRTL = true;
   });
@@ -49,6 +52,23 @@ describe('guest tab navigation', () => {
       expect(tabs[i].props.accessibilityLabel).toBe(label);
       expect(tabs[i].props.accessibilityState).toEqual({ selected: i === 0 });
     });
+  });
+
+  it('hides an empty catalog, restores active offers and keeps failed reads reachable', () => {
+    mockFamilies.mockReturnValue({ data: [] });
+    const screen = render(<GuestTabsLayout />);
+    expect(screen.queryByText('guest.packages')).toBeNull();
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    expect(screen.getByText('tabs.myAppointments')).toBeTruthy();
+    mockFamilies.mockReturnValue({ data: [{ isPublic: false, options: [{}] }, { options: [] }] });
+    screen.rerender(<GuestTabsLayout />);
+    expect(screen.queryByText('guest.packages')).toBeNull();
+    mockFamilies.mockReturnValue({ data: [{ isActive: true, options: [{ id: 'option' }] }] });
+    screen.rerender(<GuestTabsLayout />);
+    expect(screen.getAllByRole('tab')).toHaveLength(5);
+    mockFamilies.mockReturnValue({ data: undefined, isError: true });
+    screen.rerender(<GuestTabsLayout />);
+    expect(screen.getByText('guest.packages')).toBeTruthy();
   });
 
   it('uses the live frost glass bar and mirrors the row for Arabic', () => {

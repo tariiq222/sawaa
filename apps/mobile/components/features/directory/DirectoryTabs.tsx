@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useIsFocused, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/ui/AppButton';
-import { Chip } from '@/components/ui/Chip';
-import { LocalizedHorizontalScroll } from '@/components/ui/LocalizedHorizontalScroll';
 import { PackageCard } from '@/components/features/packages/PackageCard';
-import { applyTherapistFilters, therapistFilters, type TherapistChip } from '@/features/therapists/therapistsFilter';
-import { useClinics, usePackageFamilies, useTherapists } from '@/hooks/queries';
+import { useClinics, usePackageFamilies } from '@/hooks/queries';
 import { useDir } from '@/hooks/useDir';
 import { useTabScrollRef } from '@/hooks/useTabScrollRef';
 import { AquaBackground } from '@/theme/sawaa';
@@ -18,7 +15,9 @@ import { useTabBarInset } from '@/theme/sawaa/useTabBarInset';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ClinicCard, filterClinics } from './ClinicCard';
 import { DirectorySearch } from './DirectorySearch';
-import { TherapistCard } from './TherapistCard';
+import { hasPublicOffer } from '@/lib/public-packages';
+
+export { SpecialistsTab } from './SpecialistsTab';
 
 type Audience = { signedIn: boolean };
 interface DirectoryProps<T> {
@@ -81,41 +80,16 @@ export function ClinicsTab({ signedIn }: Audience) {
   );
 }
 
-export function SpecialistsTab({ signedIn }: Audience) {
-  const { t } = useTranslation();
-  const dir = useDir();
-  const router = useRouter();
-  const query = useTherapists();
-  const [term, setTerm] = useState('');
-  const [filter, setFilter] = useState<TherapistChip>(null);
-  return (
-    <DirectoryList title={t('guest.therapists')} query={query}
-      items={applyTherapistFilters(query.data ?? [], term, filter)}
-      empty={t(term.trim() || filter ? 'common.noResults' : 'therapists.empty')}
-      controls={<>
-        <DirectorySearch value={term} onChangeText={setTerm} placeholder={t('therapists.searchPlaceholder')}
-          accessibilityLabel={t('a11y.searchTherapists')} testID="therapist-search" />
-        <LocalizedHorizontalScroll dir={dir} showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ flexDirection: dir.row, gap: sawaaSpacing.sm }}>
-          <Chip label={t('therapists.filters.all')} selected={!filter} onPress={() => setFilter(null)} />
-          {therapistFilters.map(key => <Chip key={key} label={t('therapists.filters.' + key)} selected={filter === key}
-            onPress={() => setFilter(current => current === key ? null : key)} />)}
-        </LocalizedHorizontalScroll>
-      </>}
-      renderItem={({ item }) => <TherapistCard item={item} onPress={() => {
-        const id = item.slug || item.id;
-        router.push(signedIn ? { pathname: '/(client)/employee/[id]', params: { id, steps: '3' } }
-          : { pathname: '/public-detail/[kind]/[id]', params: { kind: 'therapist', id } });
-      }} />} />
-  );
-}
-
 export function PackagesTab({ signedIn }: Audience) {
   const { t } = useTranslation();
   const router = useRouter();
   const query = usePackageFamilies();
-  const items = (query.data ?? []).filter(family =>
-    family.isPublic !== false && family.isActive !== false && !family.archivedAt);
+  const focused = useIsFocused();
+  const items = (query.data ?? []).filter(hasPublicOffer);
+  // The selected tab can disappear during a refresh. Never redirect an inactive tab.
+  if (focused && query.isSuccess && !items.length) {
+    return <Redirect href={signedIn ? '/(client)/(tabs)/home' : '/(guest)/home'} />;
+  }
   return (
     <DirectoryList title={t('guest.packages')} query={query} items={items} empty={t('packages.empty')}
       controls={signedIn ? <AppButton variant="soft" label={t('packages.balance')}

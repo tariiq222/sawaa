@@ -57,12 +57,13 @@ describe('HomeTopBar', () => {
     expect(mockPush).toHaveBeenCalledWith('/(client)/notifications');
   });
 
-  it('shows the centre name and a sign-in button for guests', async () => {
+  it('combines guest sign-in and preferences in one account entry', async () => {
     await act(async () => { await i18n.changeLanguage('ar'); });
     const { getByRole, getByText, queryByRole } = render(<HomeTopBar f600="System" isClient={false} />);
     expect(getByText('مركز سواء للإرشاد الأسري')).toBeTruthy();
     expect(queryByRole('button', { name: 'الإشعارات' })).toBeNull();
-    fireEvent.press(getByRole('button', { name: 'تسجيل الدخول' }));
-    expect(mockPush).toHaveBeenCalledWith('/(auth)/login');
+    expect(queryByRole('button', { name: 'تسجيل الدخول' })).toBeNull();
+    fireEvent.press(getByRole('button', { name: 'حسابي' }));
+    expect(mockPush).toHaveBeenCalledWith('/guest-account');
   });
 });

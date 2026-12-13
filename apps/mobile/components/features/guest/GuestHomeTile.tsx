@@ -22,7 +22,7 @@ export function GuestHomeTile({ onBook }: { onBook: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { minHeight: 210, flexGrow: 1, gap: sawaaSpacing.xs },
+  hero: { minHeight: 180, flexGrow: 1, gap: 2 },
   heading: { fontSize: 22, lineHeight: 31 },
   caption: { fontSize: sawaaType.body.fontSize, lineHeight: 22 },
 });

@@ -208,6 +208,8 @@
     "visitModes": "At the center or online",
     "signInShort": "Sign in",
     "rebookWith": "Book again with {{name}}",
+    "exploreClinics": "Explore clinics",
+    "meetSpecialists": "Meet our specialists",
     "searchDirectory": "Search clinics or specialists",
     "groupsShortcut": "Group sessions",
     "assessmentsShortcut": "Assessments",
@@ -400,6 +402,19 @@
     "filters": {
       "all": "All",
       "women": "Women",
+      "open": "Filters",
+      "title": "Filter specialists",
+      "gender": "Gender",
+      "men": "Men",
+      "price": "Starting price",
+      "from300": "300 SAR or more",
+      "dataHint": "Filters only show profiles with the selected information on file.",
+      "yearsLong": "{{number}}+ years",
+      "years": "{{number}}+ years",
+      "show": "Show results ({{number}})",
+      "reset": "Reset",
+      "clear": "Clear all",
+      "results": "Results ({{number}})",
       "under300": "Under 300 SAR"
     }
   },
