@@ -45,8 +45,8 @@ export default function AppointmentsScreen() {
   const items = useMemo(() => data?.items ?? [], [data?.items]);
 
   const onRefresh = () => {
-    queryClient.invalidateQueries({ queryKey: clientBookingsKeys.all });
-    refetch();
+    // Invalidation already refreshes the active tab. Reuse an in-flight read.
+    void queryClient.invalidateQueries({ queryKey: clientBookingsKeys.all }, { cancelRefetch: false });
   };
 
   const renderItem = useCallback(({ item: b, index }: { item: ClientBookingRow; index: number }) => (

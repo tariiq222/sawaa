@@ -16,9 +16,10 @@ export const programKeys = {
 /** @deprecated use programKeys */
 export const groupSessionKeys = programKeys;
 
-export function useGroupSessions() {
+export function useGroupSessions(enabled = true) {
   return useQuery<Program[]>({
     queryKey: programKeys.lists(),
+    enabled,
     queryFn: () => programsService.list(),
   });
 }

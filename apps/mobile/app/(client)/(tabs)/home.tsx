@@ -107,7 +107,7 @@ export default function HomeScreen() {
   React.useEffect(() => { publicQueries.current = directory.queries; }, [directory.queries]);
   useFocusEffect(React.useCallback(() => {
     setNow(Date.now());
-    if (isClient) void refetchHome();
+    if (isClient) void refetchHome({ cancelRefetch: false });
     for (const query of publicQueries.current) {
       if (query.isStale && !query.isFetching) void query.refetch();
     }

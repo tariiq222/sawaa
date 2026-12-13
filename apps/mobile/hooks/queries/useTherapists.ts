@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   publicEmployeesService,
   type PublicEmployeeItem,
-} from '@/services/client';
+} from '@/services/client/employees';
 
 export const therapistKeys = {
   all: ['therapists'] as const,
@@ -14,9 +14,10 @@ export const therapistKeys = {
     [...therapistKeys.all, 'slots', params] as const,
 };
 
-export function useTherapists() {
+export function useTherapists(enabled = true) {
   return useQuery<PublicEmployeeItem[]>({
     queryKey: therapistKeys.lists(),
+    enabled,
     queryFn: async () => {
       const employees = await publicEmployeesService.list();
       return employees.filter((employee) => employee.isBookable === true);

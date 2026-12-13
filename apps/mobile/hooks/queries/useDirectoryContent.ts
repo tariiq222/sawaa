@@ -13,12 +13,13 @@ export function useDirectoryContent(mode: SearchMode | null) {
   const { locale } = useDir();
   const catalog = usePublicCatalog();
   const therapists = useTherapists();
-  const packages = usePackageFamilies();
-  const programs = useGroupSessions();
-  const queries = [catalog, therapists, programs, packages];
+  const includeExtras = mode === null || mode === 'all';
+  const packages = usePackageFamilies(includeExtras);
+  const programs = useGroupSessions(includeExtras);
+  const queries = includeExtras ? [catalog, therapists, programs, packages] : [catalog, therapists];
   const content = useMemo(() => {
     const people = therapists.data ?? [];
-    const clinics = catalog.data ? deriveClinics(catalog.data, people) : [];
+    const clinics = catalog.data && therapists.data ? deriveClinics(catalog.data, people) : [];
     const offered = new Set(people.flatMap(person => person.serviceIds));
     const ids = new Set(getAssessmentServices(catalog.data).filter(s => offered.has(s.id)).map(s => s.id));
     const results = mode ? buildDirectoryResults({

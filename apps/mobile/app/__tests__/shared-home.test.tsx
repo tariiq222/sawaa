@@ -1,19 +1,11 @@
 import React from 'react';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { RefreshControl, StyleSheet } from 'react-native';
+import { mockHistory, mockCards, mockHome, mockRefresh, mockGroups, mockPackages, mockCredits, mockTherapists, mockCatalog } from '@/test-utils/home-screen-fixture';
 
 const mockPush = jest.fn();
-const mockHistory = jest.fn();
-const mockCards = { data: [{ id: 'a', titleAr: 'بطاقة', titleEn: 'Admin card', destination: 'CLINICS' }], refetch: jest.fn() };
-const mockHome = jest.fn();
-const mockRefresh = jest.fn();
 const mockNavigate = jest.fn();
-const mockGroups = { data: [] as { isPublic: boolean; id?: string; nameEn?: string }[], isError: false, isStale: false, isFetching: false, refetch: mockRefresh };
-const mockPackages = { data: [] as { isPublic: boolean; isActive?: boolean; id?: string; nameEn?: string; imageUrl?: string }[], isError: false, refetch: jest.fn() };
-const mockCredits = { data: [{ status: 'ACTIVE', credits: [{ totalQuantity: 4, remaining: 2, serviceIsBookable: true, serviceId: 'scale', employeeId: 'p', durationOptionId: 'd' }] }], refetch: jest.fn() };
-const mockTherapists = { data: [{ id: 'p', nameEn: 'Sara', specialty: 'Family', slug: 'sara', serviceIds: ['scale'], isBookable: true }], refetch: jest.fn() };
-const mockCatalog = { data: { departments: [], categories: [{ id: 'tests', kind: 'SERVICE_GROUP', nameAr: 'القياس والتقويم', nameEn: null }],
-  services: [{ id: 'scale', nameEn: 'Assessment', categoryId: 'tests' }] }, refetch: jest.fn() };
 let mockSignedIn = false;
 let mockUserOverride: unknown = undefined;
 let mockFocusCallback: () => void;
@@ -42,21 +34,6 @@ jest.mock('@/hooks/useUnreadCount', () => ({ useUnreadCount: () => ({ count: 0 }
 jest.mock('@/theme/sawaa/useSawaaColors', () => ({ useSawaaColors: () => require('@/theme/sawaa/tokens').getSawaaColors('light') }));
 jest.mock('@/theme/sawaa', () => ({ AquaBackground: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/theme/components/Glass', () => ({ Glass: require('react-native').View }));
-jest.mock('react-native-reanimated', () => {
-  const { View } = require('react-native');
-  return { __esModule: true, default: { View }, Easing: { out: () => null, cubic: () => null }, FadeInDown: { duration: () => ({ easing: () => null, delay: () => ({ duration: () => ({ easing: () => null }) }) }), delay: () => ({ duration: () => ({ easing: () => null }) }) } };
-});
-jest.mock('@/hooks/queries', () => ({
-  useMobileHomeCards: () => mockCards,
-  useClientBookings: () => mockHistory(),
-  useHome: (enabled: boolean) => mockHome(enabled),
-  useTherapists: () => mockTherapists,
-  usePublicCatalog: () => mockCatalog,
-  usePackagePurchases: () => mockCredits,
-  useGroupSessions: () => mockGroups,
-  usePackageFamilies: () => mockPackages,
-  useClientEmailStatus: () => ({ data: undefined }),
-}));
 import HomeScreen from '../(client)/(tabs)/home';
 import { getTabBarInset } from '@/theme/sawaa/useTabBarInset';
 
@@ -325,6 +302,23 @@ describe('shared home', () => {
     mockSignedIn = true;
     const client = render(<HomeScreen />);
     expect(StyleSheet.flatten(client.getByTestId('home-scroll').props.contentContainerStyle).paddingBottom).toBe(expected);
+  });
+
+  it('does not cancel and restart a pending home read on focus', async () => {
+    mockSignedIn = true;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+    const key = ['portal', 'home'];
+    client.setQueryData(key, { upcomingBookings: [], unreadNotifications: [] }, { updatedAt: 1 });
+    let finish!: () => void;
+    const wait = new Promise<void>(resolve => { finish = resolve; });
+    const read = jest.fn(() => wait.then(() => ({ upcomingBookings: [], unreadNotifications: [] })));
+    mockHome.mockImplementation(function useHome() { return useQuery({ queryKey: key, queryFn: read }); });
+    const view = render(<QueryClientProvider client={client}><HomeScreen /></QueryClientProvider>);
+    act(() => mockFocusCallback());
+    await act(async () => { finish(); await wait; });
+    view.unmount();
+    client.clear();
+    expect(read).toHaveBeenCalledTimes(1);
   });
 
   it('re-evaluates cached appointments and refreshes when the home tab regains focus', () => {

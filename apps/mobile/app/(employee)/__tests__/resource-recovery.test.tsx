@@ -113,6 +113,45 @@ describe('employee clients resource recovery', () => {
 });
 
 describe('employee client identity and recovery', () => {
+  it('shows the client identity before history finishes without claiming an empty history', async () => {
+    let resolveHistory!: (value: { data: unknown[] }) => void;
+    network.get.mockImplementation((path: string) => path.endsWith('/history')
+      ? new Promise((resolve) => { resolveHistory = resolve; })
+      : Promise.resolve({ data: client('client-a', 'Nora A') }));
+    const view = await mount(ClientScreen);
+    await view.findByText('Nora A');
+    expect(view.queryByText(i18n.t('common.noResults'))).toBeNull();
+    expect(view.getByText(i18n.t('common.loading'))).toBeTruthy();
+    await act(async () => { resolveHistory({ data: [] }); });
+    await view.findByText(i18n.t('common.noResults'));
+  });
+
+  it('keeps the client visible on history failure and retries history alone', async () => {
+    network.get.mockImplementation((path: string) => path.endsWith('/history')
+      ? Promise.reject(new Error('offline'))
+      : Promise.resolve({ data: client('client-a', 'Nora A') }));
+    const view = await mount(ClientScreen);
+    await view.findByText('Nora A');
+    const retry = await view.findByText(i18n.t('common.tryAgain'));
+    expect(view.queryByText(i18n.t('common.noResults'))).toBeNull();
+    network.get.mockClear();
+    network.get.mockResolvedValue({ data: [] });
+    fireEvent.press(retry);
+    await view.findByText(i18n.t('common.noResults'));
+    expect(network.get).toHaveBeenCalledTimes(1);
+    expect(network.get).toHaveBeenCalledWith(expect.stringMatching(/\/history$/));
+    expect(view.getByText('Nora A')).toBeTruthy();
+  });
+
+  it('does not reveal visits when the client identity fails its scoped read', async () => {
+    network.get.mockImplementation((path: string) => path.endsWith('/history')
+      ? Promise.resolve({ data: [{ id: 'visit-a', scheduledAt: '2026-09-25T09:00:00Z', status: 'confirmed' }] })
+      : Promise.reject(new Error('forbidden')));
+    const view = await mount(ClientScreen);
+    await view.findByText(i18n.t('common.tryAgain'));
+    expect(view.queryByText(i18n.t('doctor.visitHistory'))).toBeNull();
+  });
+
   it('offers recovery when one resource fails while the other is still pending', async () => {
     network.get.mockImplementation((path: string) => path.endsWith('/history')
       ? new Promise(() => undefined)
@@ -152,6 +191,22 @@ describe('employee client identity and recovery', () => {
     await act(async () => { resolvePrevious({ data: client('client-a', 'Nora A') }); });
     expect(view.getByText('Sara B')).toBeTruthy();
     expect(view.queryByText('Nora A')).toBeNull();
+  });
+
+  it('does not show the previous client or their history when the new client scope rejects access', async () => {
+    network.get.mockImplementation(async (path: string) => ({
+      data: path.endsWith('/history') ? [] : client('client-a', 'Nora A'),
+    }));
+    const view = await mount(ClientScreen);
+    await view.findByText('Nora A');
+    network.get.mockImplementation((path: string) => path.endsWith('/history')
+      ? Promise.resolve({ data: [] })
+      : Promise.reject(Object.assign(new Error('forbidden'), { response: { status: 403 } })));
+    mockClientId = 'client-b';
+    view.rerender(view.element());
+    await view.findByText(i18n.t('common.tryAgain'));
+    expect(view.queryByText('Nora A')).toBeNull();
+    expect(view.queryByText(i18n.t('doctor.visitHistory'))).toBeNull();
   });
 
   it('does not show cached previous client details while another client loads', async () => {

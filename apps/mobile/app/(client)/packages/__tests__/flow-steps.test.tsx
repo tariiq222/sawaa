@@ -11,6 +11,9 @@ let mockParams: Record<string, string | undefined> = {};
 let mockToken: string | null = null;
 let mockBranches: { id: string; nameAr: string; nameEn: string; city: null; isMain?: boolean }[] | undefined = [];
 let mockVatRate = 0;
+let mockBranchLoading = false;
+let mockBranchError = false;
+const mockRetryBranch = jest.fn();
 
 jest.mock('expo-router', () => ({
   useFocusEffect: (callback: () => void | (() => void)) => require('react').useEffect(callback, [callback]), useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn(), canGoBack: () => true }),
@@ -32,7 +35,7 @@ jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }))
 jest.mock('@/lib/package-checkout', () => ({ runPackageCheckout: (...args: unknown[]) => mockCheckout(...args) }));
 jest.mock('@/services/client/packages', () => ({ getPendingPackagePurchase: (...args: unknown[]) => mockGetPending(...args) }));
 jest.mock('@/hooks/queries', () => ({
-  usePublicBranches: () => ({ data: mockBranches, isFetching: false, isError: false, refetch: jest.fn() }),
+  usePublicBranches: () => ({ data: mockBranches, isFetching: mockBranchLoading, isError: mockBranchError, refetch: mockRetryBranch }),
   useInitPackagePurchase: () => ({ mutateAsync: jest.fn(), isPending: false }),
   usePackageFamily: () => ({
     data: {
@@ -51,6 +54,7 @@ import PackageConfirmScreen from '../confirm';
 beforeEach(() => {
   jest.clearAllMocks();
   mockToken = null;
+  mockBranchLoading = mockBranchError = false;
   mockVatRate = 0;
   mockBranches = [
     { id: 'branch-a', nameAr: 'أ', nameEn: 'Branch A', city: null },
@@ -83,6 +87,24 @@ describe('package confirm step', () => {
       pathname: '/(client)/packages/confirm',
       params: { familyId: 'family-1', optionId: 'opt-2' },
     });
+    expect(mockCheckout).not.toHaveBeenCalled();
+  });
+
+  it('shows the offer while resolving the branch and allows a failed branch read to retry', () => {
+    mockToken = 'token';
+    mockBranches = undefined;
+    mockBranchLoading = true;
+    const view = render(<PackageConfirmScreen />);
+    expect(view.getByText('Option B')).toBeTruthy();
+    expect(view.getByText('packages.branchLoading')).toBeTruthy();
+    expect(view.queryByText('packages.branchUnavailable')).toBeNull();
+    expect(view.getByRole('button', { name: 'packages.purchase' })).toBeDisabled();
+    mockBranchLoading = false;
+    mockBranchError = true;
+    view.rerender(<PackageConfirmScreen />);
+    expect(view.getByText('packages.branchError')).toBeTruthy();
+    fireEvent.press(view.getByText('common.retry'));
+    expect(mockRetryBranch).toHaveBeenCalledTimes(1);
     expect(mockCheckout).not.toHaveBeenCalled();
   });
 

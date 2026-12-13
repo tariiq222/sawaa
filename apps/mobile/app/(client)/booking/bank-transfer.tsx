@@ -146,11 +146,7 @@ export default function BankTransferScreen() {
           </View>
         </Animated.View>
 
-        {bankTransferQuery.isLoading || invoiceQuery.isLoading ? (
-          <Skeleton height={190} radius={sawaaRadius.tile} />
-        ) : bankTransferQuery.isError ? (
-          <ErrorState onRetry={() => void bankTransferQuery.refetch()} />
-        ) : invoiceQuery.isError || outstanding === null ? (
+        {invoiceQuery.isError || (!invoiceQuery.isLoading && outstanding === null) ? (
           <EmptyState
             icon="alert"
             title={t('common.error')}
@@ -158,13 +154,17 @@ export default function BankTransferScreen() {
             actionLabel={t('common.retry')}
             onAction={() => void invoiceQuery.refetch()}
           />
-        ) : outstanding <= 0 ? (
+        ) : !invoiceQuery.isLoading && outstanding !== null && outstanding <= 0 ? (
           <EmptyState
             icon="information-circle-outline"
             title={t('payment.invoiceSettled')}
             actionLabel={t('common.back')}
             onAction={() => goBackOrHome(router, '/(client)/(tabs)/home')}
           />
+        ) : bankTransferQuery.isError ? (
+          <ErrorState onRetry={() => void bankTransferQuery.refetch()} />
+        ) : bankTransferQuery.isLoading || invoiceQuery.isLoading ? (
+          <Skeleton height={190} radius={sawaaRadius.tile} />
         ) : !selectedAccount ? (
           <EmptyState
             icon="information-circle-outline"

@@ -41,10 +41,11 @@ export default function PublicListScreen() {
   const insets = useSafeAreaInsets();
   const isGuest = !useAppSelector((state) => state.auth.token);
   const [query, setQuery] = useState('');
-  const clinics = useClinics();
-  const therapists = useTherapists();
-  const programs = useGroupSessions();
-  const families = usePackageFamilies();
+  const needsClinicContext = kind === 'therapists' && Boolean(clinicId);
+  const clinics = useClinics(kind === 'clinics' || needsClinicContext);
+  const therapists = useTherapists(kind === 'therapists');
+  const programs = useGroupSessions(kind === 'programs');
+  const families = usePackageFamilies(kind === 'packages');
   const selectedClinic = clinics.data?.find((clinic) => clinic.id === clinicId);
   const serviceMatchesClinic = !clinicId || !serviceId || selectedClinic?.serviceIds.includes(serviceId) === true;
   const therapistData = therapists.data;
@@ -76,11 +77,10 @@ export default function PublicListScreen() {
       : kind === 'packages' ? families.isLoading : programs.isLoading;
   const activeQuery = kind === 'clinics' ? clinics : kind === 'therapists' ? therapists
     : kind === 'packages' ? families : programs;
-  const needsClinicContext = kind === 'therapists' && Boolean(clinicId);
   const loadError = valid && (activeQuery.isError || (needsClinicContext && clinics.isError));
   const retry = () => {
-    void activeQuery.refetch();
     if (needsClinicContext) void clinics.refetch();
+    else void activeQuery.refetch();
   };
   const title = kind === 'clinics' ? t('clinics.title') : kind === 'therapists' ? t('guest.therapists') : kind === 'packages' ? t('guest.packages') : t('guest.programs');
 

@@ -95,6 +95,18 @@ describe('therapist directory query failures', () => {
     expect(mockTherapists.refetch).not.toHaveBeenCalled();
   });
 
+  it('offers one retry for shared practitioner failure in a scoped clinic directory', () => {
+    mockParams.clinicId = 'clinic-1';
+    mockClinics.isError = true;
+    mockTherapists.isError = true;
+    const screen = renderScreen();
+    expect(screen.getAllByText(i18n.getFixedT('en')('guest.loadError'))).toHaveLength(1);
+    expect(screen.queryByTestId('therapist-directory-retry')).toBeNull();
+    fireEvent.press(screen.getByTestId('clinic-directory-retry'));
+    expect(mockClinics.refetch).toHaveBeenCalledTimes(1);
+    expect(mockTherapists.refetch).not.toHaveBeenCalled();
+  });
+
   it('does not show a count while either required query is loading', () => {
     mockTherapists.data = [];
     mockTherapists.isLoading = true;

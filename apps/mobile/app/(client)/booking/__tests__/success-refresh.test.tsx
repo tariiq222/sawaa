@@ -62,12 +62,11 @@ jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: mockRTL ? 'ar' : '
 jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('@/hooks/queries', () => ({
-  useClientInvoice: () => ({ data: mockInvoice, isError: false, refetch: jest.fn() }),
   useBooking: () => ({ data: mockBooking, isLoading: false, isError: mockBookingError, refetch: mockRefetchBooking }),
 }));
 jest.mock('@/features/booking/use-payment-status', () => {
   const actual = jest.requireActual('@/features/booking/use-payment-status') as typeof import('@/features/booking/use-payment-status');
-  return { ...actual, usePaymentStatus: () => ({ phase: mockPhase, checkAgain: mockCheckAgain }) };
+  return { ...actual, usePaymentStatus: () => ({ phase: mockPhase, checkAgain: mockCheckAgain, invoice: mockInvoice }) };
 });
 
 import BookingSuccessScreen from '../success';

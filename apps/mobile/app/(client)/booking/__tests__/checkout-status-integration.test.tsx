@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import ExistingBookingCheckoutScreen from '../checkout';
 import { clientBookingsService } from '@/services/client/bookings';
@@ -10,10 +10,11 @@ import ar from '@/i18n/ar.json';
 
 let mockLocale: 'en' | 'ar' = 'en';
 const mockReplace = jest.fn();
+let mockFocus: () => void;
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ bookingId: 'booking', invoiceId: 'invoice' }),
   useRouter: () => ({ replace: mockReplace, canGoBack: () => false }),
-  useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
+  useFocusEffect: (callback: () => void) => { mockFocus = callback; require('react').useEffect(callback, [callback]); },
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('react-i18next', () => ({ ...jest.requireActual('react-i18next'), useTranslation: () => ({ t: (key: string) => {
@@ -87,5 +88,32 @@ it.each(['en', 'ar'] as const)('distinguishes received payment from delayed appo
   expect(view.queryByText(dictionary.checkout.retry)).toBeNull();
   expect(view.getByText(`${dictionary.checkout.contactCenter} · 0000000000`)).toBeTruthy();
   expect(clientPaymentsService.initNativePayment).not.toHaveBeenCalled();
+  view.unmount();
+});
+
+
+it('reads the booking once on entry and rechecks it when returning from another screen', async () => {
+  const view = render(<ExistingBookingCheckoutScreen />);
+  await view.findByRole('button', { name: en.checkout.continue });
+  expect(clientBookingsService.getById).toHaveBeenCalledTimes(1);
+  expect(clientPaymentsService.getInvoice).toHaveBeenCalledTimes(1);
+  await act(async () => mockFocus());
+  await waitFor(() => expect(clientPaymentsService.getInvoice).toHaveBeenCalledTimes(2));
+  expect(clientBookingsService.getById).toHaveBeenCalledTimes(2);
+  expect(clientPaymentsService.initNativePayment).not.toHaveBeenCalled();
+  view.unmount();
+});
+
+it('shows the verified service while the invoice is pending without enabling payment', async () => {
+  let finish!: (value: typeof invoice) => void;
+  jest.mocked(clientPaymentsService.getInvoice).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const view = render(<ExistingBookingCheckoutScreen />);
+  await waitFor(() => expect(clientPaymentsService.getInvoice).toHaveBeenCalledTimes(1));
+  const early = Boolean(view.queryByText('Session'));
+  expect(view.queryByText(en.checkout.remainingAmount)).toBeNull();
+  expect(view.queryByRole('button', { name: en.checkout.continue })).toBeNull();
+  await act(async () => finish(invoice));
+  expect(await view.findByRole('button', { name: en.checkout.continue })).toBeTruthy();
+  expect(early).toBe(true);
   view.unmount();
 });

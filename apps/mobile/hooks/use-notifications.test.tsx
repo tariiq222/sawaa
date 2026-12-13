@@ -17,6 +17,7 @@ import { useUnreadCount } from './useUnreadCount';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { notificationsService } from '@/services/notifications';
 import { useNotifications } from './use-notifications';
+import { notificationKeys } from './queries/useNotifications';
 import type { Notification } from '@/types/models';
 
 const getAll = notificationsService.getAll as jest.Mock;
@@ -169,4 +170,27 @@ it('keeps shared list and badge unchanged when marking read fails', async () => 
   await act(async () => { await result.current.feed.markAsRead('notification-1'); });
   expect(result.current.badge.count).toBe(2);
   expect(result.current.feed.notifications[0].isRead).toBe(false);
+});
+
+
+it('shares the current page and unread count on focus with a pending refresh', async () => {
+  const wrapper = setup();
+  const client = clients[clients.length - 1];
+  client.setQueryData(notificationKeys.feed(), { pages: [response([notification(1)], 1, 1)], pageParams: [1] }, { updatedAt: 1 });
+  client.setQueryData(notificationKeys.unreadCount(), { count: 1 }, { updatedAt: 1 });
+  let finish!: () => void;
+  const wait = new Promise<void>(resolve => { finish = resolve; });
+  getAll.mockImplementation(() => wait.then(() => response([notification(2)], 1, 1)));
+  const unread = jest.mocked(notificationsService.getUnreadCount);
+  unread.mockClear();
+  unread.mockImplementation(() => wait.then(() => ({ count: 2 })));
+  const { result, unmount } = renderHook(() => ({ feed: useNotifications(), badge: useUnreadCount() }), { wrapper });
+  let refresh!: Promise<void>;
+  await act(async () => { refresh = result.current.feed.refresh(); });
+  expect(result.current.feed.notifications[0].id).toBe('notification-1');
+  await act(async () => { finish(); await refresh; });
+  await waitFor(() => expect(result.current.feed.notifications[0].id).toBe('notification-2'));
+  expect(result.current.badge.count).toBe(2);
+  expect([getAll.mock.calls.length, unread.mock.calls.length]).toEqual([1, 1]);
+  unmount();
 });

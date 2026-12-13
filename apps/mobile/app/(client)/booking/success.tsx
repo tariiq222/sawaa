@@ -19,7 +19,7 @@ import { useDir } from '@/hooks/useDir';
 import { useTranslation } from 'react-i18next';
 import { formatWeekdayDateTime } from '@/lib/session-format';
 import { useReduceMotion } from '@/hooks/useA11y';
-import { useBooking, useClientInvoice } from '@/hooks/queries';
+import { useBooking } from '@/hooks/queries';
 import { getFontName } from '@/theme/fonts';
 import { resolveConfirmedPhase, usePaymentStatus, type PaymentPhase } from '@/features/booking/use-payment-status';
 
@@ -53,18 +53,15 @@ export default function BookingSuccessScreen() {
   const f400 = getFontName(dir.locale, '400');
   const f700 = getFontName(dir.locale, '700');
 
-  const bookingQuery = useBooking(bookingId);
-  const invoiceQuery = useClientInvoice(invoiceId);
-  const booking = bookingQuery.data ?? null;
-  const loading = Boolean(bookingId) && bookingQuery.isLoading;
-
-  // Payment phase is derived by polling the backend (the source of truth). The
-  // WebBrowser result alone is NOT trusted: see use-payment-status for the rules.
-  const { phase, checkAgain } = usePaymentStatus(invoiceId, webResult, bookingId);
+  // Polling owns the authoritative invoice (or the booking for pay-at-center).
+  // With an invoice the separate booking read is still needed for confirmation.
+  const bookingQuery = useBooking(invoiceId ? bookingId : undefined);
+  const { phase, checkAgain, invoice, booking: checkedBooking } = usePaymentStatus(invoiceId, webResult, bookingId);
+  const booking = (invoiceId ? bookingQuery.data : checkedBooking) ?? null;
+  const loading = Boolean(bookingId) && (invoiceId ? bookingQuery.isLoading : phase === 'polling');
   const checkPaymentAndBookingAgain = () => {
     checkAgain();
-    if (bookingId) void bookingQuery.refetch();
-    if (invoiceId) void invoiceQuery.refetch();
+    if (bookingId && invoiceId) void bookingQuery.refetch();
   };
 
   // A paid invoice does not guarantee the booking itself has been confirmed yet
@@ -160,7 +157,6 @@ export default function BookingSuccessScreen() {
     value: bookingId ? shortBookingRef(bookingId) : '—',
   });
   if (invoiceId) {
-    const invoice = invoiceQuery.data;
     const number = invoice?.id === invoiceId ? invoice.number : undefined;
     infoRows.push({
       icon: Hash,
