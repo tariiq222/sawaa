@@ -36,11 +36,22 @@ export function AppointmentTimes({ clinicId, serviceId, employeeId, branchId, si
       actionLabel={t('common.retry')} onAction={times.retry} />
   );
   if (times.failed) return error;
-  if (times.loading) return <Skeleton height={120} radius={sawaaRadius.tile} />;
+  const progress = (label: string) => (
+    <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: colors.ink[500], fontFamily: font('400'), textAlign: dir.textAlign }]}>
+      {label}
+    </Text>
+  );
+  if (times.loading) return (
+    <View style={styles.stack}>
+      {progress(t('booking.loadingTimes'))}
+      <Skeleton height={120} radius={sawaaRadius.tile} />
+    </View>
+  );
   if (times.noOptions) return <EmptyState icon="calendar-outline" title={t('booking.noOptionsAvailable')} />;
 
   // Slot dates are Riyadh calendar days. DaySelector formats local calendar fields.
   const days = times.dates.map(date => new Date(date + 'T12:00:00'));
+  const pending = times.daysPending || times.groups.some(group => group.loading);
   const failedGroups = times.groups.filter(group => group.failed);
   const retryFailed = () => {
     if (times.daysFailed) times.retry();
@@ -78,13 +89,16 @@ export function AppointmentTimes({ clinicId, serviceId, employeeId, branchId, si
       ) : !times.daysFailed ? (
         <EmptyState icon="calendar-outline" title={t('booking.noOpenings30Days')} />
       ) : null}
+      {pending ? progress(t(times.groups.some(group => group.slots.length > 0)
+        ? 'booking.loadingMoreTimes' : 'booking.loadingTimes')) : null}
       {times.groups.length > 0 ? (
         <BookingOptionsTile
           key={JSON.stringify([times.branchId, employeeId, serviceId, times.deliveryFilter, times.date])}
           groups={times.groups}
           showPrice={times.showPrice}
           showDuration={times.showDuration}
-          incomplete={times.daysFailed || failedGroups.length > 0}
+          incomplete={pending || times.daysFailed || failedGroups.length > 0}
+          onSelectTime={() => { if (times.date) times.chooseDay(times.date); }}
           onReview={({ slot, option }) => {
             if (!times.branchId) return;
             router.push({

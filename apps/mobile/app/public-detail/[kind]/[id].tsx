@@ -36,7 +36,7 @@ export default function PublicDetailScreen() {
   const type: PublicKind | undefined = valid ? kind : undefined;
   const catalog = usePublicCatalog((type === 'service' || type === 'therapist') && Boolean(id));
   const therapists = useTherapists();
-  const therapist = useTherapist(type === 'therapist' ? id : undefined);
+  const therapist = useTherapist(type === 'therapist' ? id : undefined, { clinicId, serviceId, branchId });
   const service = catalog.data?.services.find((item) => item.id === id && item.isHidden !== true && item.isActive !== false && item.archivedAt == null);
   const serviceCategory = service && catalog.data?.categories.find((category) => category.id === service.categoryId);
   const back = () => goBackOrHome(router);

@@ -696,6 +696,8 @@
     "chooseSessionOption": "اختر الجلسة المناسبة",
     "chooseQuote": "اختر نوع الجلسة ومدتها",
     "reviewOption": "راجع خيار الجلسة",
+    "loadingTimes": "جارٍ تحميل المواعيد…",
+    "loadingMoreTimes": "جارٍ تحميل بقية المواعيد…",
     "reviewTimeHint": "الأوقات بتوقيت الرياض. اختر الوقت لعرض الخيارات المتاحة.",
     "moreTimes": "عرض بقية الأوقات",
     "lessTimes": "عرض أوقات أقل",

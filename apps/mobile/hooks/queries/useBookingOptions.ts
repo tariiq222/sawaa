@@ -6,11 +6,15 @@ export const bookingOptionKeys = {
   detail: (serviceId?: string, employeeId?: string) => [...bookingOptionKeys.all, serviceId, employeeId] as const,
 };
 
-export function useBookingOptions(serviceId?: string, employeeId?: string) {
-  return useQuery({
+export function bookingOptionsQuery(serviceId?: string, employeeId?: string) {
+  return {
     meta: { silentError: true },
     queryKey: bookingOptionKeys.detail(serviceId, employeeId),
     queryFn: () => getPractitionerBookingOptions(serviceId!, employeeId!),
     enabled: Boolean(serviceId && employeeId),
-  });
+  };
+}
+
+export function useBookingOptions(serviceId?: string, employeeId?: string) {
+  return useQuery(bookingOptionsQuery(serviceId, employeeId));
 }
