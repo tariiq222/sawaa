@@ -13,6 +13,7 @@ import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { appointmentStarts, quoteKey, type QuotedSlot } from '@/features/booking/appointment-starts';
 import type { PractitionerBookingOption } from '@/features/booking/booking-options';
 import { TimeSlotsGrid } from './TimeSlotsGrid';
+import { BookingAmount } from './BookingAmount';
 import { BookingTile } from './BookingTile';
 import { Skeleton } from '@/components/ui/Skeleton';
 
@@ -130,7 +131,8 @@ export function BookingOptionsTile({ groups, incomplete, onSelectTime, onReview,
               const content = (
                 <>
                   <Text style={[styles.detail, text]}>{caption}</Text>
-                  {price ? <Text style={[text, { color: colors.teal[700] }]}>{price}</Text> : null}
+                  {price ? <BookingAmount amount={offer.option.price} currency={offer.option.currency}
+                    style={text} size={sawaaType.bodySm.fontSize} /> : null}
                 </>
               );
               return selected ? (

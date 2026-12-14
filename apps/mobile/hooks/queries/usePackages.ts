@@ -11,7 +11,7 @@ import { useAppSelector } from '@/hooks/use-redux';
 import { visibleFamilies } from '@/lib/public-packages';
 import { PACKAGE_PAYMENT_POLL_INTERVAL_MS } from '@/lib/package-utils';
 import { clientPackagesService } from '@/services/client';
-import type { ClientPackageFamily, ClientPackagePurchaseRow } from '@/services/client/packages';
+import type { ClientPackageBookingResult, ClientPackageFamily, ClientPackagePurchaseRow } from '@/services/client/packages';
 
 import { invalidateClientBookingResources } from './invalidateClientBookingResources';
 
@@ -80,10 +80,17 @@ export function useInitPackagePurchase() {
   return { ...mutation, mutateAsync, mutate };
 }
 
-export function useBookPackageCredit() {
+export function useBookPackageCredit(options?: { silentError?: boolean }) {
   const queryClient = useQueryClient();
-  return useMutation<unknown, Error, BookMyPackageCreditInput>({
-    mutationFn: (input) => clientPackagesService.bookCredit(input),
+  const epoch = getSessionEpoch();
+  return useMutation<ClientPackageBookingResult, Error, BookMyPackageCreditInput>({
+    retry: false,
+    networkMode: 'always',
+    meta: { silentError: options?.silentError === true },
+    mutationFn: (input) => {
+      if (!isSessionCurrent(epoch)) throw new Error('Session changed before booking');
+      return clientPackagesService.bookCredit(input);
+    },
     onSuccess: () => invalidateClientBookingResources(queryClient),
   });
 }

@@ -1,45 +1,56 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Glass } from '@/theme/components/Glass';
-import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa';
+import { AppButton } from '@/components/ui/AppButton';
+import { sawaaRadius, sawaaSpacing, sawaaType } from '@/theme/sawaa/tokens';
 import { useSawaaColors } from '@/theme/sawaa/useSawaaColors';
 import { usePackagePurchases } from '@/hooks/queries';
 import { useDir } from '@/hooks/useDir';
 import { getFontName } from '@/theme/fonts';
-import { summarizePackageBalance } from '@/lib/package-balance';
+import { matchingPackageCredits, type CreditBookingTarget } from '@/lib/package-balance';
 
-/** Informational only: points a signed-in client with remaining package credit to their balance (`inset` glass). */
-export function PackageCreditHint() {
+interface Props {
+  target: CreditBookingTarget;
+  disabled: boolean;
+  onConfirm: (creditId: string) => void;
+}
+
+export function PackageCreditHint({ target, disabled, onConfirm }: Props) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const colors = useSawaaColors();
   const dir = useDir();
+  const colors = useSawaaColors();
   const purchases = usePackagePurchases();
-  const balance = summarizePackageBalance(purchases.data);
-  if (!balance || balance.remaining <= 0) return null;
-
+  const matches = matchingPackageCredits(purchases.data, target);
+  if (purchases.isError || !matches.length) return null;
+  const text = { textAlign: dir.textAlign, writingDirection: dir.writingDirection };
   return (
-    <Glass recipe="inset" radius={sawaaRadius.cell} style={styles.card}>
-      <View style={[styles.row, { flexDirection: dir.row }]}>
-        <Text style={[styles.text, { color: colors.ink[700], fontFamily: getFontName(dir.locale, '400'), textAlign: dir.textAlign }]}>
-          {t('booking.packageCreditHint')}
-        </Text>
-        <Pressable onPress={() => router.push('/(client)/packages/purchases')} accessibilityRole="link" style={styles.link}>
-          <Text style={[styles.linkText, { color: colors.teal[700], fontFamily: getFontName(dir.locale, '600') }]}>
-            {t('booking.usePackageCredit')}
-          </Text>
-        </Pressable>
-      </View>
+    <Glass recipe="frost" radius={sawaaRadius.tile} padding={sawaaSpacing.lg} style={styles.group}>
+      <Text style={[styles.hint, text, { fontFamily: getFontName(dir.locale, '400'), color: colors.ink[700] }]}>
+        {t('booking.creditExplanation')}
+      </Text>
+      {matches.map(({ purchase, credit }) => {
+        const name = (dir.isRTL ? purchase.packageNameAr : purchase.packageNameEn) || purchase.packageNameAr;
+        const count = t('home.sessionsLeft', { count: credit.remaining });
+        return (
+          <View key={credit.id} style={styles.group}>
+            <View style={[styles.row, { flexDirection: dir.row }]}>
+              <Text style={[styles.name, text, { fontFamily: getFontName(dir.locale, '700'), color: colors.ink[900] }]}>{name}</Text>
+              <Text style={[styles.hint, text, { fontFamily: getFontName(dir.locale, '600'), color: colors.teal[700] }]}>{count}</Text>
+            </View>
+            <AppButton label={t('booking.confirmWithPackageCredit')} disabled={disabled || purchases.isFetching}
+              accessibilityLabel={[t('booking.confirmWithPackageCredit'), name, count].join(dir.isRTL ? '، ' : ', ')}
+              onPress={() => onConfirm(credit.id)} />
+          </View>
+        );
+      })}
     </Glass>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: sawaaSpacing.md },
-  row: { flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: sawaaSpacing.sm },
-  text: { flexShrink: 1, fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight },
-  link: { minHeight: 44, justifyContent: 'center' },
-  linkText: { fontSize: sawaaType.body.fontSize, textDecorationLine: 'underline' },
+  group: { gap: sawaaSpacing.md },
+  row: { alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: sawaaSpacing.sm },
+  name: { fontSize: sawaaType.body.fontSize, lineHeight: sawaaType.body.lineHeight, flexShrink: 1 },
+  hint: { fontSize: sawaaType.bodySm.fontSize, lineHeight: sawaaType.bodySm.lineHeight },
 });

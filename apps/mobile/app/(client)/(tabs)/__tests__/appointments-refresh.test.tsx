@@ -1,14 +1,19 @@
 import React from 'react';
 import { RefreshControl } from 'react-native';
-import { act, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AppointmentsScreen from '../appointments';
 
 const mockList = jest.fn();
+const mockPush = jest.fn();
+const mockPurchases = jest.fn();
 jest.mock('@/services/client', () => ({ clientBookingsService: { list: (params: unknown) => mockList(params) } }));
-jest.mock('@/hooks/queries', () => jest.requireActual('@/hooks/queries/useClientBookings'));
+jest.mock('@/hooks/queries', () => ({
+  ...jest.requireActual('@/hooks/queries/useClientBookings'),
+  usePackagePurchases: () => mockPurchases(),
+}));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: require('react-native').View } }));
-jest.mock('expo-router', () => ({ useRouter: () => ({}) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/hooks/useTabScrollRef', () => ({ useTabScrollRef: () => null }));
 jest.mock('@/theme/sawaa/useTabBarInset', () => ({ useTabBarInset: () => 0 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
@@ -18,7 +23,15 @@ jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: 'en', row: 'row', 
 jest.mock('@/hooks/useA11y', () => ({ useReduceMotion: () => true }));
 jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/components/ui/Chip', () => ({ Chip: () => null }));
+jest.mock('@/components/ui/Chip', () => ({ Chip: ({ label, onPress }: {label: string; onPress: () => void}) => {
+  const { Text } = require('react-native');
+  return <Text onPress={onPress}>{label}</Text>;
+} }));
+jest.mock('@/theme/sawaa/GlassSurface', () => ({ GlassSurface: require('react-native').Pressable }));
+beforeEach(() => {
+  mockList.mockReset();
+  mockPurchases.mockReset().mockReturnValue({ data: [] });
+});
 jest.mock('@/components/ui/EmptyState', () => ({ EmptyState: ({title}: { title: string }) => {
   const { Text } = require('react-native');
   return <Text>{title}</Text>;
@@ -43,4 +56,21 @@ it('pulling to refresh an already loaded tab issues only one new request, even w
   view.unmount();
   client.clear();
   expect(reads).toBe(2);
+});
+
+it('offers balance and purchases only on upcoming appointments, and hides spent balances', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  mockList.mockResolvedValue({ items: [], meta: { hasNextPage: false } });
+  mockPurchases.mockReturnValue({ data: [{ status: 'ACTIVE', credits: [{ totalQuantity: 4, remaining: 2 }] }] });
+  const view = render(<QueryClientProvider client={client}><AppointmentsScreen /></QueryClientProvider>);
+  await view.findByText('appointments.noUpcoming');
+  fireEvent.press(view.getByText('home.packageBalance'));
+  expect(mockPush).toHaveBeenCalledWith('/(client)/packages/purchases');
+  fireEvent.press(view.getByText('appointments.past'));
+  expect(view.queryByText('home.packageBalance')).toBeNull();
+  mockPurchases.mockReturnValue({ data: [{ status: 'ACTIVE', credits: [{ totalQuantity: 4, remaining: 0 }] }] });
+  fireEvent.press(view.getByText('appointments.upcoming'));
+  expect(view.queryByText('home.packageBalance')).toBeNull();
+  view.unmount();
+  client.clear();
 });

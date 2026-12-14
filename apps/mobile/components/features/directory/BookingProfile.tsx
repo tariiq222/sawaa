@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRightLeft, ChevronDown, Star } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -50,6 +50,9 @@ export function BookingProfile({ person, onChange }: { person: PublicEmployeeIte
   const dir = useDir();
   const colors = useSawaaColors();
   const [expanded, setExpanded] = useState(false);
+  const [failedPhoto, setFailedPhoto] = useState<string>();
+  const photo = person.publicImageUrl?.trim();
+  const showPortrait = expanded && photo && photo !== failedPhoto;
   const { name, specialty, subtitle } = therapistDisplay(person, dir.isRTL, t('therapists.unknownName'));
   const bio = ((dir.isRTL ? person.publicBioAr : person.publicBioEn) ?? person.publicBioEn ?? person.publicBioAr)?.trim();
   const row = { flexDirection: dir.row } as const;
@@ -65,8 +68,10 @@ export function BookingProfile({ person, onChange }: { person: PublicEmployeeIte
   const hasDetails = Boolean((bio && bio !== subtitle) || extra.length);
   return (
     <Tile testID="appointment-practitioner" padding={sawaaSpacing.md}>
+      {showPortrait ? <Image testID="profile-full-photo" accessible={false} source={{ uri: photo }} resizeMode="contain"
+        style={styles.portrait} onError={() => setFailedPhoto(photo)} /> : null}
       <View style={[styles.identity, row]}>
-        <InitialsDisc name={name} uri={person.publicImageUrl} size={60} />
+        {!showPortrait ? <InitialsDisc name={name} uri={photo === failedPhoto ? null : photo} size={60} /> : null}
         <View style={styles.content}>
           <Text accessibilityRole="header" style={[styles.title, strong]}>{name}</Text>
           {subtitle ? <Text style={[styles.body, normal]}>{subtitle}</Text> : null}
@@ -101,6 +106,7 @@ export function BookingProfile({ person, onChange }: { person: PublicEmployeeIte
 }
 
 const styles = StyleSheet.create({
+  portrait: { width: '100%', height: 170, marginBottom: sawaaSpacing.sm },
   identity: { alignItems: 'center', flexWrap: 'wrap', columnGap: sawaaSpacing.md },
   content: { flexBasis: 145, flexGrow: 1, gap: 2 },
   title: { fontSize: sawaaType.subheading.fontSize, lineHeight: sawaaType.subheading.lineHeight },

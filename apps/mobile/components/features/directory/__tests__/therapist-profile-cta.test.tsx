@@ -99,3 +99,15 @@ it('never offers a time for a practitioner who is no longer bookable', () => {
   expect(view.queryByText('booking.availableTimes')).toBeNull();
   expect(view.getByText('employeeProfile.unavailable')).toBeTruthy();
 });
+
+it('shows the full practitioner photo on expansion and keeps the bio on image failure', () => {
+  const view = render(<TherapistProfileView {...base} employee={{ ...base.employee, publicImageUrl: 'https://example.test/portrait.png' }} />);
+  fireEvent.press(view.getByText('employeeProfile.about'));
+  const photo = view.getByTestId('profile-full-photo');
+  expect(photo.props.source.uri).toBe('https://example.test/portrait.png');
+  expect(photo.props.resizeMode).toBe('contain');
+  fireEvent(photo, 'error');
+  expect(view.queryByTestId('profile-full-photo')).toBeNull();
+  expect(view.getByText('نبذة')).toBeTruthy();
+  expect(view.getByText('booking.availableTimes')).toBeTruthy();
+});
