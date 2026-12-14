@@ -4,7 +4,7 @@ import { credentials, expect } from 'e2e';
 import { fixture, verifyBooking } from '../local/verify.mjs';
 
 test('SW-M02 native card form declines then retries one Sandbox booking', {
-  tags: ['mobile', 'payment'], platforms: ['ios'], requires: ['device'],
+  tags: ['mobile', 'payment'], platforms: ['ios'],
 }, async ({ app, device, screen }) => {
   const f = fixture();
   assert.equal(process.env.BACKEND_URL, 'http://127.0.0.1:55200');

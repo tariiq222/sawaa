@@ -14,7 +14,7 @@ type Invoice = {
 // Native API/provider contract acceptance. This does not exercise native UI,
 // Apple Pay, or webhook delivery: reconcile fetches authoritative provider state.
 test('SW-P01 native payment contract pays a booking through Moyasar Sandbox', {
-  tags: ['payment', 'website'], requires: ['browser'],
+  tags: ['payment', 'website'], platforms: ['web'],
 }, async ({ app, browser }) => {
   const f = fixture(); // Reject any invocation outside the isolated local database.
   test.skip(!isTarget(app.baseUrl, websiteUrl), 'website only');
