@@ -19,34 +19,78 @@ updates:
       interval: "weekly"
       day: "monday"
       time: "09:00"
-    # Group patch + minor bumps so PR volume stays manageable.
+    # First match wins. Keep the tightly coupled families together and
+    # separate the queue client, database tooling and browser runtime.
     groups:
-      patch-and-minor:
+      next-runtime:
+        patterns: ["next", "@next/*"]
         update-types: ["minor", "patch"]
-      major-versions:
-        update-types: ["major"]
+      react-runtime:
+        patterns: ["react", "react-dom", "react-test-renderer", "@types/react", "@types/react-dom", "@types/react-test-renderer"]
+        update-types: ["minor", "patch"]
+      queues:
+        patterns: ["bullmq", "ioredis", "@nestjs/bullmq", "@nest-lab/throttler-storage-redis"]
+        update-types: ["minor", "patch"]
+      mail:
+        patterns: ["nodemailer", "@types/nodemailer", "resend", "@sendgrid/*", "@mailchimp/*"]
+        update-types: ["minor", "patch"]
+      database:
+        patterns: ["prisma", "@prisma/*", "mysql2", "pg", "@types/pg"]
+        update-types: ["minor", "patch"]
+      monitoring:
+        patterns: ["@sentry/*", "@opentelemetry/*", "prom-client"]
+        update-types: ["minor", "patch"]
+      web-ui:
+        patterns:
+          - "@hookform/*"
+          - "@hugeicons/*"
+          - "@radix-ui/*"
+          - "@tanstack/*"
+          - "@react-pdf/*"
+          - "next-intl"
+          - "radix-ui"
+          - "react-hook-form"
+          - "recharts"
+          - "shadcn"
+          - "tailwind-merge"
+          - "lucide-react"
+        update-types: ["minor", "patch"]
+      journey-tests:
+        patterns: ["e2e", "@e2e-dev/*", "ai", "@ai-sdk/*", "playwright", "@playwright/*"]
+        update-types: ["minor", "patch"]
+      build-tools:
+        patterns:
+          - "@types/*"
+          - "@tailwindcss/*"
+          - "tailwindcss"
+          - "postcss"
+          - "eslint*"
+          - "@eslint/*"
+          - "prettier"
+          - "vite"
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/*"
+          - "jest"
+          - "supertest"
+          - "ts-jest"
+          - "tsx"
+          - "typescript"
+          - "lefthook"
+          - "turbo"
+        update-types: ["minor", "patch"]
+      server-and-remaining:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     # PR limits keep the queue reviewable.
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore"
       include: "scope"
     # Standard ignore rules — same as Renovate defaults.
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
         # Until v2 lands we don't want surprise majors.
-
-  - package-ecosystem: "pip"
-    directory: "/scripts/security"
-    target-branch: "develop"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-    labels:
-      - "dependencies"
-    commit-message:
-      prefix: "chore(deps)"
-      include: "scope"
