@@ -40,7 +40,7 @@ type HostedReceipt = {
 };
 
 test('SW-P03 website books a SERVICES clinic and pays by card on Moyasar Sandbox hosted checkout', {
-  tags: ['payment-hosted', 'website'], requires: ['browser'],
+  tags: ['payment-hosted', 'website'], platforms: ['web'],
 }, async ({ app, screen, browser }) => {
   test.skip(!isTarget(app.baseUrl, websiteUrl), 'website only');
   const f = fixture(); // Rejects any invocation outside the isolated local database.

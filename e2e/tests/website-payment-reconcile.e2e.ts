@@ -41,7 +41,7 @@ type ReconcileReceipt = {
 };
 
 test('SW-P04 website hosted card payment settles through the on-demand reconcile, without a webhook', {
-  tags: ['payment-reconcile', 'website'], requires: ['browser'],
+  tags: ['payment-reconcile', 'website'], platforms: ['web'],
 }, async ({ app, screen, browser }) => {
   test.skip(!isTarget(app.baseUrl, websiteUrl), 'website only');
   const f = fixture(); // Rejects any invocation outside the isolated local database.

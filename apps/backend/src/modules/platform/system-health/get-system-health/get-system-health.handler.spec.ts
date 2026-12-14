@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { createPrismaMock } from '../../../../../test/factories';
 import { GetSystemHealthHandler } from './get-system-health.handler';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service';
 import { RedisService } from '../../../../infrastructure/cache/redis.service';
@@ -10,16 +11,14 @@ describe('GetSystemHealthHandler', () => {
   let redis: { getClient: jest.Mock };
   let redisClient: { ping: jest.Mock };
   let bullmq: { getQueue: jest.Mock };
-  let bullmqClient: { ping: jest.Mock };
-  let bullmqQueue: { client: Promise<typeof bullmqClient> };
+  let bullmqQueue: { getWaitingCount: jest.Mock };
   let minio: { bucketExists: jest.Mock };
 
   beforeEach(async () => {
-    prisma = { $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]) };
+    prisma = createPrismaMock({}, { $queryRaw: [{ '?column?': 1 }] });
     redisClient = { ping: jest.fn().mockResolvedValue('PONG') };
     redis = { getClient: jest.fn().mockReturnValue(redisClient) };
-    bullmqClient = { ping: jest.fn().mockResolvedValue('PONG') };
-    bullmqQueue = { client: Promise.resolve(bullmqClient) };
+    bullmqQueue = { getWaitingCount: jest.fn().mockResolvedValue(0) };
     bullmq = { getQueue: jest.fn().mockReturnValue(bullmqQueue) };
     minio = { bucketExists: jest.fn().mockResolvedValue(true) };
 
@@ -41,6 +40,7 @@ describe('GetSystemHealthHandler', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     jest.restoreAllMocks();
     delete process.env.RESEND_API_KEY;
     delete process.env.MINIO_BUCKET;
@@ -79,17 +79,47 @@ describe('GetSystemHealthHandler', () => {
     expect(r.detail).toContain('unexpected ping');
   });
 
-  it('marks bullmq ok via underlying ioredis ping', async () => {
+  it('clears probe timers once all health reads finish', async () => {
+    jest.useFakeTimers();
+    await handler.execute();
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('reports a stalled queue as down after five seconds', async () => {
+    jest.useFakeTimers();
+    bullmqQueue.getWaitingCount.mockReturnValue(new Promise(() => {}));
+    const pending = handler.execute();
+    await jest.advanceTimersByTimeAsync(5000);
+    const result = await pending;
+    expect(result.subsystems.find((s) => s.name === 'bullmq')).toMatchObject({
+      status: 'down', detail: 'probe_timeout_5000ms',
+    });
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it.each([0, 12])('checks the mail queue without consuming its %i waiting jobs', async (count) => {
+    bullmqQueue.getWaitingCount.mockResolvedValue(count);
     const result = await handler.execute();
     expect(bullmq.getQueue).toHaveBeenCalledWith('platform-mail');
-    expect(bullmqClient.ping).toHaveBeenCalled();
+    expect(bullmqQueue.getWaitingCount).toHaveBeenCalledTimes(1);
     expect(result.subsystems.find((s) => s.name === 'bullmq')!.status).toBe('ok');
   });
 
-  it('marks bullmq down when ping throws', async () => {
-    bullmqClient.ping.mockRejectedValue(new Error('bullmq dead'));
+  it('reports a failed queue read even when the cache connection is healthy', async () => {
+    bullmqQueue.getWaitingCount.mockRejectedValue(new Error('queue offline'));
     const result = await handler.execute();
-    expect(result.subsystems.find((s) => s.name === 'bullmq')!.status).toBe('down');
+    expect(result.subsystems.find((s) => s.name === 'redis')!.status).toBe('ok');
+    expect(result.subsystems.find((s) => s.name === 'bullmq')).toMatchObject({
+      status: 'down', detail: 'queue offline',
+    });
+    expect(result.overall).toBe('down');
+  });
+
+  it.each([-1, NaN, 0.5])('marks invalid queue count %p as degraded', async (count) => {
+    bullmqQueue.getWaitingCount.mockResolvedValue(count);
+    const result = await handler.execute();
+    expect(result.subsystems.find((s) => s.name === 'bullmq')!.status).toBe('degraded');
+    expect(result.overall).toBe('degraded');
   });
 
   it('marks minio degraded when bucket does not exist', async () => {

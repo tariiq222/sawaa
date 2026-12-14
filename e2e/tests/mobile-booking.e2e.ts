@@ -3,7 +3,7 @@ import { credentials, expect } from 'e2e';
 import { fixture, verifyBooking } from '../local/verify.mjs';
 
 test('SW-M01 native client signs in and books pay at center', {
-  tags: ['mobile', 'booking'], platforms: ['ios'], requires: ['device'],
+  tags: ['mobile', 'booking'], platforms: ['ios'],
 }, async ({ app, device, screen }) => {
   const f = fixture();
   await device.installApp(undefined, { reinstall: true });

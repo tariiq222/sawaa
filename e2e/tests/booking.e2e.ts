@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { fixture, verifyBooking } from '../local/verify.mjs';
 import { isTarget, websiteUrl, dashboardUrl } from '../urls.ts';
 
-test('SW-B03 website books a SERVICES clinic with pay at center', { tags: ['booking', 'website'], requires: ['browser'] }, async ({ app, screen, browser }) => {
+test('SW-B03 website books a SERVICES clinic with pay at center', { tags: ['booking', 'website'], platforms: ['web'] }, async ({ app, screen, browser }) => {
   test.skip(!isTarget(app.baseUrl, websiteUrl), 'website only');
   const f = fixture();
   const client = credentials.user('client');
@@ -36,7 +36,7 @@ test('SW-B03 website books a SERVICES clinic with pay at center', { tags: ['book
   await expect(screen.getByText('جلسة اختبار أسرية', { exact: true })).toBeVisible();
 });
 
-test('SW-D02 staff sees the exact website booking', { tags: ['booking', 'dashboard'], requires: ['browser'] }, async ({ app, screen, browser }) => {
+test('SW-D02 staff sees the exact website booking', { tags: ['booking', 'dashboard'], platforms: ['web'] }, async ({ app, screen, browser }) => {
   test.skip(!isTarget(app.baseUrl, dashboardUrl), 'dashboard only');
   fixture();
   const receipt = JSON.parse(readFileSync(resolve(process.env.E2E_LOCAL_RUN_DIR!, 'web-receipt.json'), 'utf8'));

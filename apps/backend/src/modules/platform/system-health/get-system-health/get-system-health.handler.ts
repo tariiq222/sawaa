@@ -49,12 +49,13 @@ export class GetSystemHealthHandler {
     fn: () => Promise<{ status: 'ok' | 'degraded'; detail?: string }>,
   ): Promise<SubsystemHealth> {
     const start = Date.now();
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
       const result = await Promise.race([
         fn(),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error(`probe_timeout_${PROBE_TIMEOUT_MS}ms`)), PROBE_TIMEOUT_MS),
-        ),
+        new Promise<never>((_, reject) => {
+          timeout = setTimeout(() => reject(new Error(`probe_timeout_${PROBE_TIMEOUT_MS}ms`)), PROBE_TIMEOUT_MS);
+        }),
       ]);
       return { name, ...result, latencyMs: Date.now() - start };
     } catch (err) {
@@ -64,6 +65,8 @@ export class GetSystemHealthHandler {
         latencyMs: Date.now() - start,
         detail: err instanceof Error ? err.message : String(err),
       };
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
@@ -79,16 +82,10 @@ export class GetSystemHealthHandler {
   }
 
   private async probeBullMq(): Promise<{ status: 'ok' | 'degraded'; detail?: string }> {
-    // Probe one well-known queue (platform-mail is created on app boot by MailModule).
-    // getQueue creates it on demand if not already cached — the probe still
-    // validates the underlying ioredis-for-bullmq connection.
-    const queue = this.bullmq.getQueue('platform-mail');
-    // bullmq Queue exposes .client (ioredis Promise). Awaiting it confirms the
-    // connection is open; a ping confirms round-trip latency.
-    const client = await queue.client;
-    const pong = await client.ping();
-    if (pong === 'PONG') return { status: 'ok' };
-    return { status: 'degraded', detail: `bullmq ping: ${pong}` };
+    // Exercise the queue's own Redis connection without taking a job off the queue.
+    const waiting = await this.bullmq.getQueue('platform-mail').getWaitingCount();
+    if (Number.isSafeInteger(waiting) && waiting >= 0) return { status: 'ok' };
+    return { status: 'degraded', detail: 'unexpected bullmq waiting count' };
   }
 
   private async probeMinio(): Promise<{ status: 'ok' | 'degraded'; detail?: string }> {
