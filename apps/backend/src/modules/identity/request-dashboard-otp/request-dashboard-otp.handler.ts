@@ -44,6 +44,8 @@ export class RequestDashboardOtpHandler {
     const identifier = normalizeIdentifier(cmd.identifier, channel);
     const otpChannel: OtpChannel = channel === 'EMAIL' ? OtpChannel.EMAIL : OtpChannel.SMS;
 
+    if (otpChannel === 'SMS') this.channelRegistry.assertSmsAvailable();
+
     await this.requireTwoFactorChallengeWhenNeeded(cmd.twoFactorChallenge, identifier, channel);
 
     // The failed-verify counter is keyed by identifier (not by OTP row), so

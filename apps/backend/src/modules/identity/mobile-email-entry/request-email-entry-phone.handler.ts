@@ -12,6 +12,7 @@ export class RequestEmailEntryPhoneHandler {
   constructor(private readonly store: MobileEmailFlowStore, private readonly identity: MobileEmailIdentity, private readonly dispatch: MobileEmailPhoneDispatch) {}
   async execute(cmd: RequestEmailEntryPhoneDto) {
     const phone = normalizeIdentifier(cmd.phone, 'SMS');
+    this.dispatch.assertSmsAvailable();
     const result = await this.store.transaction(async tx => {
       const flow = await this.store.lockContinuation(tx, cmd.continuationToken);
       if (!flow || flow.state !== 'DETAILS_PENDING' || flow.phoneMatchAttempts >= 5) return { error: 'flow' as const };

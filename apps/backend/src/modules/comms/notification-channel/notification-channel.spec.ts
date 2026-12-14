@@ -95,9 +95,11 @@ describe('SmsChannelAdapter', () => {
     });
   });
 
-  it('skips when Authentica is not configured', async () => {
+  it('rejects SMS when Authentica is not configured', async () => {
     authentica.isConfigured.mockReturnValue(false);
-    await adapter.send('+966500000000', '1234');
+    await expect(adapter.send('+966500000000', '1234')).rejects.toMatchObject({
+      status: 503, response: { code: 'delivery_unavailable' },
+    });
     expect(authentica.sendOtp).not.toHaveBeenCalled();
   });
 });

@@ -24,7 +24,7 @@ async function fixture() {
   const transactions = { withTransaction: async (fn: (value: typeof tx) => unknown) => fn(tx) };
   const store = new EmployeeContactStore(transactions as never);
   let sentCode = '';
-  const delivery = { send: jest.fn(async (_channel, _target, code) => { sentCode = code; }) };
+  const delivery = { assertSmsAvailable: jest.fn(), send: jest.fn(async (_channel, _target, code) => { sentCode = code; }) };
   const limiter = { reserve: jest.fn(async () => ({ key: 'key', id: 'id' })), settle: jest.fn() };
   const request = new RequestEmployeeContactHandler(store, delivery as never, limiter as never);
   const verify = new VerifyEmployeeContactHandler(store, new PgClientAccountStore());

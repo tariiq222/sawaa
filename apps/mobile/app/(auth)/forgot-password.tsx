@@ -47,9 +47,11 @@ export default function ForgotPasswordScreen() {
         pathname: '/(auth)/reset-password',
         params: { identifier: identifier.trim(), ...authContinuationParams(booking, redirect) },
       });
-    } catch {
+    } catch (failure) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(t('common.error'), t('auth.error.generic'));
+      const status = (failure as { response?: { status?: number } } | null)?.response?.status;
+      const deliveryError = identifier.includes('@') ? 'auth.emailEntry.deliveryUnavailable' : 'auth.phoneEntry.deliveryUnavailable';
+      Alert.alert(t('common.error'), t(status === 503 ? deliveryError : 'auth.error.generic'));
     } finally {
       setLoading(false);
     }

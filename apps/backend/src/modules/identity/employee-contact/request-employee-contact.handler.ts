@@ -11,6 +11,7 @@ export class RequestEmployeeContactHandler {
   constructor(private readonly store: EmployeeContactStore, private readonly delivery: MobileEmailDelivery, private readonly limiter: MobileEmailSendLimiter) {}
   async execute(userId: string, input: RequestEmployeeContactDto) {
     const identifier = this.store.normalize(input.channel, input.identifier);
+    if (input.channel === 'SMS') this.delivery.assertSmsAvailable();
     await this.store.transaction(async tx => {
       const { user, employee } = await this.store.owner(tx, userId);
       if ((input.channel === 'EMAIL' ? user.email : user.phone) === identifier) throw new BadRequestException('contact_unchanged');

@@ -47,7 +47,7 @@ describeReal('Synthetic Apple review OTP — real HTTP and persisted challenges'
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(RedisService).useValue({ getClient: () => redis })
       .overrideProvider(EmailChannelAdapter).useValue({ kind: 'EMAIL', send: async (identifier: string, value: string) => { delivered.set(identifier, value); } })
-      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', send: async (identifier: string, value: string) => { delivered.set(identifier, value); } })
+      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', assertAvailable: () => {}, send: async (identifier: string, value: string) => { delivered.set(identifier, value); } })
       .compile();
     app = module.createNestApplication();
     configureHttpContract(app, 'production');

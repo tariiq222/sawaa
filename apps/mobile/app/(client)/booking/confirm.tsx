@@ -35,7 +35,8 @@ import { formatConfirmDate, formatConfirmTime } from '@/features/booking/confirm
 import { useBookingOptions } from '@/hooks/queries/useBookingOptions';
 import { useBookingPayment } from '@/features/booking/use-booking-payment';
 import { getFontName } from '@/theme/fonts';
-import { formatCurrencyAmount } from '@/lib/currency-display';
+import { BookingAmount } from '@/components/features/booking/BookingAmount';
+import { AppButton } from '@/components/ui/AppButton';
 import { goBackOrHome } from '@/lib/navigation';
 import type { DeliveryType } from '@/types/booking-enums';
 /**
@@ -66,7 +67,7 @@ export default function BookingConfirmScreen() {
   const clientId = useAppSelector((state) => state.auth.user?.id);
   const signedIn = useAppSelector((state) => Boolean(state.auth.token));
   const f400 = getFontName(dir.locale, '400');
-    const f600 = getFontName(dir.locale, '600');
+  const f600 = getFontName(dir.locale, '600');
   const f700 = getFontName(dir.locale, '700');
   const GoIcon = dir.isRTL ? ChevronLeft : ChevronRight;
   const clinicsQuery = useClinics();
@@ -95,9 +96,11 @@ export default function BookingConfirmScreen() {
   const isOnline = selectedDeliveryType === 'online';
   // Show the duration from the same practitioner quote, including after guest sign-in.
   const quote = useBookingOptions(durationOptionId ? serviceId : undefined, employeeId);
-  const duration = durationOptionId && !quote.isError ? quote.data?.options.find(option =>
-    option.durationOptionId === durationOptionId && option.deliveryType === (isOnline ? 'ONLINE' : 'IN_PERSON')
-  )?.durationMins : undefined;
+  const mode = isOnline ? 'ONLINE' : 'IN_PERSON';
+  const option = durationOptionId && !quote.isError && !quote.data?.disabledDeliveryTypes?.includes(mode)
+    ? quote.data?.options.find(item => item.durationOptionId === durationOptionId && item.deliveryType === mode)
+    : undefined;
+  const duration = quote.data?.showDuration === false ? undefined : option?.durationMins;
   const visitLabel = t(isOnline ? 'booking.online' : 'booking.inPerson');
   const visitDescription = duration
     ? [visitLabel, t('booking.minutes', { count: dir.isRTL ? duration.toLocaleString('ar-SA') : String(duration) })].join(' · ')
@@ -105,7 +108,6 @@ export default function BookingConfirmScreen() {
   // Prefer the practitioner's charged price (integer halalas) selected in the
   // previous step — this is the price the backend will actually invoice.
   const { subtotal, total } = resolveConfirmPrice(service, directClinic, chargedPrice);
-  const formatMoney = (halalas: number) => formatCurrencyAmount(halalas, currency ?? service?.currency, dir.isRTL);
   const canReview = !loading && !error && service != null
     && subtotal != null && Number.isSafeInteger(subtotal) && subtotal >= 0
     && scheduledDate != null && !!branchId && !!employeeId && !!serviceId;
@@ -209,7 +211,16 @@ export default function BookingConfirmScreen() {
               />
             </Glass>
           ) : (
-            <InfoRows rows={infoRows} />
+            <>
+              <InfoRows rows={infoRows} />
+              {canReview && serviceId && employeeId && branchId && payment.canEditVisit && !apple.locked && apple.phase == null ? (
+                <AppButton variant="ghost" size="sm" label={t('booking.changeTime')}
+                  onPress={() => router.replace({
+                    pathname: signedIn ? '/(client)/booking/[serviceId]' : '/public-booking/[serviceId]',
+                    params: { serviceId, employeeId, branchId, ...(clinicId ? { clinicId } : {}), ...(steps ? { steps } : {}) },
+                  })} />
+              ) : null}
+            </>
           )}
         </Animated.View>
         {!loading && !error && service ? (
@@ -218,13 +229,20 @@ export default function BookingConfirmScreen() {
               <Text style={[styles.priceLabelBold, { fontFamily: f600 }, localizedText]}>
                 {t('booking.total')}
               </Text>
-              <Text style={[styles.priceTotal, { fontFamily: f700 }]}>
-                {subtotal == null ? '—' : formatMoney(total)}
-              </Text>
+              {subtotal == null ? <Text style={styles.priceTotal}>—</Text> : (
+                <BookingAmount amount={total} currency={currency ?? service.currency}
+                  style={[styles.priceTotal, { fontFamily: f700 }]} size={sawaaType.subheading.fontSize} />
+              )}
             </View>
           </Glass>
         ) : null}
-        {signedIn && canReview ? <PackageCreditHint /> : null}
+        {signedIn && canReview && serviceId && employeeId && option && deliveryType && !quote.isFetching ? (
+          <PackageCreditHint
+            target={{ serviceId, employeeId, durationOptionId: option.durationOptionId, durationMins: option.durationMins, deliveryType: mode }}
+            disabled={!payment.canBookWithCredit || apple.locked || apple.phase != null}
+            onConfirm={payment.bookWithCredit}
+          />
+        ) : null}
         {signedIn && canReview ? <BookingPaymentActions payment={payment} apple={apple} /> : null}
       </ScrollView>
     </BookingScreenFrame>

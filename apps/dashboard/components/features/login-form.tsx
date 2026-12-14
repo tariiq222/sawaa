@@ -2,6 +2,7 @@
 
 import { useEffect, useState, startTransition } from "react"
 import Image from "next/image"
+import { OtpDeliveryUnavailableError } from "@/lib/api/auth-errors"
 import { SawaaMark } from "@/components/brand/sawaa-mark"
 import { useLoginFlow } from "@/components/features/login/use-login-flow"
 import { IdentifierStep } from "@/components/features/login/identifier-step"
@@ -13,6 +14,8 @@ import { useLocale } from "@/components/locale-provider"
 export function LoginForm() {
   const { t } = useLocale()
   const flow = useLoginFlow()
+  const deliveryUnavailable = flow.error instanceof OtpDeliveryUnavailableError
+  const stepError = deliveryUnavailable ? null : flow.error
   const [notice, setNotice] = useState("")
 
   useEffect(() => {
@@ -59,6 +62,12 @@ export function LoginForm() {
               {t("login.subtitle")}
             </p>
 
+            {deliveryUnavailable && (
+              <p role="alert" className="mb-4 text-sm text-error">
+                {t("login.otp.deliveryUnavailable")}
+              </p>
+            )}
+
             {notice && (
               <div className="mb-4 rounded-lg bg-error/10 px-4 py-3 text-sm text-error">
                 {notice}
@@ -68,7 +77,7 @@ export function LoginForm() {
             {flow.step === "identifier" && (
               <IdentifierStep
                 loading={flow.loading}
-                error={flow.error}
+                error={stepError}
                 onSubmit={flow.submitIdentifier}
                 onClearError={flow.clearError}
               />
@@ -87,7 +96,7 @@ export function LoginForm() {
             {flow.step === "password" && (
               <CombinedStep
                 loading={flow.loading}
-                error={flow.error}
+                error={stepError}
                 onSubmit={flow.submitPassword}
                 onBack={flow.backToMethod}
                 onClearError={flow.clearError}
@@ -98,7 +107,7 @@ export function LoginForm() {
               <OtpStep
                 identifier={flow.identifier}
                 loading={flow.loading}
-                error={flow.error}
+                error={stepError}
                 otpSentAt={flow.otpSentAt}
                 onSubmit={flow.submitOtp}
                 onResend={flow.resendOtp}

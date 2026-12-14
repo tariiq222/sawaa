@@ -7,6 +7,7 @@ import { PrismaService, TransactionService } from '../../../infrastructure/datab
 import { RedisService } from '../../../infrastructure/cache/redis.service';
 import { NotificationChannelRegistry } from '../../comms/notification-channel/notification-channel-registry';
 import { PlatformSettingsService } from '../../platform/settings/platform-settings.service';
+import { MobileEmailDelivery } from '../mobile-email-entry/mobile-email-delivery';
 import { RequestOtpHandler } from '../otp/request-otp.handler';
 import { RequestMobileLoginOtpHandler } from '../request-mobile-login-otp/request-mobile-login-otp.handler';
 import { VerifyMobileOtpHandler } from '../verify-mobile-otp/verify-mobile-otp.handler';
@@ -77,13 +78,13 @@ describe('Synthetic review OTP through real request and verification handlers', 
       $queryRaw: async () => [],
     };
     const module = await Test.createTestingModule({ providers: [
-      RequestMobileLoginOtpHandler, RequestOtpHandler, VerifyMobileOtpHandler, ReviewOtpHandler,
+      MobileEmailDelivery, RequestMobileLoginOtpHandler, RequestOtpHandler, VerifyMobileOtpHandler, ReviewOtpHandler,
       { provide: PrismaService, useValue: db },
       { provide: TransactionService, useValue: { withTransaction: (fn: any) => fn(db) } },
       { provide: ConfigService, useValue: { get: (key: string) => config[key] } },
       { provide: ClsService, useValue: { run: (fn: any) => fn(), set: () => undefined } },
       { provide: RedisService, useValue: { getClient: () => ({ set: async () => state.cooldown ? null : 'OK' }) } },
-      { provide: NotificationChannelRegistry, useValue: { resolve: () => ({ send: async (_: string, code: string) => { delivered.push(code); } }) } },
+      { provide: NotificationChannelRegistry, useValue: { assertSmsAvailable: jest.fn(), resolve: () => ({ send: async (_: string, code: string) => { delivered.push(code); } }) } },
       { provide: PlatformSettingsService, useValue: { get: async () => false } },
       { provide: TokenService, useValue: { issueTokenPair: () => { throw new Error('review must never issue staff tokens'); } } },
       { provide: ClientTokenService, useValue: { issueTokenPair: async (identity: any) => {

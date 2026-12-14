@@ -1,3 +1,5 @@
+export class OtpDeliveryUnavailableError extends Error {}
+
 export type LoginErrorKind =
   | "invalid_credentials"
   | "account_inactive"

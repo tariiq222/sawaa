@@ -21,6 +21,7 @@ export class RequestPhoneEntryHandler {
       throw new BadRequestException({ code: 'invalid_phone' });
     }
     if (!/^\+9665\d{8}$/.test(phone)) throw new BadRequestException({ code: 'invalid_phone' });
+    this.delivery.assertSmsAvailable();
     // No User/Client lookup: every valid phone gets the same send policy.
     const reservation = await this.limiter.reserve('SMS', phone);
     const code = newCode();

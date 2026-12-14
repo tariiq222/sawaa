@@ -53,7 +53,7 @@ describe('RequestDashboardOtpHandler', () => {
         {
           provide: NotificationChannelRegistry,
           useValue: {
-            resolve: jest.fn().mockReturnValue(mockChannelService),
+            assertSmsAvailable: jest.fn(), resolve: jest.fn().mockReturnValue(mockChannelService),
           },
         },
         {

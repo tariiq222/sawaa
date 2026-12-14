@@ -16,6 +16,11 @@ export class NotificationChannelRegistry {
     this.channels.set(OtpChannel.SMS, this.smsAdapter);
   }
 
+  /** Local configuration only. Check before identity lookups or reserving an OTP. */
+  assertSmsAvailable(): void {
+    this.smsAdapter.assertAvailable();
+  }
+
   resolve(kind: OtpChannel): NotificationChannel {
     const channel = this.channels.get(kind);
     if (!channel) {

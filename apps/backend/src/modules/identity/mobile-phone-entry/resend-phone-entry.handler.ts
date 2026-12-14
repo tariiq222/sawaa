@@ -12,6 +12,7 @@ export class ResendPhoneEntryHandler {
   constructor(private readonly store: MobilePhoneFlowStore, private readonly limiter: MobileEmailSendLimiter, private readonly delivery: MobileEmailDelivery) {}
 
   async execute(cmd: ResendPhoneEntryDto): Promise<PhoneEntryChallengeDto> {
+    this.delivery.assertSmsAvailable();
     let reservation: Awaited<ReturnType<MobileEmailSendLimiter['reserve']>> | undefined;
     const code = newCode();
     const hash = await codeHash(code);

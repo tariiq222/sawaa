@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { OtpChannel, OtpPurpose } from '@prisma/client';
 import { RequestMobileLoginOtpHandler } from './request-mobile-login-otp.handler';
 import { PrismaService } from '../../../infrastructure/database';
+import { MobileEmailDelivery } from '../mobile-email-entry/mobile-email-delivery';
 import { RequestOtpHandler } from '../otp/request-otp.handler';
 import { PlatformSettingsService } from '../../platform/settings/platform-settings.service';
 
@@ -22,6 +23,7 @@ describe('RequestMobileLoginOtpHandler', () => {
         { provide: ReviewOtpHandler, useValue: { execute: async () => null } },
         RequestMobileLoginOtpHandler,
         { provide: PrismaService, useValue: prismaMock },
+        { provide: MobileEmailDelivery, useValue: { assertSmsAvailable: jest.fn() } },
         { provide: RequestOtpHandler, useValue: requestOtpMock },
         { provide: PlatformSettingsService, useValue: settingsMock },
       ],

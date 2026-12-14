@@ -48,6 +48,8 @@ export class RequestOtpHandler {
       }
     }
 
+    if (dto.channel === 'SMS') this.channelRegistry.assertSmsAvailable();
+
     // Per-identifier cooldown: prevent SMS-bombing a single victim
     const cooldownKey = `otp:cooldown:${SINGLE_TENANT_CONTEXT_ID}:${dto.identifier}:${dto.purpose}`;
     const redis = this.redisService.getClient();

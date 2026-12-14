@@ -534,6 +534,7 @@ export const arMisc: Record<string, string> = {
   "login.otp.label": "رمز التحقق",
   "login.otp.sentTo": "أرسلنا رمزاً من 6 أرقام إلى",
   "login.otp.resend": "إعادة الإرسال",
+  "login.otp.deliveryUnavailable": "تعذّر إرسال رمز التحقق. حاول مرة أخرى بعد قليل.",
   "login.otp.resendIn": "إعادة الإرسال خلال",
   "login.errors.identifierShape": "أدخل بريداً إلكترونياً صحيحاً أو رقم جوال سعودي",
   "login.errors.accountNotFound": "هذا الحساب غير مسجّل. تأكّد من رقم الجوال أو البريد، أو تواصل مع مسؤول العيادة.",

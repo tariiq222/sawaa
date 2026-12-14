@@ -9,6 +9,10 @@ import { EmailEntryPhoneChallengeDto } from './mobile-email-entry.response';
 @Injectable()
 export class MobileEmailPhoneDispatch {
   constructor(private readonly store: MobileEmailFlowStore, private readonly limiter: MobileEmailSendLimiter, private readonly delivery: MobileEmailDelivery) {}
+  assertSmsAvailable(): void {
+    this.delivery.assertSmsAvailable();
+  }
+
   async send(input: { id: string; continuationToken: string; phone: string; phoneChallengeId?: string }): Promise<EmailEntryPhoneChallengeDto> {
     const reservation = await this.limiter.reserve('SMS', input.phone);
     const code = newCode();

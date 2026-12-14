@@ -42,7 +42,7 @@ describeReal('Mobile client phone change — code to the new number', () => {
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(RedisService).useValue({ getClient: () => redis })
       .overrideProvider(AuthenticaClient).useValue({ isConfigured: () => true })
-      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', send: async (phone: string, code: string) => { codes.set(phone, code); } })
+      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', assertAvailable: () => {}, send: async (phone: string, code: string) => { codes.set(phone, code); } })
       .compile();
     app = module.createNestApplication();
     app.use(cookieParser());

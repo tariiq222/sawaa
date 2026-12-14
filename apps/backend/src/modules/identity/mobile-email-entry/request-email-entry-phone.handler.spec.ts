@@ -6,7 +6,7 @@ describe('RequestEmailEntryPhoneHandler', () => {
     const tx = { mobileEmailFlow: { update } };
     const store = { transaction: async (cb: Function) => cb(tx), lockContinuation: async () => flow };
     const identity = { classify: async () => ({ kind: 'link', user: { id: 'u', phone: '+966512345678' }, client: { id: 'c' } }), snapshot: () => ({}), contactsFree: async () => true };
-    const dispatch = { send: jest.fn().mockResolvedValue({ phoneChallengeId: 'p' }) };
+    const dispatch = { assertSmsAvailable: jest.fn(), send: jest.fn().mockResolvedValue({ phoneChallengeId: 'p' }) };
     return { flow, update, dispatch, handler: new RequestEmailEntryPhoneHandler(store as never, identity as never, dispatch as never) };
   }
   it('commits five wrong-phone guesses and refuses subsequent guesses', async () => {
