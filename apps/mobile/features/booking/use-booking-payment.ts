@@ -8,9 +8,10 @@ import { useTranslation } from 'react-i18next';
 
 import { showBookingPaymentError } from '@/features/booking/booking-payment-error';
 import { useAppSelector } from '@/hooks/use-redux';
-import { useBankTransferSettings, usePublicPaymentMethods } from '@/hooks/queries';
+import { useBankTransferSettings, useBookPackageCredit, usePublicPaymentMethods } from '@/hooks/queries';
 import { clientBookingsService } from '@/services/client/bookings';
 import { clientPaymentsService } from '@/services/client/payments';
+import { getSessionEpoch, isSessionCurrent } from '@/services/native-session-state';
 import { getOutstandingHalalas } from '@/lib/invoice-outstanding';
 import { useNativePaymentCapabilities } from '@/features/payments/native-payment-capabilities';
 import { isClientBankTransferAvailable } from '@/features/booking/payment-methods';
@@ -67,6 +68,9 @@ export function useBookingPayment(input: BookingPaymentInput, enabled = true) {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const userId = useAppSelector((state) => state.auth.user?.id ?? null);
+  const creditBooking = useBookPackageCredit({ silentError: true });
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const bankQuery = useBankTransferSettings(Boolean(userId));
   const methodsQuery = usePublicPaymentMethods();
   const native = useNativePaymentCapabilities();
@@ -131,13 +135,66 @@ export function useBookingPayment(input: BookingPaymentInput, enabled = true) {
   ownerScopeRef.current = ownerScope;
   const total = input.amount ? Number(input.amount) : 0;
 
-  const canStart = enabled
+  // A lost reservation response must never become a new paid booking on the same screen.
+  const [blockedCredits, setBlockedCredits] = useState<ReadonlySet<string>>(() => new Set());
+  const creditBlocked = blockedCredits.has(ownerScope);
+  const canStart = enabled && !creditBlocked
     && !unavailableReason
     && !submitting
     && !methodsLoading && !methodsError
     && availableMethods.length > 0
     && Boolean(userId)
     && Boolean(input.branchId && input.employeeId && input.serviceId && input.scheduledAt && draft);
+
+  const canEditVisit = !creditBlocked && !unavailableReason && !submitting && pending.current?.key !== ownerScope;
+  const canBookWithCredit = enabled && canEditVisit && Boolean(userId && draft?.durationOptionId && draft.deliveryType);
+  const bookWithCredit = async (creditId: string) => {
+    if (!canBookWithCredit || !creditId || !userId || !draft?.durationOptionId || !draft.deliveryType ||
+        inFlight.current || pending.current?.key === ownerScope || ownerScopeRef.current !== ownerScope) return;
+    const epoch = getSessionEpoch();
+    const current = () => mounted.current && isSessionCurrent(epoch) && ownerScopeRef.current === ownerScope;
+    const review = (message: string) => Alert.alert(t('packages.bookTitle'), message, [
+      { text: t('common.ok'), style: 'cancel' },
+      { text: t('client.appointments'), onPress: () => { if (current()) router.push('/(client)/(tabs)/appointments'); } },
+    ]);
+    inFlight.current = true;
+    setSubmitting(true);
+    let sent = false;
+    try {
+      const existing = await resolvePendingBookingResume(userId, draft);
+      if (!current()) return;
+      if (existing.kind !== 'missing') {
+        if (existing.kind !== 'invalid') pending.current = { key: ownerScope, checkout: existing.checkout };
+        review(t('booking.packageCreditExistingBooking'));
+        return;
+      }
+      sent = true;
+      const result = await creditBooking.mutateAsync({
+        creditId, branchId: draft.branchId, employeeId: draft.employeeId, serviceId: draft.serviceId,
+        durationOptionId: draft.durationOptionId, scheduledAt: draft.scheduledAt,
+        deliveryType: draft.deliveryType === 'online' ? 'ONLINE' : 'IN_PERSON',
+      });
+      if (!current()) return;
+      if (!result?.id || result.packageCreditId !== creditId || result.status !== 'CONFIRMED') {
+        throw new Error('Credit booking not verified');
+      }
+      const identity = { bookingId: result.id, invoiceId: null };
+      pending.current = { key: ownerScope, checkout: { ...identity, draft } };
+      setBlockedCredits(previous => new Set(previous).add(ownerScope));
+      await savePendingBookingCheckout(userId, draft, identity);
+      if (current()) router.replace({ pathname: '/(client)/appointment/[id]', params: { id: result.id } });
+    } catch (error) {
+      if (!current()) return;
+      const status = (error as { response?: { status?: number } } | null)?.response?.status;
+      const uncertain = sent && ![400, 403, 404, 409, 422].includes(status ?? 0);
+      if (uncertain) setBlockedCredits(previous => new Set(previous).add(ownerScope));
+      if (sent) void invalidateClientBookingResources(queryClient);
+      review(t(uncertain ? 'booking.packageCreditUncertain' : 'packages.bookingError'));
+    } finally {
+      inFlight.current = false;
+      if (mounted.current) setSubmitting(false);
+    }
+  };
 
   const canPay = canStart && availableMethods.includes(method);
 
@@ -261,5 +318,5 @@ export function useBookingPayment(input: BookingPaymentInput, enabled = true) {
     } });
   };
 
-  return { canStart, prepareApplePay, method, setMethod, availableMethods, submitting, canPay, pay, total, methodsLoading, methodsError, retryMethods, unavailableReason, reviewAvailability };
+  return { canStart, canEditVisit, canBookWithCredit, bookWithCredit, prepareApplePay, method, setMethod, availableMethods, submitting, canPay, pay, total, methodsLoading, methodsError, retryMethods, unavailableReason, reviewAvailability };
 }

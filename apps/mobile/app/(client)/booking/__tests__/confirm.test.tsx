@@ -1,16 +1,9 @@
-jest.mock('react-native-moyasar-sdk/lib/module/specs/RTNSamsungPayNativeComponent.android', () => ({ SAMSUNG_PAY_BUTTON_COMPONENT_NAME: 'RTNSamsungPayButton' }));
-jest.mock('react-native/Libraries/Settings/Settings', () => ({ __esModule: true, default: { get: (key: string) => key === 'AppleLanguages' ? ['en'] : 'en' } }));
-jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
+import '@/test-utils/confirm-screen-environment';
 jest.mock('@/features/payments/native-payment-capabilities', () => ({ useNativePaymentCapabilities: () => ({ enabled: true, applePayAvailable: mockAppleAvailable, isLoading: false, isError: false, refetch: jest.fn() }) }), { virtual: true });
 import React from 'react';
+import { creditPurchase } from '@/test-utils/package-credit';
 import { createTestQueryEnvironment } from '@/test-utils/query-wrapper';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-jest.mock('@/hooks/queries/useBookingOptions', () => ({
-  useBookingOptions: () => ({ data: { options: [
-    { durationOptionId: 'selected', deliveryType: 'ONLINE', durationMins: 60 },
-    { durationOptionId: 'selected', deliveryType: 'IN_PERSON', durationMins: 45 },
-  ] } }),
-}));
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockRetryMethods = jest.fn();
@@ -19,8 +12,6 @@ const mockShowWallet = jest.fn();
 const mockInitNative = jest.fn();
 const mockGetBooking = jest.fn();
 let mockLowLevelProps: Record<string, unknown>;
-jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: { applePayMerchantId: 'merchant.test' } } } }));
-jest.mock('@/modules/sawaa-payments', () => ({ canUseApplePay: () => true }));
 jest.mock('react-native-moyasar-sdk/src/react_native_apple_pay', () => ({
   ApplePayButton: (props: Record<string, unknown>) => {
     mockLowLevelProps = props;
@@ -73,94 +64,30 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockRouteParams,
   useFocusEffect: () => {}, useRouter: () => ({ push: mockPush, back: jest.fn(), replace: mockReplace, canGoBack: () => true }),
 }));
-jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
-jest.mock('react-native-reanimated', () => {
-  const { View: NativeView } = require('react-native') as typeof import('react-native');
-  const chain = { delay: () => chain, duration: () => chain, easing: () => chain };
-  return { __esModule: true, default: { View: NativeView }, FadeInDown: chain, Easing: { out: () => undefined, cubic: undefined } };
-});
-jest.mock('lucide-react-native', () => {
-  const { View: NativeView } = require('react-native') as typeof import('react-native');
-  return { Calendar: NativeView, ChevronLeft: NativeView, ChevronRight: NativeView, Clock: NativeView, Video: NativeView, Stethoscope: NativeView, CreditCard: NativeView, Apple: NativeView, Banknote: NativeView, Building2: NativeView, UserRound: NativeView, Check: NativeView };
-});
-jest.mock('react-i18next', () => ({
-  __esModule: true,
-  initReactI18next: { type: '3rdParty', init: () => undefined },
-  useTranslation: () => ({ t: (key: string, options?: import('i18next').TOptions) => require('@/test-utils/translation').translatedTestMessage(key, 'en', options) }),
-}));
-jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ locale: 'en', isRTL: false, row: 'row', textAlign: 'left', writingDirection: 'ltr' }) }));
-jest.mock('@/hooks/useA11y', () => ({ ...jest.requireActual('@/hooks/useA11y'), useReduceMotion: () => true }));
-jest.mock('@/hooks/use-redux', () => ({ useAppSelector: (select: (state: { auth: { token: string | null; user: { id: string } | null } }) => unknown) => {
-  const signedIn = (globalThis as { __mockSignedIn?: boolean }).__mockSignedIn === true;
-  return select({ auth: { token: signedIn ? 'test-token' : null, user: signedIn ? { id: 'client-1' } : null } });
-} }));
 jest.mock('@/hooks/queries', () => ({
+  useBookPackageCredit: () => ({ mutateAsync: mockCreditBook }),
   useCatalogDepartments: () => ({ data: [], isLoading: false, isError: false, refetch: jest.fn() }),
   usePublicCatalog: () => ({ data: mockCatalog, isLoading: false, isError: mockCatalogError, refetch: jest.fn() }),
   useClinics: () => ({ data: mockClinics }),
   useTherapists: () => ({ data: mockTherapists }),
-  usePackagePurchases: () => ({ data: undefined }),
+  usePackagePurchases: () => mockPurchases(),
   useBankTransferSettings: () => ({ data: undefined, refetch: jest.fn() }),
   usePublicPaymentMethods: () => ({ data: mockPaymentMethods, isLoading: mockMethodsLoading, isError: mockMethodsError, refetch: mockRetryMethods }),
 }));
 const mockBookingCreate = jest.fn();
+const mockCreditBook = jest.fn();
+const mockPurchases = jest.fn();
 jest.mock('@/services/client/bookings', () => ({
   clientBookingsService: { create: (...args: unknown[]) => mockBookingCreate(...args), getById: (...args: unknown[]) => mockGetBooking(...args) },
 }));
 jest.mock('@/features/booking/payment-resume-state', () => ({
-  bookingPaymentDraft: () => ({ branchId: 'branch-1' }),
+  bookingPaymentDraft: jest.requireActual('@/features/booking/payment-resume-state').bookingPaymentDraft,
   savePendingBookingCheckout: jest.fn().mockResolvedValue(undefined),
   resolvePendingBookingResume: jest.fn().mockResolvedValue({ kind: 'missing' }),
 }));
-jest.mock('@/constants/config', () => ({ APP_SCHEME: 'sawa' }));
-jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }));
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  __esModule: true,
-  default: { getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() },
-}));
-jest.mock('@/services/api', () => ({}));
-jest.mock('@/theme/useTheme', () => ({ useTheme: () => ({ theme: { colors: { primaryForeground: '#fff' } } }) }));
-jest.mock('@/theme/sawaa/useSawaaColors', () => ({
-  useSawaaColors: () => jest.requireActual('@/theme/sawaa/tokens').getSawaaColors('light'),
-}));
-jest.mock('@/theme/sawaa', () => {
-  const { View: NativeView, Pressable, Text } = require('react-native') as typeof import('react-native');
-  const actual = jest.requireActual('@/theme/sawaa');
-  return {
-    ...actual,
-    AquaBackground: ({ children }: { children: React.ReactNode }) => <NativeView>{children}</NativeView>,
-    sawaaRadius: { ...actual.sawaaRadius, xl: 24 }, sawaaSpacing: { ...actual.sawaaSpacing, md: 12 },
-    withAlpha: (color: string) => color,
-    PrimaryButton: ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) =>
-      <Pressable onPress={onPress} disabled={disabled}><Text>{label}</Text></Pressable>,
-  };
-});
-jest.mock('@/theme/components/Glass', () => {
-  const { Pressable } = require('react-native') as typeof import('react-native');
-  // Forward onPress so option cards (payment methods) stay interactive in tests.
-  return {
-    Glass: ({ children, onPress }: { children: React.ReactNode; onPress?: () => void }) =>
-      <Pressable onPress={onPress}>{children}</Pressable>,
-  };
-});
 jest.mock('@/components/features/booking/BookingStepHeader', () => ({
   BookingStepHeader: (props: unknown) => { mockHeaderProps = props; return null; },
 }));
-jest.mock('@/components/ui/EmptyState', () => {
-  const { Text, Pressable } = require('react-native') as typeof import('react-native');
-  return { EmptyState: ({ title, actionLabel, onAction }: { title: string; actionLabel?: string; onAction?: () => void }) => <><Text>{title}</Text>{onAction ? <Pressable onPress={onAction}><Text>{actionLabel}</Text></Pressable> : null}</> };
-});
-jest.mock('@/components/ui/FloatingActionBar', () => {
-  const { View: NativeView } = require('react-native') as typeof import('react-native');
-  return { FloatingActionBar: ({ children }: { children: React.ReactNode }) => <NativeView>{children}</NativeView> };
-});
-jest.mock('@/components/ui/Skeleton', () => {
-  const { View: NativeView } = require('react-native') as typeof import('react-native');
-  return { Skeleton: NativeView };
-});
-jest.mock('@/theme/fonts', () => ({ getFontName: () => 'System' }));
-jest.mock('@/lib/navigation', () => ({ goBackOrHome: jest.fn() }));
-jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(), selectionAsync: jest.fn(), impactAsync: jest.fn(), NotificationFeedbackType: { Success: 'success' }, ImpactFeedbackStyle: { Light: 'light' } }));
 import BookingConfirmScreen from '../confirm';
 let queries: ReturnType<typeof createTestQueryEnvironment>;
 afterEach(() => queries.client.clear());
@@ -170,6 +97,8 @@ describe('BookingConfirmScreen direct clinic service', () => {
     mockPush.mockClear();
     mockReplace.mockClear();
     mockBookingCreate.mockReset();
+    mockPurchases.mockReset().mockReturnValue({ data: [] });
+    mockCreditBook.mockReset();
     mockAppleAvailable = false; mockShowWallet.mockReset(); mockInitNative.mockReset(); mockGetBooking.mockReset();
     mockMethodsLoading = false;
     mockMethodsError = false;
@@ -183,6 +112,18 @@ describe('BookingConfirmScreen direct clinic service', () => {
       branchId: 'branch-1', deliveryType: 'in_person', scheduledAt: '2026-10-01T10:00:00.000Z',
       chargedPrice: '45000', currency: 'SAR',
     };
+  });
+
+  it.each([true, false])('edits the time without carrying an old quote or losing clinic scope (signed in %s)', signedIn => {
+    (globalThis as { __mockSignedIn?: boolean }).__mockSignedIn = signedIn;
+    mockRouteParams.steps = '3';
+    const view = render(<BookingConfirmScreen />, { wrapper: queries.wrapper });
+    fireEvent.press(view.getByText('Change appointment time'));
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: signedIn ? '/(client)/booking/[serviceId]' : '/public-booking/[serviceId]',
+      params: { serviceId: 'direct-service', clinicId: 'clinic-1', employeeId: 'employee-1', branchId: 'branch-1', steps: '3' },
+    });
+    expect(mockBookingCreate).not.toHaveBeenCalled();
   });
 
   it('includes the selected duration for the right delivery type in review', () => {
@@ -206,6 +147,24 @@ describe('BookingConfirmScreen direct clinic service', () => {
     expect(JSON.parse(destination.params.booking)).toMatchObject({
       clinicId: 'clinic-1', serviceId: 'direct-service', employeeId: 'employee-1', amount: '45000', currency: 'SAR',
     });
+  });
+
+  it('confirms the chosen visit from the matching balance without entering payment', async () => {
+    (globalThis as { __mockSignedIn?: boolean }).__mockSignedIn = true;
+    mockRouteParams.durationOptionId = 'selected';
+    const candidate = { serviceId: 'direct-service', employeeId: 'employee-1', durationOptionId: 'selected' };
+    mockPurchases.mockReturnValue({ data: [
+      creditPurchase(candidate, { packageNameEn: 'Remote only' }),
+      creditPurchase({ ...candidate, deliveryTypeSnapshot: 'IN_PERSON', id: 'matching' }),
+    ] });
+    mockCreditBook.mockResolvedValue({ id: 'reserved', packageCreditId: 'matching', status: 'CONFIRMED' });
+    const view = render(<BookingConfirmScreen />, { wrapper: queries.wrapper });
+    expect(view.queryByText('Remote only')).toBeNull();
+    fireEvent.press(view.getByText('Book with package credit'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/(client)/appointment/[id]', params: { id: 'reserved' } }));
+    expect(mockCreditBook).toHaveBeenCalledWith({ ...candidate, creditId: 'matching', branchId: 'branch-1',
+      scheduledAt: '2026-10-01T10:00:00.000Z', deliveryType: 'IN_PERSON' });
+    expect(mockBookingCreate).not.toHaveBeenCalled();
   });
 
   it('offers pay-at-center to a signed-in client and books without online payment', async () => {

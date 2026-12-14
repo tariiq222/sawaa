@@ -86,3 +86,24 @@ it('a rejected group enrollment preserves cached resources', async () => {
   await waitFor(() => expect(result.current.isError).toBe(true));
   resources.forEach((key) => expect(client.getQueryState(key)?.isInvalidated).toBe(false));
 });
+
+it('lets the review screen present the only alert when a credit booking fails', async () => {
+  const { queryClient } = require('@/services/query-client') as typeof import('@/services/query-client');
+  const client = new QueryClient({ mutationCache: queryClient.getMutationCache(), defaultOptions: { mutations: { gcTime: Infinity } } });
+  const { Alert } = require('react-native') as typeof import('react-native');
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const wrapper = ({ children }: React.PropsWithChildren) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const view = renderHook(() => useBookPackageCredit({ silentError: true }), { wrapper });
+  try {
+    (clientPackagesService.bookCredit as jest.Mock).mockRejectedValueOnce({ response: { status: 409 } });
+    await act(async () => {
+      await expect(view.result.current.mutateAsync({ creditId: 'credit-1', branchId: 'branch-1', scheduledAt: '2026-12-23T10:00:00Z' }))
+        .rejects.toMatchObject({ response: { status: 409 } });
+    });
+    expect(alert).not.toHaveBeenCalled();
+  } finally {
+    view.unmount();
+    client.clear();
+    alert.mockRestore();
+  }
+});

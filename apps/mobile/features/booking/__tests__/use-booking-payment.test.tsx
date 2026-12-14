@@ -1,47 +1,8 @@
+import { mockCheckout, mockReplace, mockPush, mockCreate, mockInit, mockBrowser, mockGetBooking, mockNativeRefetch, mockBankQuery, mockStorage, mockGetInvoice } from '@/test-utils/booking-payment-environment';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
 import { Alert } from 'react-native';
-
-let mockLocale: 'ar' | 'en' = 'en';
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => require('@/test-utils/translation').translatedTestMessage(key, mockLocale) }) }));
-
-const mockReplace = jest.fn();
-const mockPush = jest.fn();
-const mockCreate = jest.fn();
-const mockInit = jest.fn();
-const mockBrowser = jest.fn();
-const mockGetBooking = jest.fn();
-let mockUserId: string | null = 'user-1';
-let mockNativeError = false;
-const mockNativeRefetch = jest.fn();
-let mockNativeLoading = false;
-let mockNativeEnabled = true;
-let mockAppleAvailable = false;
-jest.mock('@/features/payments/native-payment-capabilities', () => ({ useNativePaymentCapabilities: () => ({ enabled: mockNativeEnabled, applePayAvailable: mockAppleAvailable, isLoading: mockNativeLoading, isError: mockNativeError, refetch: mockNativeRefetch }) }), { virtual: true });
-let mockBankEnabled = false;
-const mockBankQuery = jest.fn((..._args: unknown[]) => ({ data: { enabled: mockBankEnabled, accounts: mockBankEnabled ? [{ id: 'bank-1' }] : [] }, isLoading: false, isError: false, refetch: jest.fn() }));
-const mockStorage = new Map<string, string>();
-jest.mock('expo-router', () => ({ useFocusEffect: () => {}, useRouter: () => ({ replace: mockReplace, push: mockPush }) }));
-jest.mock('@/hooks/useDir', () => ({ useDir: () => ({ isRTL: false }) }));
-jest.mock('@/hooks/use-redux', () => ({ useAppSelector: () => mockUserId }));
-jest.mock('@/hooks/queries', () => ({
-  useBankTransferSettings: (...args: unknown[]) => mockBankQuery(...args),
-  usePublicPaymentMethods: () => ({ data: { moyasarEnabled: true, atClinicEnabled: true }, isLoading: false, isError: false, refetch: jest.fn() }),
-}));
-jest.mock('@/constants/config', () => ({ APP_SCHEME: 'sawa' }));
-jest.mock('@/services/client/bookings', () => ({ clientBookingsService: {
-  create: (...args: unknown[]) => mockCreate(...args), getById: (...args: unknown[]) => mockGetBooking(...args),
-} }));
-const mockGetInvoice = jest.fn();
-jest.mock('@/services/client/payments', () => ({ clientPaymentsService: { initPayment: (...args: unknown[]) => mockInit(...args), getInvoice: (...args: unknown[]) => mockGetInvoice(...args) } }));
-jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: (...args: unknown[]) => mockBrowser(...args) }));
-jest.mock('expo-haptics', () => ({ notificationAsync: jest.fn(), NotificationFeedbackType: { Success: 'success' } }));
-jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: {
-  getItem: async (key: string) => mockStorage.get(key) ?? null,
-  setItem: async (key: string, value: string) => { mockStorage.set(key, value); },
-  removeItem: async (key: string) => { mockStorage.delete(key); },
-} }));
 
 import { useBookingPayment } from '../use-booking-payment';
 const mockQueryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
@@ -54,13 +15,13 @@ const input = { branchId: 'branch-1', employeeId: 'employee-1', serviceId: 'serv
 describe('new booking payment retries', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockLocale = 'en';
+    mockCheckout.locale = 'en';
     mockStorage.clear();
-    mockUserId = 'user-1';
-    mockAppleAvailable = false;
-    mockBankEnabled = false;
-    mockNativeError = false;
-    mockNativeLoading = false; mockNativeEnabled = true;
+    mockCheckout.userId = 'user-1';
+    mockCheckout.appleAvailable = false;
+    mockCheckout.bankEnabled = false;
+    mockCheckout.nativeError = false;
+    mockCheckout.nativeLoading = false; mockCheckout.nativeEnabled = true;
     jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     mockCreate.mockResolvedValue({ id: 'booking-1', invoiceId: 'invoice-1' });
     mockGetBooking.mockResolvedValue({ id: 'booking-1', invoiceId: 'invoice-1', status: 'pending', ...input });
@@ -87,7 +48,7 @@ describe('new booking payment retries', () => {
 
   it('switches a bound checkout to cards without recreating it when its local record was lost', async () => {
     mockCreate.mockResolvedValue({ id: 'booking-1', invoiceId: 'invoice-1' });
-    mockAppleAvailable = true;
+    mockCheckout.appleAvailable = true;
     const first = renderHook(() => useBookingPayment(input), { wrapper });
     let identity: { bookingId: string; invoiceId: string | null } | null = null;
     await act(async () => { identity = await first.result.current.prepareApplePay(); });
@@ -112,8 +73,8 @@ describe('new booking payment retries', () => {
   });
 
   it.each(['ar', 'en'] as const)('explains an overlapping appointment in %s and opens the existing appointments', async (locale) => {
-    mockLocale = locale;
-    mockAppleAvailable = true;
+    mockCheckout.locale = locale;
+    mockCheckout.appleAvailable = true;
     mockCreate.mockRejectedValueOnce({ response: { status: 409, data: { message: 'Client already has an overlapping appointment' } } });
     const { result } = renderHook(() => useBookingPayment(input), { wrapper });
     await act(async () => { await result.current.prepareApplePay(); });
@@ -132,7 +93,7 @@ describe('new booking payment retries', () => {
   });
 
   it('uses a localized fallback instead of exposing unknown server errors', async () => {
-    mockLocale = 'ar';
+    mockCheckout.locale = 'ar';
     mockCreate.mockRejectedValueOnce({ response: { status: 500, data: { message: 'Internal server details' } } });
     const { result } = renderHook(() => useBookingPayment(input), { wrapper });
     await act(async () => { await result.current.pay(); });
@@ -155,17 +116,17 @@ describe('new booking payment retries', () => {
   it('offers Apple Pay only while the wallet is available and resets removed selection', () => {
     const { result, rerender } = renderHook(() => useBookingPayment(input), { wrapper });
     expect(result.current.availableMethods).not.toContain('apple_pay');
-    mockAppleAvailable = true;
+    mockCheckout.appleAvailable = true;
     rerender({});
     act(() => result.current.setMethod('apple_pay'));
     expect(result.current.method).toBe('apple_pay');
-    mockAppleAvailable = false;
+    mockCheckout.appleAvailable = false;
     rerender({});
     expect(result.current.method).toBe('card');
   });
 
   it('preserves the selected Apple method in native route params', async () => {
-    mockAppleAvailable = true;
+    mockCheckout.appleAvailable = true;
     const { result } = renderHook(() => useBookingPayment(input), { wrapper });
     act(() => result.current.setMethod('apple_pay'));
     await act(async () => { await result.current.pay(); });
@@ -175,7 +136,7 @@ describe('new booking payment retries', () => {
   });
 
   it('prepares Apple Pay on the review screen without opening another route and reuses the booking', async () => {
-    mockAppleAvailable = true;
+    mockCheckout.appleAvailable = true;
     const { result } = renderHook(() => useBookingPayment(input), { wrapper });
     let prepared: unknown;
     await act(async () => { prepared = await result.current.prepareApplePay(); });
@@ -187,9 +148,9 @@ describe('new booking payment retries', () => {
   });
 
   it('rejects a direct Apple action once admin capability is removed, while center stays usable', async () => {
-    mockAppleAvailable = true;
+    mockCheckout.appleAvailable = true;
     const { result, rerender } = renderHook(() => useBookingPayment(input), { wrapper });
-    mockAppleAvailable = false; mockNativeEnabled = false;
+    mockCheckout.appleAvailable = false; mockCheckout.nativeEnabled = false;
     rerender({});
     await act(async () => { await result.current.prepareApplePay(); });
     expect(mockCreate).not.toHaveBeenCalled();
@@ -282,7 +243,7 @@ describe('new booking payment retries', () => {
   });
 
   it('keeps the authenticated bank-settings query disabled for a guest', () => {
-    mockUserId = null;
+    mockCheckout.userId = null;
     renderHook(() => useBookingPayment(input, false), { wrapper });
     expect(mockBankQuery).toHaveBeenCalledWith(false);
   });
@@ -290,7 +251,7 @@ describe('new booking payment retries', () => {
 });
 
 it('keeps pay-at-center creation and result navigation intact', async () => {
-  mockUserId = 'user-1'; mockStorage.clear(); jest.clearAllMocks();
+  mockCheckout.userId = 'user-1'; mockStorage.clear(); jest.clearAllMocks();
   mockCreate.mockResolvedValue({ id: 'at-center', invoiceId: null });
   const { result } = renderHook(() => useBookingPayment(input), { wrapper });
   act(() => result.current.setMethod('at_center'));
@@ -301,11 +262,11 @@ it('keeps pay-at-center creation and result navigation intact', async () => {
 });
 
 it('preserves bank transfer routing and guest draft without creating a booking', async () => {
-  mockUserId = null; mockStorage.clear(); jest.clearAllMocks(); mockBankEnabled = true;
+  mockCheckout.userId = null; mockStorage.clear(); jest.clearAllMocks(); mockCheckout.bankEnabled = true;
   const { result, rerender } = renderHook(() => useBookingPayment(input), { wrapper });
   await act(async () => { await result.current.pay(); });
   expect(mockCreate).not.toHaveBeenCalled();
-  mockUserId = 'user-1'; rerender({});
+  mockCheckout.userId = 'user-1'; rerender({});
   mockCreate.mockResolvedValue({ id: 'bank-booking', invoiceId: 'bank-invoice' });
   act(() => result.current.setMethod('bank_transfer'));
   await act(async () => { await result.current.pay(); });
@@ -314,26 +275,26 @@ it('preserves bank transfer routing and guest draft without creating a booking',
 });
 
 it('does not silently select pay-at-center while native capability is loading', () => {
-  mockNativeLoading = true; mockNativeEnabled = false; mockUserId = 'user-1'; mockBankEnabled = false;
+  mockCheckout.nativeLoading = true; mockCheckout.nativeEnabled = false; mockCheckout.userId = 'user-1'; mockCheckout.bankEnabled = false;
   const { result, rerender } = renderHook(() => useBookingPayment(input), { wrapper });
   expect(result.current.method).toBe('card');
   expect(result.current.canPay).toBe(false);
-  mockNativeLoading = false; mockNativeEnabled = true;
+  mockCheckout.nativeLoading = false; mockCheckout.nativeEnabled = true;
   rerender({});
   expect(result.current.method).toBe('card');
 });
 
 it('shows capability fetch failure, keeps Apple selected and retries in place despite offline alternatives', () => {
-  mockNativeLoading = false; mockNativeEnabled = true; mockNativeError = false; mockAppleAvailable = true; mockBankEnabled = true;
+  mockCheckout.nativeLoading = false; mockCheckout.nativeEnabled = true; mockCheckout.nativeError = false; mockCheckout.appleAvailable = true; mockCheckout.bankEnabled = true;
   const { result, rerender } = renderHook(() => useBookingPayment(input), { wrapper });
   act(() => result.current.setMethod('apple_pay'));
-  mockNativeError = true; mockNativeEnabled = false; mockAppleAvailable = false;
+  mockCheckout.nativeError = true; mockCheckout.nativeEnabled = false; mockCheckout.appleAvailable = false;
   rerender({});
   expect(result.current.methodsError).toBe(true);
   expect(result.current.method).toBe('apple_pay');
   act(() => result.current.retryMethods());
   expect(mockNativeRefetch).toHaveBeenCalled();
-  mockNativeError = false; mockNativeEnabled = true; mockAppleAvailable = true;
+  mockCheckout.nativeError = false; mockCheckout.nativeEnabled = true; mockCheckout.appleAvailable = true;
   rerender({});
   expect(result.current.method).toBe('apple_pay');
   expect(result.current.canPay).toBe(true);
@@ -341,7 +302,7 @@ it('shows capability fetch failure, keeps Apple selected and retries in place de
 
 describe('bank transfer on a resumed booking checks the invoice reservations on the server', () => {
   async function resume(invoice: () => Promise<unknown>) {
-    mockUserId = 'user-1'; mockStorage.clear(); jest.clearAllMocks(); mockBankEnabled = true; mockNativeEnabled = true; mockNativeLoading = false; mockNativeError = false;
+    mockCheckout.userId = 'user-1'; mockStorage.clear(); jest.clearAllMocks(); mockCheckout.bankEnabled = true; mockCheckout.nativeEnabled = true; mockCheckout.nativeLoading = false; mockCheckout.nativeError = false;
     mockCreate.mockResolvedValue({ id: 'resumed-booking', invoiceId: 'resumed-invoice' });
     mockGetBooking.mockResolvedValue({ id: 'resumed-booking', invoiceId: 'resumed-invoice', status: 'pending' });
     mockGetInvoice.mockImplementation(invoice);

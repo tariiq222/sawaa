@@ -102,6 +102,14 @@ describe('BookingTypeScreen', () => {
     expect(mockHeaderProps).toMatchObject({ step: 3, total: 4, title: 'booking.chooseAppointment' });
   });
 
+  it('keeps a readable currency label with the riyal mark and leaves other currencies alone', () => {
+    mockOptions[1].currency = 'USD';
+    const view = render(<BookingTypeScreen />, { wrapper });
+    expect(view.getByLabelText('300.00 SAR')).toBeTruthy();
+    expect(view.getByText('200.00 USD')).toBeTruthy();
+    expect(view.getAllByTestId('riyal-mark')).toHaveLength(1);
+  });
+
   it('uses Arabic-Indic digits for minutes in RTL', async () => {
     mockIsRTL = true;
     const screen = render(<BookingTypeScreen />, { wrapper });

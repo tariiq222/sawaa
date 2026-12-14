@@ -10,6 +10,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { AquaBackground, sawaaRadius, sawaaSpacing } from '@/theme/sawaa';
+import { PackageBalanceCard } from '@/components/features/home/PackageBalanceCard';
 import { AppointmentRowCard } from '@/components/features/appointments/AppointmentRowCard';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -44,9 +45,11 @@ export default function AppointmentsScreen() {
   // scheduledAt, cancelled by status), so the list is rendered as returned.
   const items = useMemo(() => data?.items ?? [], [data?.items]);
 
+  const showBalance = tab === 'upcoming' && page === 1;
   const onRefresh = () => {
     // Invalidation already refreshes the active tab. Reuse an in-flight read.
     void queryClient.invalidateQueries({ queryKey: clientBookingsKeys.all }, { cancelRefetch: false });
+    if (showBalance) void queryClient.invalidateQueries({ queryKey: ['packages', 'purchases'] }, { cancelRefetch: false });
   };
 
   const renderItem = useCallback(({ item: b, index }: { item: ClientBookingRow; index: number }) => (
@@ -84,8 +87,9 @@ export default function AppointmentsScreen() {
           />
         ))}
       </View>
+      {showBalance ? <PackageBalanceCard /> : null}
     </View>
-  ), [styles, dir, f700, t, tab]);
+  ), [styles, dir, f700, t, tab, showBalance]);
 
   const ListEmpty = useMemo(() => {
     if (isLoading) {
