@@ -33,11 +33,12 @@ export class AuthenticaClient {
   }
 
   isConfigured(): boolean {
-    return !!this.apiKey;
+    return Boolean(this.apiKey?.trim());
   }
 
   async sendOtp(input: AuthenticaSendOtpInput): Promise<void> {
-    if (!this.apiKey) {
+    if (!this.isConfigured()) {
+      if (input.channel === 'SMS') throw new AuthenticaError(503, 'SMS delivery unavailable');
       this.logger.warn(`Authentica unconfigured — skipping ${input.channel} OTP delivery`);
       return;
     }

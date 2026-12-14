@@ -120,6 +120,20 @@ describe('/booking/confirm page', () => {
     expect(reconcileMock).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps an expired card payment in flight until a late capture is reported', async () => {
+    vi.useFakeTimers();
+    searchParams = new URLSearchParams({ bookingId: 'bk_late' });
+    publicFetchMock.mockResolvedValueOnce({ status: 'EXPIRED', paymentStatus: 'PENDING_VERIFICATION' })
+      .mockResolvedValue({ status: 'EXPIRED', paymentStatus: 'COMPLETED' });
+    renderPage();
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.queryByRole('heading', { name: /فشل الدفع|تم تأكيد موعدك/ })).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    expect(screen.getByRole('heading', { name: 'انتهت مهلة الحجز واستلمنا دفعتك' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /فشل الدفع|تم تأكيد موعدك/ })).toBeNull();
+    expect(reconcileMock).not.toHaveBeenCalled();
+  });
+
   it('uses an expired status from reconcile without waiting for another poll', async () => {
     vi.useFakeTimers();
     searchParams = new URLSearchParams({ bookingId: 'bk_42' });

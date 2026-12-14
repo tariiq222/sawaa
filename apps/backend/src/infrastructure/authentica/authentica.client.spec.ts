@@ -24,9 +24,10 @@ describe('AuthenticaClient', () => {
     expect(c.isConfigured()).toBe(false);
   });
 
-  it('should skip sendOtp when unconfigured', async () => {
-    const c = new AuthenticaClient({ get: () => undefined } as any);
-    await expect(c.sendOtp({ channel: 'SMS', identifier: '+966501234567', code: '123456' })).resolves.not.toThrow();
+  it.each([undefined, '', '  '])('rejects unavailable SMS before transport (%p)', async key => {
+    const c = new AuthenticaClient({ get: (name: string) => name === 'AUTHENTICA_API_KEY' ? key : undefined } as never);
+    expect(c.isConfigured()).toBe(false);
+    await expect(c.sendOtp({ channel: 'SMS', identifier: '+966501234567', code: '123456' })).rejects.toMatchObject({ status: 503 });
   });
 
   it('should send OTP via SMS', async () => {

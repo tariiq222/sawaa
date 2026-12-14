@@ -1,6 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { OtpChannel, OtpPurpose } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database';
+import { MobileEmailDelivery } from '../mobile-email-entry/mobile-email-delivery';
 import { RequestOtpHandler } from '../otp/request-otp.handler';
 import { detectChannel, normalizeIdentifier, AuthChannel } from '../../../common/phone/identifier-detector';
 import type { RequestMobileLoginOtpDto } from './request-mobile-login-otp.dto';
@@ -20,6 +21,7 @@ export class RequestMobileLoginOtpHandler {
   constructor(
     private readonly prisma: PrismaService,
     private readonly requestOtp: RequestOtpHandler,
+    private readonly delivery: MobileEmailDelivery,
     private readonly settings: PlatformSettingsService,
     private readonly reviewOtp: ReviewOtpHandler,
   ) {}
@@ -27,6 +29,8 @@ export class RequestMobileLoginOtpHandler {
   async execute(cmd: RequestMobileLoginOtpCommand): Promise<RequestMobileLoginOtpResult> {
     const channel: AuthChannel = detectChannel(cmd.identifier);
     const identifier = normalizeIdentifier(cmd.identifier, channel);
+
+    if (channel === 'SMS') this.delivery.assertSmsAvailable();
 
     // This reserved synthetic address must never fall through to a new User/staff identity.
     if (channel === 'EMAIL' && identifier === REVIEW_OTP_EMAIL) {

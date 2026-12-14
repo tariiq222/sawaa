@@ -107,7 +107,7 @@ describeRealE2e("Client Auth — real-DB e2e (register, login, refresh, OTP, res
       })
       .overrideProvider(SmsChannelAdapter)
       .useValue({
-        kind: OtpChannel.SMS,
+        kind: OtpChannel.SMS, assertAvailable: () => {},
         send: jest.fn(
           async (identifier: string, code: string, _organizationId?: string) => {
             otpCodes.set(

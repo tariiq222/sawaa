@@ -3,6 +3,7 @@ import { ConflictException } from '@nestjs/common';
 import { OtpChannel, OtpPurpose } from '@prisma/client';
 import { RegisterMobileUserHandler } from './register-mobile-user.handler';
 import { PrismaService } from '../../../infrastructure/database';
+import { MobileEmailDelivery } from '../mobile-email-entry/mobile-email-delivery';
 import { RequestOtpHandler } from '../otp/request-otp.handler';
 
 const prismaMock = {
@@ -39,6 +40,7 @@ describe('RegisterMobileUserHandler', () => {
       providers: [
         RegisterMobileUserHandler,
         { provide: PrismaService, useValue: prismaMock },
+        { provide: MobileEmailDelivery, useValue: { assertSmsAvailable: jest.fn() } },
         { provide: RequestOtpHandler, useValue: requestOtpMock },
       ],
     }).compile();

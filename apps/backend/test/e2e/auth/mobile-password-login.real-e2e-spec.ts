@@ -29,7 +29,7 @@ describeReal('Mobile customer password login — HTTP and persisted sessions', (
     process.env.DATABASE_URL = getRealE2eDatabaseUrl();
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(EmailChannelAdapter).useValue({ kind: 'EMAIL', send: async (identifier: string, code: string) => capturedCodes.set(identifier, code) })
-      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', send: async (identifier: string, code: string) => capturedCodes.set(identifier, code) })
+      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', assertAvailable: () => {}, send: async (identifier: string, code: string) => capturedCodes.set(identifier, code) })
       .compile();
     app = module.createNestApplication();
     configureHttpContract(app, 'production');

@@ -8,7 +8,7 @@ describe('RequestPhoneEntryHandler', () => {
     tx = { mobilePhoneEntryFlow: { create: jest.fn(async ({ data }) => ({ id: 'challenge', ...data })), updateMany: jest.fn(async () => ({ count: 1 })) } };
     store = { transaction: jest.fn(async (run: any) => run(tx)) };
     limiter = { reserve: jest.fn(async () => 'reservation'), settle: jest.fn() };
-    delivery = { send: jest.fn() };
+    delivery = { assertSmsAvailable: jest.fn(), send: jest.fn() };
     handler = new RequestPhoneEntryHandler(store, limiter, delivery);
   });
   it.each(['0512345678', '00966512345678', '+966512345678'])('normalizes %s and sends without querying identities', async input => {

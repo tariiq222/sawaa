@@ -42,7 +42,7 @@ describeReal('Mobile phone entry — real proof and identity boundaries', () => 
       .overrideProvider(RedisService).useValue({ getClient: () => redis })
       .overrideProvider(AuthenticaClient).useValue({ isConfigured: () => true })
       .overrideProvider(EmailChannelAdapter).useValue({ kind: 'EMAIL', send: async (email: string, code: string) => { codes.set(email, code); } })
-      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', send: async (phone: string, code: string) => {
+      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', assertAvailable: () => {}, send: async (phone: string, code: string) => {
         if (rejectedPhones.has(phone)) throw new Error('synthetic private provider error');
         codes.set(phone, code);
       } }).compile();

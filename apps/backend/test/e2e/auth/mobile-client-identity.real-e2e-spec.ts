@@ -45,7 +45,7 @@ describeRealE2e('Mobile Client identity — real HTTP e2e', () => {
   beforeAll(async () => {
     process.env.DATABASE_URL = process.env.REAL_E2E_DATABASE_URL!;
     const sms = {
-      kind: OtpChannel.SMS,
+      kind: OtpChannel.SMS, assertAvailable: () => {},
       send: jest.fn(async (identifier: string, code: string) => sentCodes.set(codeKey(identifier, OtpPurpose.MOBILE_LOGIN), code)),
     };
     const mail = {

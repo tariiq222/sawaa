@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
@@ -31,6 +32,16 @@ for (const locale of ['ar', 'en'] as const) {
   await act(async () => fireEvent.press(view.getByText(resources.auth.forgotPassword.submit)));
   expect(view.getByText(resources.auth['login.identifierError'])).toBeTruthy();
   expect(mockRequest).not.toHaveBeenCalled();
+ });
+ it(`${locale}: shows a safe code delivery failure for an unavailable SMS channel`, async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  try {
+   mockRequest.mockRejectedValueOnce({ response: { status: 503, data: { message: 'internal failure' } } });
+   const view = localized(<ForgotPasswordScreen />);
+   fireEvent.changeText(view.getByLabelText(resources.auth['login.identifier']), '0501234567');
+   await act(async () => fireEvent.press(view.getByText(resources.auth.forgotPassword.submit)));
+   expect(alert).toHaveBeenCalledWith(resources.common.error, resources.auth.phoneEntry.deliveryUnavailable);
+  } finally { alert.mockRestore(); }
  });
  it(`${locale}: preserves four-character verification and rejects short or mismatching passwords`, async () => {
   const view = localized(<ResetPasswordScreen />);

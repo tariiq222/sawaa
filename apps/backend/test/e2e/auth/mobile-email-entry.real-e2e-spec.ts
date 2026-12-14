@@ -52,7 +52,7 @@ describeReal('Mobile email entry — real proof and identity boundaries', () => 
         if (rejectedEmails.has(email)) throw new Error('synthetic email rejection');
         codes.set(email, code);
       } })
-      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', send: async (number: string, code: string) => {
+      .overrideProvider(SmsChannelAdapter).useValue({ kind: 'SMS', assertAvailable: () => {}, send: async (number: string, code: string) => {
         if (rejectedPhones.has(number)) throw new Error('synthetic SMS rejection');
         codes.set(number, code);
       } }).compile();

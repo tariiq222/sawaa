@@ -16,6 +16,7 @@ export class RequestClientPhoneHandler {
   async execute(clientId: string, input: RequestClientPhoneDto): Promise<ClientPhoneChallengeDto> {
     const phone = input.phone;
     if (typeof phone !== 'string' || !SAUDI_MOBILE.test(phone)) throw new BadRequestException({ code: 'invalid_phone' });
+    this.delivery.assertSmsAvailable();
     // No ownership/availability lookup: probing a number held by someone else
     // must look exactly like probing a free one. Ownership is decided at verify.
     await this.store.transaction(async tx => {

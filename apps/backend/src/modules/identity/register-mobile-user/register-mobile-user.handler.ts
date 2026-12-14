@@ -1,6 +1,7 @@
 import { Injectable, ConflictException } from '@nestjs/common';
 import { OtpChannel, OtpPurpose } from '@prisma/client';
 import { PrismaService } from '../../../infrastructure/database';
+import { MobileEmailDelivery } from '../mobile-email-entry/mobile-email-delivery';
 import { RequestOtpHandler } from '../otp/request-otp.handler';
 import { normalizeIdentifier } from '../../../common/phone/identifier-detector';
 import type { RegisterMobileUserDto } from './register-mobile-user.dto';
@@ -17,11 +18,14 @@ export class RegisterMobileUserHandler {
   constructor(
     private readonly prisma: PrismaService,
     private readonly requestOtp: RequestOtpHandler,
+    private readonly delivery: MobileEmailDelivery,
   ) {}
 
   async execute(cmd: RegisterMobileUserCommand): Promise<RegisterMobileUserResult> {
     const phone = normalizeIdentifier(cmd.phone, 'SMS');
     const email = normalizeIdentifier(cmd.email, 'EMAIL');
+
+    this.delivery.assertSmsAvailable();
 
     const matches = await this.prisma.user.findMany({
       where: { OR: [{ phone }, { email }] },

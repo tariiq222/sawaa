@@ -16,7 +16,7 @@ describe('RequestClientPhoneHandler', () => {
       owner: jest.fn(async () => ({ id: 'client-1', phone: '+966500000001' })),
     };
     limiter = { reserve: jest.fn(async (_channel: string, key: string) => `reservation:${key}`), settle: jest.fn() };
-    delivery = { send: jest.fn(async () => { expect(open).toBe(0); }) };
+    delivery = { assertSmsAvailable: jest.fn(), send: jest.fn(async () => { expect(open).toBe(0); }) };
     handler = new RequestClientPhoneHandler(store, limiter, delivery);
   });
 

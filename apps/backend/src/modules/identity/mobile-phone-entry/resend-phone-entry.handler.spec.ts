@@ -8,7 +8,7 @@ describe('ResendPhoneEntryHandler', () => {
     tx = { mobilePhoneEntryFlow: { update: jest.fn(), updateMany: jest.fn(async () => ({ count: 1 })) } };
     store = { transaction: jest.fn(async (run: any) => run(tx)), lock: jest.fn(async () => flow), liveFlow: jest.fn(() => true) };
     limiter = { reserve: jest.fn(async () => 'reservation'), settle: jest.fn() };
-    delivery = { send: jest.fn() };
+    delivery = { assertSmsAvailable: jest.fn(), send: jest.fn() };
     handler = new ResendPhoneEntryHandler(store, limiter, delivery);
   });
   it('locks before reserving, rotates code and resets attempts before dispatch', async () => {

@@ -42,7 +42,7 @@ describeReal('Employee own profile — persisted HTTP acceptance', () => {
     redis = new Redis({ host: '127.0.0.1', port: Number(redisPort), maxRetriesPerRequest: 1 });
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(RedisService).useValue({ getClient: () => redis, buildOptions: () => ({ host: '127.0.0.1', port: Number(redisPort) }) })
-      .overrideProvider(MobileEmailDelivery).useValue({ send: async (_channel: string, identifier: string, code: string) => { codes.set(identifier, code); } })
+      .overrideProvider(MobileEmailDelivery).useValue({ assertSmsAvailable: () => {}, send: async (_channel: string, identifier: string, code: string) => { codes.set(identifier, code); } })
       .overrideProvider(MinioService).useValue({
         uploadFile: async (bucket: string, key: string) => `http://minio:9000/${bucket}/${key}`,
         deleteFile: async () => undefined,

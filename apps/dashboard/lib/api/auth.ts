@@ -6,7 +6,8 @@
  * adds persist/clear localStorage helpers and dashboard-specific aliases.
  */
 
-import { authApi } from "@sawaa/api-client"
+import { ApiError, authApi } from "@sawaa/api-client"
+import { OtpDeliveryUnavailableError } from "./auth-errors"
 import type { AuthResponse, LoginResponse, UserPayload } from "@sawaa/api-client"
 import { clearLegacyAccessTokenStorage, getSessionGeneration, setAccessToken } from "@/lib/api"
 
@@ -43,7 +44,12 @@ export async function login(
 export async function requestDashboardOtp(identifier: string, twoFactorChallenge?: string): Promise<{ success: boolean }> {
   // Delegates to the typed @sawaa/api-client module so the central envelope
   // unwrap, refresh-mutex and CSRF behaviour are applied uniformly.
-  await authApi.requestDashboardOtp({ identifier, twoFactorChallenge })
+  try {
+    await authApi.requestDashboardOtp({ identifier, twoFactorChallenge })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 503) throw new OtpDeliveryUnavailableError()
+    throw error
+  }
   return { success: true }
 }
 

@@ -534,6 +534,7 @@ export const enMisc: Record<string, string> = {
   "login.otp.label": "Verification code",
   "login.otp.sentTo": "We sent a 6-digit code to",
   "login.otp.resend": "Resend code",
+  "login.otp.deliveryUnavailable": "We could not send the verification code. Please try again shortly.",
   "login.otp.resendIn": "Resend in",
   "login.errors.identifierShape": "Enter a valid email or Saudi mobile number",
   "login.errors.accountNotFound": "This account isn't registered. Check the mobile number or email, or contact your clinic administrator.",

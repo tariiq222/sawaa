@@ -48,7 +48,7 @@ describe('RequestOtpHandler', () => {
       providers: [
         { provide: ReviewOtpHandler, useValue: { execute: async () => null } },
         RequestOtpHandler,
-        { provide: NotificationChannelRegistry, useValue: { resolve: jest.fn().mockReturnValue(mockChannel) } },
+        { provide: NotificationChannelRegistry, useValue: { assertSmsAvailable: jest.fn(), resolve: jest.fn().mockReturnValue(mockChannel) } },
         { provide: ConfigService, useValue: { get: jest.fn() } },
         { provide: PrismaService, useValue: prismaMock },
         { provide: RedisService, useValue: redisMock },
