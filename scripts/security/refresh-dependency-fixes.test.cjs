@@ -195,3 +195,63 @@ test('the override register covers the root and mobile manifests without stale p
     assert.deepEqual(Object.fromEntries(rows.map(([, key, value]) => [key, value])), overrides, file);
   }
 });
+
+if (process.env.SAWAA_INCLUDE_MOBILE_DEPENDENCIES === '1') {
+  const mobile = createRequire(path.resolve(__dirname, '../../apps/mobile/package.json'));
+  const via = (owner, pkg) => createRequire(owner.resolve(pkg + '/package.json'));
+  const minVersion = (owner, pkg, floor) => {
+    const actual = owner(pkg + '/package.json').version;
+    assert.ok(rootRequire('semver').gte(actual, floor), pkg + ' resolved to ' + actual);
+  };
+
+  test('Expo CLI loads its developer plugin schemas with the updated validator', () => {
+    const cli = via(via(mobile, 'expo'), '@expo/cli');
+    minVersion(cli, 'zod', '4.6.6');
+    minVersion(cli, 'node-forge', '1.4.4');
+    const {PluginSchema} = cli('./build/src/start/server/DevToolsPlugin.schema.js');
+    assert.ok(PluginSchema.safeParse({packageName: 'demo', packageRoot: '/test'}).success);
+    assert.equal(PluginSchema.safeParse({packageName: '', packageRoot: '/test'}).success, false);
+  });
+
+  test('the SVG selector engine retains class, child and attribute matching', () => {
+    const svg = via(mobile, 'react-native-svg');
+    const sel = createRequire(svg.resolve('css-select'));
+    minVersion(sel, 'css-what', '8.1.0');
+    const {parse, stringify} = sel('css-what');
+    const selector = 'svg > path.accent[fill="red"]';
+    assert.deepEqual(parse(stringify(parse(selector))), parse(selector));
+    const pathNode = {type: 'tag', name: 'path', attribs: {class: 'accent', fill: 'red'}, children: []};
+    const root = {type: 'tag', name: 'svg', attribs: {}, children: [pathNode]};
+    pathNode.parent = root;
+    assert.equal(svg('css-select').selectOne(selector, root), pathNode);
+  });
+
+  test('React Native codegen and Jest retain sync, callback and promisified glob APIs', async () => {
+    const rn = via(mobile, 'react-native');
+    const codegen = via(rn, '@react-native/codegen');
+    const jestLoader = via(via(via(via(mobile, '@testing-library/react-native'), 'jest'), 'jest-cli'), 'jest-config');
+    const {promisify} = require('node:util');
+    for (const owner of [rn, codegen, jestLoader]) {
+      minVersion(owner, 'glob', '14.0.6');
+      const glob = owner('glob');
+      const pattern = 'refresh-*.test.cjs';
+      const options = {cwd: __dirname};
+      const want = ['refresh-dependency-fixes.test.cjs'];
+      assert.deepEqual(glob.sync(pattern, options), want);
+      assert.deepEqual(await promisify(glob)(pattern, options), want);
+      assert.deepEqual(await glob.glob(pattern, options), want);
+    }
+  });
+
+  test('the app and the Moyasar SDK resolve a patched translation library and independent locales', () => {
+    const payment = via(mobile, 'react-native-moyasar-sdk');
+    for (const owner of [mobile, payment]) minVersion(owner, 'i18next', '26.3.4');
+    const app = mobile('i18next').createInstance();
+    const sdk = payment('i18next').createInstance();
+    const resources = {ar: {translation: {label: 'مراجعة'}}, en: {translation: {label: 'Review'}}};
+    app.init({resources, lng: 'ar', initAsync: false});
+    sdk.init({resources, lng: 'en', initAsync: false});
+    assert.equal(app.t('label'), 'مراجعة');
+    assert.equal(sdk.t('label'), 'Review');
+  });
+}

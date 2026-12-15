@@ -63,9 +63,10 @@ index e63d7c0a0f462092086c736c9d2459c00c536af8..ff9a1dc1562dd32d6b23e9c936c4bc2b
    } else {
 -    i18n.use(initReactI18next).init({
 +    i18n.init({
-+      initImmediate: false,
++      initAsync: false,
        resources: resources,
-       compatibilityJSON: 'v3',
+-      compatibilityJSON: 'v3',
++      compatibilityJSON: 'v4',
 -      lng: getCurrentLang(),
 +      lng: language ?? getCurrentLang(),
        ns: 'moyasarTranslation',
@@ -434,9 +435,10 @@ index a5643a1281f4dc58abd1b8694fa1518ae58ac861..b9ad6266c92503f126f759b271932b94
    } else {
 -    i18n.use(initReactI18next).init({
 +    i18n.init({
-+      initImmediate: false,
++      initAsync: false,
        resources: resources,
-       compatibilityJSON: 'v3',
+-      compatibilityJSON: 'v3',
++      compatibilityJSON: 'v4',
 -      lng: getCurrentLang(),
 +      lng: language ?? getCurrentLang(),
        ns: 'moyasarTranslation',
