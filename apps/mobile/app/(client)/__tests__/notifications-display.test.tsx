@@ -45,7 +45,7 @@ async function renderScreen(locale: Locale = 'ar') {
   const i18n = createInstance();
   await i18n.use(initReactI18next).init({
     resources: { ar: { translation: ar }, en: { translation: en } },
-    lng: locale, fallbackLng: 'en', showSupportNotice: false, interpolation: { escapeValue: false },
+    lng: locale, fallbackLng: 'en', interpolation: { escapeValue: false },
   });
   return render(
     <I18nextProvider i18n={i18n}>

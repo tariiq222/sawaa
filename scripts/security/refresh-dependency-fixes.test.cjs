@@ -127,3 +127,131 @@ for (const [installation, requireFrom] of installs) {
     assert.equal(braces.stringify(braces.parse('a{b'), {escapeInvalid: true}), 'a{b');
   });
 }
+
+test('Solid consumes the approved Seroval floor and can serialize a resource', () => {
+  const devtools = createRequire(rootRequire.resolve('@tanstack/query-devtools'));
+  const solid = createRequire(devtools.resolve('solid-js/web'));
+  assert.ok(rootRequire('semver').gte(solid('seroval/package.json').version, '1.8.2'));
+  const {serialize, deserialize} = solid('seroval');
+  const value = {language: 'العربية', entries: new Map([['key', 42]])};
+  assert.deepEqual(deserialize(serialize(value)), value);
+  const {renderToString, ssr} = devtools('solid-js/web');
+  assert.equal(renderToString(() => ssr('<p>ok</p>')), '<p>ok</p>');
+});
+
+test('Jest and the archive utilities can synchronously expand file names', () => {
+  for (const owner of ['jest-config', 'jest-runtime', '@jest/reporters', 'archiver-utils']) {
+    const consumer = createRequire(rootRequire.resolve(owner));
+    const mod = consumer('glob');
+    const glob = owner === 'jest-runtime' || owner === '@jest/reporters'
+      ? (mod.__esModule ? mod.default : mod) : mod;
+    assert.ok(rootRequire('semver').gte(consumer('glob/package.json').version, '14.0.6'), owner);
+    assert.deepEqual(glob.sync('{dependency-fixes,refresh-dependency-fixes}.test.cjs', {cwd: __dirname, ignore: 'refresh-*'}), ['dependency-fixes.test.cjs']);
+  }
+});
+
+test('ESLint resolves a fixed minimatch with working brace expansion', () => {
+  const eslint = createRequire(rootRequire.resolve('eslint'));
+  const {Minimatch, braceExpand} = eslint('minimatch');
+  assert.ok(rootRequire('semver').gte(eslint('minimatch/package.json').version, '11.0.10'));
+  assert.deepEqual(braceExpand('a.{ts,tsx}'), ['a.ts', 'a.tsx']);
+  const match = new Minimatch('src/**/*.{ts,tsx}');
+  assert.equal(match.match('src/module/a.tsx'), true);
+  assert.equal(match.match('src/module/a.js'), false);
+});
+
+for (const mode of ['require', 'import']) {
+  test(`MinIO ${mode} notification poller decodes split JSONL records`, {timeout: 5000}, async () => {
+    const {Readable} = require('node:stream');
+    const {once} = require('node:events');
+    const {NotificationPoller} = mode === 'require'
+      ? rootRequire('minio/dist/main/notification.js')
+      : await import('minio/dist/esm/notification.mjs');
+    const record = {eventName: 's3:ObjectCreated:Put', label: 'تجربة'};
+    const bytes = Buffer.from(JSON.stringify({Records: [record]}) + '\n');
+    const split = bytes.indexOf(Buffer.from('ت')) + 1;
+    const client = {makeRequestAsync: async () => Readable.from([bytes.subarray(0, split), bytes.subarray(split)])};
+    const poller = new NotificationPoller(client, 'test', '', '', ['s3:ObjectCreated:*']);
+    const first = once(poller, 'notification');
+    poller.once('notification', () => poller.stop());
+    poller.start();
+    try {
+      assert.deepEqual(await first, [record]);
+    } finally {
+      poller.stop();
+    }
+  });
+}
+
+test('the override register covers the root and mobile manifests without stale pins', () => {
+  const {readFileSync} = require('node:fs');
+  const root = path.resolve(__dirname, '../..');
+  const doc = readFileSync(path.join(root, 'docs/operations/dependency-overrides.md'), 'utf8');
+  for (const [section, file] of [[2, 'package.json'], [3, 'apps/mobile/package.json']]) {
+    const overrides = JSON.parse(readFileSync(path.join(root, file), 'utf8')).pnpm.overrides;
+    const table = doc.split('## ' + section + '. ')[1].split('\n## ')[0];
+    const rows = [...table.matchAll(/^\| `([^`]+)` \| `([^`]+)` \|/gm)];
+    assert.equal(rows.length, Object.keys(overrides).length, file);
+    assert.deepEqual(Object.fromEntries(rows.map(([, key, value]) => [key, value])), overrides, file);
+  }
+});
+
+if (process.env.SAWAA_INCLUDE_MOBILE_DEPENDENCIES === '1') {
+  const mobile = createRequire(path.resolve(__dirname, '../../apps/mobile/package.json'));
+  const via = (owner, pkg) => createRequire(owner.resolve(pkg + '/package.json'));
+  const minVersion = (owner, pkg, floor) => {
+    const actual = owner(pkg + '/package.json').version;
+    assert.ok(rootRequire('semver').gte(actual, floor), pkg + ' resolved to ' + actual);
+  };
+
+  test('Expo CLI loads its developer plugin schemas with the updated validator', () => {
+    const cli = via(via(mobile, 'expo'), '@expo/cli');
+    minVersion(cli, 'zod', '4.6.6');
+    minVersion(cli, 'node-forge', '1.4.4');
+    const {PluginSchema} = cli('./build/src/start/server/DevToolsPlugin.schema.js');
+    assert.ok(PluginSchema.safeParse({packageName: 'demo', packageRoot: '/test'}).success);
+    assert.equal(PluginSchema.safeParse({packageName: '', packageRoot: '/test'}).success, false);
+  });
+
+  test('the SVG selector engine retains class, child and attribute matching', () => {
+    const svg = via(mobile, 'react-native-svg');
+    const sel = createRequire(svg.resolve('css-select'));
+    minVersion(sel, 'css-what', '8.1.0');
+    const {parse, stringify} = sel('css-what');
+    const selector = 'svg > path.accent[fill="red"]';
+    assert.deepEqual(parse(stringify(parse(selector))), parse(selector));
+    const pathNode = {type: 'tag', name: 'path', attribs: {class: 'accent', fill: 'red'}, children: []};
+    const root = {type: 'tag', name: 'svg', attribs: {}, children: [pathNode]};
+    pathNode.parent = root;
+    assert.equal(svg('css-select').selectOne(selector, root), pathNode);
+  });
+
+  test('React Native codegen and Jest retain sync, callback and promisified glob APIs', async () => {
+    const rn = via(mobile, 'react-native');
+    const codegen = via(rn, '@react-native/codegen');
+    const jestLoader = via(via(via(via(mobile, '@testing-library/react-native'), 'jest'), 'jest-cli'), 'jest-config');
+    const {promisify} = require('node:util');
+    for (const owner of [rn, codegen, jestLoader]) {
+      minVersion(owner, 'glob', '14.0.6');
+      const glob = owner('glob');
+      const pattern = 'refresh-*.test.cjs';
+      const options = {cwd: __dirname};
+      const want = ['refresh-dependency-fixes.test.cjs'];
+      assert.deepEqual(glob.sync(pattern, options), want);
+      assert.deepEqual(await promisify(glob)(pattern, options), want);
+      assert.deepEqual(await glob.glob(pattern, options), want);
+    }
+  });
+
+  test('the app and the Moyasar SDK resolve a patched translation library and independent locales', () => {
+    const payment = via(mobile, 'react-native-moyasar-sdk');
+    for (const owner of [mobile, payment]) minVersion(owner, 'i18next', '26.3.4');
+    const app = mobile('i18next').createInstance();
+    const sdk = payment('i18next').createInstance();
+    const resources = {ar: {translation: {label: 'مراجعة'}}, en: {translation: {label: 'Review'}}};
+    app.init({resources, lng: 'ar', initAsync: false});
+    sdk.init({resources, lng: 'en', initAsync: false});
+    assert.equal(app.t('label'), 'مراجعة');
+    assert.equal(sdk.t('label'), 'Review');
+  });
+}

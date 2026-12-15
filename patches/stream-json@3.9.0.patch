@@ -1,0 +1,47 @@
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -9,4 +9,5 @@
+     ".": "./src/index.js",
+     "./web": "./src/web/index.js",
++    "./jsonl/Parser.js": "./src/jsonl/minio.cjs",
+     "./*": "./src/*"
+   },
+diff --git a/src/jsonl/minio.cjs b/src/jsonl/minio.cjs
+new file mode 100644
+--- /dev/null
++++ b/src/jsonl/minio.cjs
+@@ -0,0 +1,3 @@
++'use strict';
++// MinIO 8.0.7 imports the legacy JSONL factory from both its CJS and ESM builds.
++exports.make = options => require('./parser.js').parser.asStream(options);
+diff --git a/src/core/filters/filter-base.d.ts b/src/core/filters/filter-base.d.ts
+--- a/src/core/filters/filter-base.d.ts
++++ b/src/core/filters/filter-base.d.ts
+@@ -42,4 +42,6 @@
+      */
+     maxDepth?: number;
++    /** Maximum combined path length in UTF-16 code units, including separators. */
++    maxPathLength?: number;
+     /** Initial value for `streamKeys`. */
+     streamValues?: boolean;
+diff --git a/src/core/filters/filter-base.js b/src/core/filters/filter-base.js
+--- a/src/core/filters/filter-base.js
++++ b/src/core/filters/filter-base.js
+@@ -40,4 +40,5 @@
+     const once = options?.once,
+       separator = options?.pathSeparator || '.',
++      maxPathLength = options?.maxPathLength ?? 16 * 1024,
+       maxDepth = options?.maxDepth ?? DEFAULT_MAX_DEPTH;
+     // the filter as authored: a string or a RegExp is matched by PathMatcher, never called
+@@ -186,4 +187,10 @@
+         if (checkableTokens[chunk.name] === 1) {
+           if (stack.length > maxDepth) throw new RangeError(`filter: JSON nesting depth exceeds maxDepth (${maxDepth})`);
++          // Preserve the application path bound before matching or joining ancestor keys.
++          let pathLength = Math.max(0, stack.length - 1) * separator.length;
++          for (const key of stack) {
++            pathLength += key == null ? 0 : String(key).length;
++            if (pathLength > maxPathLength) throw new RangeError(`filter: JSON path length exceeds maxPathLength (${maxPathLength})`);
++          }
+           action = matcher.test(stack, chunk) ? specialAction : defaultAction;
+         }

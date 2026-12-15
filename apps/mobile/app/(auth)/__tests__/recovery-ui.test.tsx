@@ -22,7 +22,7 @@ for (const locale of ['ar', 'en'] as const) {
  const resources = locale === 'ar' ? ar : en;
  const localized = (node: React.ReactNode) => {
   const i18n = createInstance();
-  void i18n.init({ lng: locale, resources: { [locale]: { translation: resources } }, initImmediate: false, showSupportNotice: false });
+  void i18n.init({ lng: locale, resources: { [locale]: { translation: resources } }, initAsync: false });
   return render(<I18nextProvider i18n={i18n}><DirContext.Provider value={buildDirState(locale)}>{node}</DirContext.Provider></I18nextProvider>);
  };
  it(`${locale}: localizes recovery and rejects invalid email without requesting a code`, async () => {
