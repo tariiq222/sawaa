@@ -59,14 +59,14 @@ test('fallback does not decode escaped percent text twice or interpret replaceme
 async function filtered(Filter, json, options) {
   const tokens = [];
   const {parser} = minioRequire('stream-json');
-  await pipeline(Readable.from([json]), parser(), new Filter(options), async source => {
+  await pipeline(Readable.from([json]), parser.asStream(), Filter.asStream(options), async source => {
     for await (const token of source) tokens.push(token);
   });
   return tokens;
 }
 
 for (const name of ['Pick', 'Ignore', 'Filter', 'Replace']) {
-  const Filter = minioRequire(`stream-json/filters/${name}.js`);
+  const Filter = minioRequire(`stream-json/filters/${name.toLowerCase()}.js`).default;
   test(`${name} rejects excessive filter path depth using stream error semantics`, async () => {
     await assert.rejects(filtered(Filter, '['.repeat(1100) + '0' + ']'.repeat(1100), {filter: 'missing'}),
       error => error instanceof RangeError && /maxDepth/.test(error.message));
@@ -92,18 +92,18 @@ for (const name of ['Pick', 'Ignore', 'Filter', 'Replace']) {
 }
 
 test('normal filtering and MinIO JSONL notification imports remain compatible', async () => {
-  const Pick = minioRequire('stream-json/filters/Pick.js');
-  const Ignore = minioRequire('stream-json/filters/Ignore.js');
-  const Replace = minioRequire('stream-json/filters/Replace.js');
-  const Filter = minioRequire('stream-json/filters/Filter.js');
+  const Pick = minioRequire('stream-json/filters/pick.js').default;
+  const Ignore = minioRequire('stream-json/filters/ignore.js').default;
+  const Replace = minioRequire('stream-json/filters/replace.js').default;
+  const Filter = minioRequire('stream-json/filters/filter.js').default;
   const json = '{"keep":42,"drop":13}';
   assert.deepEqual((await filtered(Pick, json, {filter: 'keep'})).filter(t => t.name === 'numberValue').map(t => t.value), ['42']);
   assert.deepEqual((await filtered(Ignore, json, {filter: 'drop'})).filter(t => t.name === 'numberValue').map(t => t.value), ['42']);
   assert.deepEqual((await filtered(Filter, json, {filter: 'keep'})).filter(t => t.name === 'numberValue').map(t => t.value), ['42']);
-  assert.ok((await filtered(Replace, json, {filter: 'drop'})).some(t => t.name === 'nullValue'));
-  const Parser = minioRequire('stream-json/jsonl/Parser.js');
+  assert.ok((await filtered(Replace, json, {filter: 'drop', replacement: null})).some(t => t.name === 'nullValue'));
+  const {parser} = minioRequire('stream-json/jsonl/parser.js');
   const records = [];
-  await pipeline(Readable.from(['{"Records":[]}\n{"event":"ok"}\n']), new Parser(), async source => {
+  await pipeline(Readable.from(['{"Records":[]}\n{"event":"ok"}\n']), parser.asStream(), async source => {
     for await (const record of source) records.push(record.value);
   });
   assert.deepEqual(records, [{Records: []}, {event: 'ok'}]);

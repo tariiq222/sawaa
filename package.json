@@ -93,17 +93,18 @@
       "undici@>=7.0.0 <7.30.1": "7.30.1",
       "joi@<17.13.9": "17.13.9",
       "postcss-selector-parser@>=7.0.0 <7.2.1": "7.2.1",
-      "glob@>=13.0.0 <14.0.2": "14.0.6",
+      "glob@<14.0.6": "14.0.6",
       "fast-uri@4.1.5": "4.2.3",
       "ip-address@<10.7.4": "10.7.6",
-      "seroval@1.6.9": "1.8.2",
+      "seroval@>=1.6.9 <1.8.2": "1.8.2",
       "fast-xml-parser@>=5.0.0 <5.12.0": "5.12.1",
       "handlebars@<4.7.10": "4.7.10",
       "vitest@>=4.0.0 <4.1.12": "4.1.12",
       "@vitest/mocker@>=4.0.0 <4.1.12": "4.1.12",
       "@vitest/coverage-v8@>=4.0.0 <4.1.12": "4.1.12",
       "zod@>=4.0.0 <4.6.6": "4.6.7",
-      "minimatch": "^10",
+      "minimatch": "11.0.10",
+      "minio@8.0.7>stream-json": "3.9.0",
       "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
       "decode-uri-component@<0.5.1": "0.5.1",
       "websocket-driver@<0.8.3": "0.8.3",
@@ -125,7 +126,8 @@
     "patchedDependencies": {
       "unzipper@0.12.5": "patches/unzipper@0.12.5.patch",
       "braces@3.0.3": "patches/braces@3.0.3.patch",
-      "stream-json@1.9.1": "patches/stream-json@1.9.1.patch",
+      "glob@14.0.6": "patches/glob@14.0.6.patch",
+      "stream-json@3.9.0": "patches/stream-json@3.9.0.patch",
       "decode-uri-component@0.5.1": "patches/decode-uri-component@0.5.1.patch"
     }
   }
