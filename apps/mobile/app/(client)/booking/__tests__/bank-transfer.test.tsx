@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
@@ -37,6 +38,7 @@ jest.mock('@/components/features/booking/BankTransferAccountDetails', () => {
 });
 jest.mock('expo-image-picker', () => ({
   MediaTypeOptions: { Images: 'Images' },
+  PermissionStatus: { DENIED: 'denied' },
   requestMediaLibraryPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
   launchImageLibraryAsync: jest.fn().mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///r.png', mimeType: 'image/png', fileName: 'r.png' }] }),
 }));
@@ -97,6 +99,22 @@ describe('bank transfer screen', () => {
     expect(mockSettingsRefetch).toHaveBeenCalled();
     expect(screen.queryByText('Bank transfer is currently unavailable. Please choose another payment method.')).toBeNull();
     expect(screen.queryByTestId('amount')).toBeNull();
+  });
+
+  it('explains how to enable photos for a receipt when access is denied', async () => {
+    jest.mocked(ImagePicker.requestMediaLibraryPermissionsAsync).mockResolvedValueOnce({
+      granted: false, canAskAgain: false, expires: 'never', status: ImagePicker.PermissionStatus.DENIED,
+    });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    try {
+      const screen = render(<BankTransferScreen />);
+      fireEvent.press(screen.getByText('Tap to upload receipt image'));
+      await waitFor(() => expect(alert).toHaveBeenCalledWith(
+        'To attach your bank transfer receipt, allow Sawaa to access photos in Settings.',
+      ));
+      expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();
+      expect(mockUpload).not.toHaveBeenCalled();
+    } finally { alert.mockRestore(); }
   });
 
   it('shows and uploads what the invoice still owes, not the route price', async () => {

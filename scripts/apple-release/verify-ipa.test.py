@@ -1,6 +1,10 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
+import plistlib
+import json
+import sys
 import datetime
 
 class IdentityTests(unittest.TestCase):
@@ -33,6 +37,33 @@ class IdentityTests(unittest.TestCase):
         mod.verify_payment_registration([source, '// PKPaymentButton documentation'])
         for contents in [[], [source, source], [source + source]]:
             with self.assertRaises(ValueError): mod.verify_payment_registration(contents)
+
+    def test_photo_purpose_matches_both_packaged_localizations(self):
+        mod = self.module()
+        key = 'NSPhotoLibraryUsageDescription'
+        locales = Path(__file__).resolve().parents[2] / 'apps/mobile/i18n'
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp)
+            for lang in ('ar', 'en'):
+                strings = app / (lang + '.lproj') / 'InfoPlist.strings'
+                strings.parent.mkdir()
+                values = json.loads((locales / f'permissions.{lang}.json').read_text())['ios']
+                strings.write_bytes(plistlib.dumps(values, fmt=plistlib.FMT_BINARY))
+            info = json.loads((locales / 'permissions.ar.json').read_text())['ios']
+            mod.verify_permissions(app, info)
+            if sys.platform == 'darwin':
+                # Also verify the uncompiled format emitted by Expo before Xcode packaging.
+                strings.write_text(f'{key} = "{values[key]}";')
+                mod.verify_permissions(app, info)
+            for unexpected in ('NSCameraUsageDescription', 'NSMicrophoneUsageDescription', 'NSFaceIDUsageDescription', key):
+                with self.assertRaises(ValueError):
+                    mod.verify_permissions(app, {**info, unexpected: 'Generic message'})
+            strings.write_bytes(plistlib.dumps(info))
+            with self.assertRaises(ValueError):
+                mod.verify_permissions(app, info)
+            strings.unlink()
+            with self.assertRaises(ValueError):
+                mod.verify_permissions(app, info)
 
     def test_runtime_bundle_rejects_swapped_or_missing_api(self):
         mod = self.module()

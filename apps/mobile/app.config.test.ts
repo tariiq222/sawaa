@@ -4,7 +4,7 @@ import path from 'node:path';
 const mobileRoot = path.resolve(__dirname);
 const expoCli = path.join(mobileRoot, 'node_modules/.bin/expo');
 
-function resolveExpoConfig(overrides: NodeJS.ProcessEnv, json = true) {
+function resolveExpoConfig(overrides: NodeJS.ProcessEnv, json = true, introspect = false) {
   // Keep local dotenv files from supplying values deliberately absent in a test.
   const env: NodeJS.ProcessEnv = { ...process.env, ...overrides, EXPO_NO_DOTENV: '1' };
   if (overrides.EXPO_PUBLIC_RELEASE_ENVIRONMENT === undefined) delete env.EXPO_PUBLIC_RELEASE_ENVIRONMENT;
@@ -12,7 +12,10 @@ function resolveExpoConfig(overrides: NodeJS.ProcessEnv, json = true) {
     delete env.EXPO_PUBLIC_API_URL;
   }
 
-  return spawnSync('/bin/sh', [expoCli, 'config', ...(json ? ['--json'] : [])], {
+  const args = [expoCli, 'config'];
+  if (json) args.push('--json');
+  if (introspect) args.push('--type', 'introspect');
+  return spawnSync('/bin/sh', args, {
     cwd: mobileRoot,
     env,
     encoding: 'utf8',
@@ -78,5 +81,33 @@ describe('Release environment and build profile agreement', () => {
     }, false);
     expect(result.status).not.toBe(0);
     expect(`${result.stdout}\n${result.stderr}`).toMatch(/release environment|build profile/i);
+  });
+});
+
+describe('Native image picker permissions', () => {
+  it('explains both photo uses in Arabic and English without unused permissions', () => {
+    const result = resolveExpoConfig({
+      EAS_BUILD_PROFILE: 'staging',
+      EXPO_PUBLIC_RELEASE_ENVIRONMENT: 'staging',
+      EXPO_PUBLIC_API_URL: 'https://staging.sawaa.sa/api/v1',
+      NODE_ENV: 'production',
+    }, true, true);
+    expect(result.status).toBe(0);
+    const config = JSON.parse(result.stdout);
+    const info = config._internal.modResults.ios.infoPlist;
+    expect(info.NSFaceIDUsageDescription).toBeUndefined();
+    expect(info.NSCameraUsageDescription).toBeUndefined();
+    expect(info.NSMicrophoneUsageDescription).toBeUndefined();
+    const manifest = config._internal.modResults.android.manifest.manifest;
+    for (const permission of ['CAMERA', 'RECORD_AUDIO']) {
+      expect(manifest['uses-permission']).toContainEqual(expect.objectContaining({
+        $: expect.objectContaining({ 'android:name': `android.permission.${permission}`, 'tools:node': 'remove' }),
+      }));
+    }
+    const ar = config.locales.ar.ios.NSPhotoLibraryUsageDescription;
+    const en = config.locales.en.ios.NSPhotoLibraryUsageDescription;
+    expect(ar).toMatch(/إيصال التحويل البنكي.*صورة.*الممارس/);
+    expect(en).toMatch(/bank transfer receipt.*practitioner profile photo/);
+    expect(info.NSPhotoLibraryUsageDescription).toBe(ar);
   });
 });

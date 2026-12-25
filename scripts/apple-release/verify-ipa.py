@@ -34,6 +34,24 @@ def verify_identity(info, ent, profile, version, build):
     for key in ['application-identifier', 'com.apple.developer.team-identifier', 'get-task-allow', 'aps-environment', 'com.apple.developer.in-app-payments']:
         require(profile.get('Entitlements', {}).get(key) == ent.get(key), 'Profile entitlement mismatch: ' + key)
 
+def verify_permissions(app, info):
+    key = 'NSPhotoLibraryUsageDescription'
+    unused = {'NSCameraUsageDescription', 'NSMicrophoneUsageDescription', 'NSFaceIDUsageDescription'}
+    require(unused.isdisjoint(info), 'Unused permission in Info.plist')
+    locales = Path(__file__).resolve().parents[2] / 'apps/mobile/i18n'
+    for lang in ('ar', 'en'):
+        expected = json.loads((locales / f'permissions.{lang}.json').read_text())['ios'][key]
+        if lang == 'ar':
+            require(info.get(key) == expected, 'Photo permission fallback mismatch')
+        strings = app / (lang + '.lproj') / 'InfoPlist.strings'
+        require(strings.is_file(), 'Missing permission localization: ' + lang)
+        try:
+            values = plistlib.loads(strings.read_bytes())
+        except plistlib.InvalidFileException:
+            # Xcode may also preserve the original text-format .strings file.
+            values = json.loads(subprocess.check_output(['plutil', '-convert', 'json', '-o', '-', str(strings)]))
+        require(unused.isdisjoint(values) and values.get(key) == expected, 'Permission localization mismatch: ' + lang)
+
 def verify_api(bundle, environment):
     require(environment in ['staging', 'production'], 'Unknown release environment')
     expected = ('https://' + ('staging' if environment == 'staging' else 'api') + '.sawaa.sa/api/v1').encode()
@@ -63,6 +81,7 @@ def verify(ipa, environment, version, build, sha, profile_path, sourcemap):
         embedded = cms(app / 'embedded.mobileprovision')
         supplied = cms(profile_path)
         verify_identity(info, ent, embedded, version, build)
+        verify_permissions(app, info)
         require(embedded['UUID'] == supplied['UUID'] and embedded['DeveloperCertificates'] == supplied['DeveloperCertificates'], 'Embedded profile differs from supplied profile')
         cert_prefix = Path(tmp) / 'certificate-'
         subprocess.run(['codesign', '-d', '--extract-certificates=' + str(cert_prefix), str(app)], check=True, capture_output=True)
@@ -87,6 +106,7 @@ def verify(ipa, environment, version, build, sha, profile_path, sourcemap):
             'version': version, 'buildNumber': build, 'sdk': info.get('DTSDKName'),
             'profileId': embedded['UUID'], 'team': TEAM,
             'ipaSha256': hashlib.sha256(Path(ipa).read_bytes()).hexdigest(),
+            'localizedPurposeStringsVerified': True,
             'signatureVerified': True, 'runtimeApiVerified': True, 'nativePaymentVerified': True,
         }
 

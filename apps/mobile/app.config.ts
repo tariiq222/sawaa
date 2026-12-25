@@ -1,4 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
+import arabicPermissions from './i18n/permissions.ar.json';
+import englishPermissions from './i18n/permissions.en.json';
 import { resolveApiUrl, resolveIosBuildNumber } from './constants/api-url-validation';
 
 // Resolve this during Expo config evaluation so production builds fail before
@@ -28,6 +30,7 @@ const config: ExpoConfig = {
   },
   version: '1.0.0',
   scheme: 'sawa',
+  locales: { ar: arabicPermissions, en: englishPermissions },
   orientation: 'portrait',
   icon: './assets/sawa/icon.png',
   userInterfaceStyle: 'automatic',
@@ -71,12 +74,16 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
-    'expo-secure-store',
+    ['expo-secure-store', { faceIDPermission: false }],
     'expo-notifications',
     ['@react-native-firebase/app', { ios: { disableSPM: true } }],
     '@react-native-firebase/messaging',
     ['expo-build-properties', { ios: { useFrameworks: 'static', deploymentTarget: '15.1' } }],
-    'expo-image-picker',
+    ['expo-image-picker', {
+      photosPermission: arabicPermissions.ios.NSPhotoLibraryUsageDescription,
+      cameraPermission: false,
+      microphonePermission: false,
+    }],
     './plugins/with-ios-pod-deployment-target',
     './plugins/with-ios-splash-background',
     './plugins/with-ios-scene-lifecycle',

@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Sawaa uses the photos you select to attach a bank transfer receipt or update your practitioner profile photo."
+  }
+}
